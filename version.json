@@ -1,0 +1,5 @@
+{
+  "version": "2.1",
+  "notes": "New: the app tells you when a new version is available. Pickers now show only compatible panels, inverters and batteries. New checks for phase, parallel inverters, battery current and cable size.",
+  "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
+}
