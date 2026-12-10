@@ -1,5 +1,5 @@
 {
-  "version": "2.1",
-  "notes": "New: the app tells you when a new version is available. Pickers now show only compatible panels, inverters and batteries. New checks for phase, parallel inverters, battery current and cable size.",
+  "version": "2.2",
+  "notes": "Latest prices: supplier and installer prices are now shown separately, with more Philippine suppliers (including ALLTOPELEC installer prices) and new hybrid inverters and batteries in the catalog.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }

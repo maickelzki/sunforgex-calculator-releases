@@ -1,0 +1,11 @@
+{
+  "version": "2.1",
+  "notes": "Update notifications: the PC version now checks for new versions and installs them after you click Yes.",
+  "files": [
+    {
+      "name": "SunForgeX-Calculator.html",
+      "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
+      "sha256": "6e2a3bf6430b0aaffd9b2e6a899172f724c43551512ba49ff2b3233bc59b0c96"
+    }
+  ]
+}

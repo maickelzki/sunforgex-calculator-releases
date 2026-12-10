@@ -17,3 +17,7 @@ Saved settings are kept.
 - Sign with the SunForgeX release key (`notes/apk/signing/`). A different key makes phones refuse the update.
 - Replace `apk/SunForgeX-Calculator.apk`, then raise `version` and edit `notes` in `version.json` (the notes appear in the app's update prompt). Commit both together.
 - This repository must be **public** so phones can read it without a login.
+
+## PC version (Windows)
+The offline PC package checks `pc/version.json` when it opens. If a newer version is listed it asks first, then downloads
+the files in `pc/`, checks each SHA-256 fingerprint, keeps a backup and installs the update.
