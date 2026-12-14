@@ -32,6 +32,9 @@ header.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:va
 h1{font:700 17.5px/1.1 var(--f-head);margin:0;letter-spacing:-.01em;color:#fff;display:flex;align-items:center;gap:10px}h1::before{content:"";width:28px;height:28px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7L4 23V9z' fill='%23F58220'/%3E%3Ccircle cx='16' cy='14' r='5' fill='%230E1013'/%3E%3Cpath d='M9 21h14l-2 4H11z' fill='%230E1013'/%3E%3C/svg%3E") center/contain no-repeat}
 h1 span{color:var(--accent)}
 .tag{color:#a7afb9;font-size:10.5px}
+.ver{font:600 11px/1 var(--f-head);color:inherit;opacity:.75;background:none;border:1px solid currentColor;border-radius:999px;padding:3px 7px;cursor:pointer;letter-spacing:0}.ver:hover,.ver:focus-visible{opacity:1}
+#updbar:empty{display:none}#updbar .banner{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink)}
+.rateline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 0}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:thin;padding-bottom:10px}
 nav.tabs button{flex:none;background:none;border:0;border-radius:8px;padding:8px 14px;font:600 11.5px var(--f-body);color:#a7afb9;cursor:pointer}nav.tabs button:hover{color:#fff;background:#2a2f36}
 nav.tabs button[aria-selected=true]{color:#0e1013;background:var(--accent)}
@@ -319,7 +322,8 @@ td,th{padding-top:5px;padding-bottom:5px}
 <body>
 <div class="wrap">
 <header class="bar">
-  <div class="brand"><h1>SunForgeX <span>Calculator</span></h1><span class="tag" id="feedtag">Loading catalog…</span></div>
+  <div class="brand"><h1>SunForgeX <span>Calculator</span> <button class="ver" id="verbtn" type="button" data-act="updCheck" title="Check for updates" aria-label="Version 5.0. Check for updates">v5.0</button></h1><span class="tag" id="feedtag">Loading catalog…</span></div>
+  <div id="updbar" aria-live="polite"></div>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <div class="sumbar" id="sumbar" aria-live="polite"></div>
 </header>
@@ -362,13 +366,39 @@ const DEF={bills:[8700,8300,7400,'',''],tariff:16,days:30,psh:4.5,pr:80,selfUse:
   runPv:15,runAc:10,runBat:2.5,
   useEst:true,basis:'catalog',vat:false,labor:0,subRate:8000,subManGrid:null,subManHyb:null,subManOff:null,rateOff:null,roofArea:null,laborOff:0,accTier:'standard',accPick:{},budget:null,cliBudget:null,cutFirst:'battery',client:'',quoteName:'',curNo:'',payTerms:'',warranty:'',validDays:10,
   off:{loads:[['LED lights',4,7,8],['LED TV',1,50,8],['Electric fan',2,60,8],['Washing machine',1,300,2],['Refrigerator',1,150,10]],psh:5,loss:1.3,surge:2,chem:'LiFePO4',volt:48,autonomy:1,pumps:[],layout:'separate',vac:220,invSurge:2,sunWin:9,ppl:5,lpd:150,xl:0,head:30,etaP:40,flow:0,pick:{},lines:{}},
-  over:{},lines:{},defp:{},custom:{inv:[],pan:[],bat:[]},accCustom:[],impLog:[],quotes:[],tab:'savings'};
+  over:{},lines:{},defp:{},custom:{inv:[],pan:[],bat:[]},accCustom:[],impLog:[],quotes:[],tab:'savings',
+  tariffAuto:true,tariffHeld:false,cliPhone:'',cliEmail:'',cliAddr:'',cliNotes:'',cliId:'',clients:[],savedPkgs:[]};
 const S=Object.assign(structuredClone(DEF),lsGet('spv.state',{}));
 if(!(lsGet('spv.state',{}).sizingV>=2)){if(+S.psh===4)S.psh=4.5;if(+S.dcacTarget===1||S.dcacTarget==='1'||S.dcacTarget==null)S.dcacTarget=1.2;S.sizingV=2}
 if(!(lsGet('spv.state',{}).priceV>=2)){S.pkMethod='rate';S.rateHyb=57;S.rateGrid=31;S.priceV=2}
 if(!(lsGet('spv.state',{}).termsV>=1)){S.validDays=10;S.termsV=1}   // Ronald 2026-12-13: quotation validity is 10 days only
 if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald 2026-12-13: bigger bond for maintenance and repairs, taken from profit
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
+if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
+/* ---------- v5.0: version, updates and the live electricity rate ---------- */
+const APPV='5.0';
+const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
+const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
+const GHRAW='https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/';
+const GHDL='https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/';
+const UPD={busy:false,info:null,err:'',manual:false,last:lsGet('spv.updLast',0)};
+function verParts(v){return String(v||'').split('.').map(x=>parseInt(x,10)||0)}
+function verNewer(a,b){const x=verParts(a),y=verParts(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
+async function fetchTxt(url,ms){
+  const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}},ms||10000);
+  try{const r=await fetch(url,{cache:'no-store',signal:ac?ac.signal:undefined});if(!r.ok)throw new Error('HTTP '+r.status);return await r.text()}finally{clearTimeout(tm)}
+}
+const RATE0={provider:'Meralco',month:'2026-12',monthLabel:'December 2026',rate:15.5903,basis:'typical household, 200 kWh a month'};
+function rateOk(j){
+  if(!j||typeof j!=='object')return null;const r=+j.rate;
+  if(!(r>=5&&r<=40)||!/^\d{4}-\d{2}$/.test(String(j.month||'')))return null;
+  return {provider:String(j.provider||'Meralco').slice(0,40),month:String(j.month),monthLabel:String(j.monthLabel||j.month).slice(0,30),rate:Math.round(r*10000)/10000,basis:String(j.basis||'').slice(0,80)};
+}
+let RATE=(()=>{const c=rateOk(lsGet('spv.rate',null));return c&&c.month>=RATE0.month?c:RATE0})();
+const rateUse=()=>Math.round(RATE.rate*100)/100;
+if(!(lsGet('spv.state',{}).rateV>=1)){S.tariffAuto=(S.tariff==null||+S.tariff===16);S.rateV=1}   // v5.0: a rate you typed yourself is kept
+if(S.tariffAuto)S.tariff=rateUse();
+
 S.off=Object.assign(structuredClone(DEF.off),S.off||{});
 S.custom=Object.assign({inv:[],pan:[],bat:[]},S.custom||{});
 if(S.basis!=='market') S.basis='catalog';if(!Array.isArray(S.accCustom)) S.accCustom=[];if(!S.pick||typeof S.pick!=='object') S.pick={};if(!Array.isArray(S.impLog)) S.impLog=[];
@@ -769,7 +799,8 @@ function calc(P){
    R.dayShare=ds*100;R.direct=direct*days;R.battOut=out*days;R.battLoss=(inn-out)*days;R.exported=exp*days;R.imported=imp*days;R.battCap=cap;
    R.consumed=R.direct+R.battOut;
   }
-  R.saveMo=R.consumed*P.tariff+R.exported*(P.exportRate||0);
+  {const er=Math.min(Math.max(0,+P.exportRate||0),P.tariff);R.creditFull=R.exported*er;R.credit=Math.min(R.creditFull,R.imported*er);R.creditCarry=R.creditFull-R.credit;R.gridCost=R.imported*P.tariff}
+  R.saveMo=R.consumed*P.tariff+R.credit;
   R.saveYr=R.saveMo*12;
   R.newBill=Math.max(0,R.bill-R.saveMo);
   R.coverage=R.kwhMo>0?R.consumed/R.kwhMo*100:0;
@@ -892,7 +923,7 @@ function bomOf(R,P){
 }
 /* one result per set of inputs: the screens ask for the same build several times per update */
 const MEMO={};
-function stateKey(){const q=Object.assign({},S,{quotes:0,tab:0,fold:0,quoteName:0});return JSON.stringify(q)+'|'+(CAT&&CAT.generated)+'|'+(FEEDINFO&&FEEDINFO.version)+'|'+(ACC?ACC.items.length:0)+'|'+(CAT?CAT.inverters.length+CAT.panels.length+CAT.batteries.length:0)}
+function stateKey(){const q=Object.assign({},S,{quotes:0,tab:0,fold:0,quoteName:0,clients:0,savedPkgs:0,cliPhone:0,cliEmail:0,cliAddr:0,cliNotes:0,cliId:0,tariffAuto:0,tariffHeld:0});return JSON.stringify(q)+'|'+(CAT&&CAT.generated)+'|'+(FEEDINFO&&FEEDINFO.version)+'|'+(ACC?ACC.items.length:0)+'|'+(CAT?CAT.inverters.length+CAT.panels.length+CAT.batteries.length:0)}
 function memoS(name,fn){const k=stateKey();const m=MEMO[name];if(m&&m.k===k)return m.v;const v=fn();MEMO[name]={k,v};return v}
 const cur=()=>memoS('cur',()=>calc(S));
 
@@ -1067,7 +1098,7 @@ function pkPrice(list){
 const PKC={key:null,val:null},PKM=new Map();   /* PKM: the last few package results by key, so the budget box and size changes reuse them */
 function packages(){
   if(!CAT) return {hyb:null,grid:null,target:0};
-  const key=JSON.stringify([Object.assign({},S,{fold:0,tab:0,cliBudget:0,client:'',quoteName:'',curNo:''}),FEEDINFO&&FEEDINFO.version,CAT.inverters.length,CAT.panels.length,CAT.batteries.length,ACC&&ACC.version]);
+  const key=JSON.stringify([Object.assign({},S,{fold:0,tab:0,cliBudget:0,client:'',quoteName:'',curNo:'',clients:0,savedPkgs:0,cliPhone:0,cliEmail:0,cliAddr:0,cliNotes:0,cliId:0,tariffAuto:0,tariffHeld:0,quotes:0}),FEEDINFO&&FEEDINFO.version,CAT.inverters.length,CAT.panels.length,CAT.batteries.length,ACC&&ACC.version]);
   if(PKC.key===key) return PKC.val;
   if(PKM.has(key)){const v=PKM.get(key);PKC.key=key;PKC.val=v;return v}
   const ownMemo=!FITMEMO;if(ownMemo){FITMEMO=new WeakMap();ACCMEMO=new Map()}try{return packages0(key)}finally{if(ownMemo){FITMEMO=null;ACCMEMO=null}}
@@ -1191,7 +1222,7 @@ function pkTable(kind,list){
    ${row('Your cost',p=>`${php(p.cost)}${n('materials, labor and subcontractor'+(S.vat?', incl. VAT':''))}`)}
    ${row('Margin',p=>`<b>${m(p.margin)}</b>${n(p.price>0?f1(p.margin/p.price*100,0)+'% of price':'')}`)}
    ${row('Part prices',p=>{const b=p.basis;return `<span class="pill ${b.est||b.cls?'warn':'ok'}">${b.est||b.cls?'confirm quotes':'all listed'}</span>${n(pkBasisTxt(b))}`})}
-   <tr><td class="wrap"></td>${cols.map(({p,i})=>`<td class="r">${p?`<button class="btn sm" data-act="usePkg" data-kind="${kind}" data-i="${i}">Use in builder</button>${(((S.pkOv||{})[kind]||{})[p.id]&&Object.keys(S.pkOv[kind][p.id]).length)?` <button class="btn ghost sm" data-act="pkReset" data-kind="${kind}" data-t="${p.id}">Back to auto</button>`:''}`:''}</td>`).join('')}</tr>
+   <tr><td class="wrap"></td>${cols.map(({p,i})=>`<td class="r">${p?`<button class="btn sm" data-act="usePkg" data-kind="${kind}" data-i="${i}">Use in builder</button> <button class="btn ghost sm" data-act="savePkg" data-kind="${kind}" data-i="${i}">Save</button>${(((S.pkOv||{})[kind]||{})[p.id]&&Object.keys(S.pkOv[kind][p.id]).length)?` <button class="btn ghost sm" data-act="pkReset" data-kind="${kind}" data-t="${p.id}">Back to auto</button>`:''}`:''}</td>`).join('')}</tr>
   </tbody></table></div>`;
 }
 function renderPackages(){
@@ -1325,13 +1356,15 @@ async function init(){
     quoteReminder();
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
     if(!O) setInterval(()=>checkPrices(true),30*60*1000);
+    setTimeout(()=>{rateLoad();if(lsGet('spv.autoUpd',true))updCheck(false)},2500);
+    setInterval(()=>{if(navigator.onLine===false)return;rateLoad();if(lsGet('spv.autoUpd',true))updCheck(false)},6*3600*1000);
   }catch(e){
     const off=navigator.onLine===false;
     $('#view').innerHTML=`<section class="panel" role="alert"><h2>The parts list did not load</h2><p>${off?'This device is offline, and the parts list has not been saved here yet.':'The catalog files could not be read. This is usually a short network problem.'}</p><p class="note">Your saved quotes and settings are safe. If you need to work without internet, open the offline copy from the Downloads page.</p><p><button class="btn" type="button" onclick="location.reload()">Try again</button></p><p class="note">Details: ${esc(e&&e.message||String(e))}</p></section>`;
   }
 }
 function updateTag(){if(!CAT)return;$('#feedtag').textContent=`${CAT.inverters.length} inverters · ${CAT.panels.length} panels · ${CAT.batteries.length} batteries · prices as of ${FEEDINFO.version||CAT.generated}${window.__OFFLINE?' · offline copy':navigator.onLine===false?' · no internet, using saved prices':''}`}
-window.addEventListener('online',()=>{updateTag();toast('Back online')});window.addEventListener('offline',()=>{updateTag();toast('No internet. You can keep working; prices are the ones saved on this device.')});
+window.addEventListener('online',()=>{updateTag();toast('Back online');if(CAT)setTimeout(rateLoad,1500)});window.addEventListener('offline',()=>{updateTag();toast('No internet. You can keep working; prices are the ones saved on this device.')});
 function defaults(){
   const id=(k,x)=>x?kk(k,x):null;
   if(!S.pan||!get('pan',S.pan)){const p=CAT.panels.find(x=>x.brand==='Jinko'&&x.w>=570&&x.w<=620&&x.voc)||CAT.panels.find(x=>x.w>=500&&x.voc);S.pan=id('pan',p)}
@@ -1451,10 +1484,11 @@ const ICO={
  cat:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M8 20h8"/>',
  parts:'<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>',
  prices:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ clients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .8 3.2 3 3.5 5.7"/>',
  about:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/>',
  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',batt:'<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',panel:'<path d="M4 4h16l-2 12H6L4 4zM5 10h14M12 4v12M8 20h8M12 16v4"/>'};
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg>`;
-const TABSHORT={savings:'Savings',build:'Builder',pkg:'Packages',copy:'Copy',off:'Off-grid',cat:'Catalog',parts:'My parts',prices:'Prices',about:'Help'};
+const TABSHORT={savings:'Savings',build:'Builder',pkg:'Packages',copy:'Copy',clients:'Clients',off:'Off-grid',cat:'Catalog',parts:'My parts',prices:'Prices',about:'Help'};
 function niceMax(v){if(!(v>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(v))),m=v/e;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e}
 const shortN=n=>{const a=Math.abs(n);return a>=1e6?f1(n/1e6,a>=1e7?0:1)+'M':a>=1e3?f1(n/1e3,a>=1e4?0:1)+'k':f1(n,0)};
 function gaugeSvg(c){
@@ -1529,7 +1563,7 @@ function renderSavings(){
   return firstRun()+dashBlock(c,P)+stepBox(1,'Client Bills and Assessment','',`
     <div class="cols2">
     <div>
-    <div class="row"><div class="field" style="flex:1 1 200px"><label for="client">Client / project name</label><input id="client" type="text" data-s="client" value="${esc(P.client)}" style="width:100%"></div><button class="btn ghost sm" data-act="newClient" aria-live="polite">${armed('newClient')?'Tap again to clear':'New client'}</button></div>
+    <div class="row"><div class="field" style="flex:1 1 200px"><label for="client">Client / project name</label><input id="client" type="text" data-s="client" value="${esc(P.client)}" style="width:100%"></div><button class="btn ghost sm" data-act="saveClient">${cliIdx()>=0?'Update client':'Save client'}</button><button class="btn ghost sm" data-act="newClient" aria-live="polite">${armed('newClient')?'Tap again to clear':'New client'}</button></div>
     <h3 style="margin-top:14px">Electric bills (₱)</h3>
     <div class="row fill">${P.bills.map((b,i)=>`<div class="field"><label for="bill${i}">Bill ${i+1}</label><input class="yellow" id="bill${i}" type="number" min="0" step="100" inputmode="decimal" value="${esc(b)}" data-bill="${i}" ${c.bill>0?'':'aria-describedby="billErr"'}></div>`).join('')}</div>
     ${c.bill>0?'':'<p class="err" id="billErr" role="alert">Enter at least one monthly bill. Until then the figures below are only for the smallest system.</p>'}
@@ -1555,6 +1589,7 @@ function renderSavings(){
       <div class="field"><label for="dcacTarget">Inverter size</label><select id="dcacTarget" data-s="dcacTarget"><option value="1.2" ${DCT()>1.05?'selected':''}>Up to 20% smaller (industry standard)</option><option value="1" ${DCT()<=1.05?'selected':''}>Same kW as the system (more backup power)</option></select></div>
       <div class="field"><label for="peakKw">Biggest loads at once, kW (hybrid)</label><input id="peakKw" type="number" min="0" step="0.5" placeholder="optional" value="${S.peakKw==null?'':S.peakKw}" data-k="peakKw"></div>
     </div>
+    ${rateLine()}
     <p class="note"><b>Daytime use share</b> is the part of the client\'s daily use that happens while the sun is up (about 8 am to 4 pm). Solar powers that part directly. A hybrid system stores the extra in its battery for the evening and night, and the grid covers whatever the battery cannot. A grid-tie system has no battery, so all night use comes from the grid. Typical: 25–35% if the house is empty in the day, 40% average, 50–60% if someone is home or works from home. Surplus power earns only the export credit above. Under net-metering the utility credits exported kWh at about its generation charge, not the full retail rate: the default ₱7/kWh is a starting point, so use the "Generation charge" per kWh printed on the client's bill. Enter 0 if the client will not apply for net-metering. <b>Peak sun hours</b> 4.5 × 80% efficiency = 3.6 kWh per kW of panels a day. Global Solar Atlas gives Metro Manila about 3.8 (from about 3.2 in December to 4.8 in April), so 4.5 keeps a margin for shade and dust; check the client's own spot at globalsolaratlas.info. <b>Inverter size</b>: panels are normally 10–30% bigger than the inverter, since they rarely reach full power in our heat (Deye allows up to 1.6×). Choose "Same kW" if the client wants more backup power. <b>Biggest loads at once</b>: for hybrid, the total kW of what will run together during a brownout (e.g. 2 aircons + fridge + lights); the inverter is never picked smaller than this. Fixed charges on the bill are not counted as saved. Battery round trip is counted at 90%.</p>
 `)+stepBox(2,'Hybrid Setup',`<span class="pill ${c.status}">${c.status==='ok'?'all checks pass':c.status==='warn'?'review warnings':'does not fit'}</span>`,`
     <p class="note" style="margin-top:0">${c.hyb?'Solar panels, hybrid inverter and battery backup, as set in the System builder.':'The System builder currently has a grid-tied inverter, so this build has no battery. Tick "Use recommended parts" or pick a hybrid inverter for a hybrid setup.'} The grid-tie setup below is priced separately.</p>
@@ -1589,7 +1624,7 @@ function renderSavings(){
 `)+renderGridSection(c)+renderRuleOfThumb(c)+`<p class="row" style="margin:14px 0 0"><button class="btn ghost" data-tab="pkg">See the Low, Medium and High budget packages</button></p>`;
 }
 /* Budget Packages tab (Ronald 2026-12-13: packages after the builder). Same step box as before, shown as this tab's only step. */
-function renderPkgTab(){return renderPackages().replace('<span class="stepnum">5</span>','<span class="stepnum">1</span>')}
+function renderPkgTab(){return renderSavedPkgs()+renderPackages().replace('<span class="stepnum">5</span>','<span class="stepnum">1</span>')}
 const isMan=lab=>{const v=lab==='Hybrid'?S.subManHyb:S.subManGrid;return v!=null&&v!==''&&!isNaN(+v)&&+v>=0};
 const harvestOf=(x,tariff)=>{const mo=x.genMo,val=mo*tariff;return{mo,day:mo/(S.days||30),yr:mo*12,val,valYr:val*12,used:x.consumed,exp:x.exported,save:x.saveMo}};
 const harvestBlock=x=>{const h=harvestOf(x,S.tariff);return `<h3 style="margin:16px 0 6px">Solar harvest</h3>
@@ -1599,7 +1634,7 @@ const harvestBlock=x=>{const h=harvestOf(x,S.tariff);return `<h3 style="margin:1
       <div class="kpi"><small>Total harvest per year</small><b>${f1(h.yr,0)} kWh</b></div>
       <div class="kpi"><small>Total harvest value per year</small><b>${php(h.valYr)}</b></div>
     </div>
-    <p class="note" style="margin:6px 0 0">Value counts every kWh the panels make at your electricity rate. Where the monthly harvest goes: ${f1(x.direct,0)} kWh straight to the home in the daytime${x.battOut>0?`, ${f1(x.battOut,0)} kWh through the battery at night (${f1(x.battLoss,0)} kWh lost in charging)`:''}, ${f1(x.exported,0)} kWh exported${S.exportRate>0?` (credited ${php(x.exported*S.exportRate)})`:' (no export credit entered)'}. The home still buys ${f1(x.imported,0)} kWh from the grid, so the bill falls by ${php(x.saveMo)} a month, not by the full harvest value.</p>`};
+    <p class="note" style="margin:6px 0 0">Value counts every kWh the panels make at your electricity rate. Where the monthly harvest goes: ${f1(x.direct,0)} kWh straight to the home in the daytime${x.battOut>0?`, ${f1(x.battOut,0)} kWh through the battery at night (${f1(x.battLoss,0)} kWh lost in charging)`:''}, ${f1(x.exported,0)} kWh exported${S.exportRate>0?` (net-metering credit ${php(x.credit)} a month${x.creditCarry>1?`; the other ${php(x.creditCarry)} can only roll over to later bills, so it is not counted`:''})`:' (no export credit entered)'}. The home still buys ${f1(x.imported,0)} kWh from the grid at night and when the sun is low (${php(x.gridCost)} at your rate). The credit only lowers the generation part of that, so distribution, meter and other charges are still paid, and the bill falls by ${php(x.saveMo)} a month, not by the full harvest value.</p>`};
 function recPrice(x,si){
   const tm=Math.min(60,Math.max(0,+S.tgtMargin>=0?+S.tgtMargin:20))/100,mp=Math.max(1,+S.maxPay||5),cost=x.bom.grand,w=sizeKw(x)*1000;
   const profit=cost/(1-tm),cap=x.saveMo>0?x.saveMo*12*mp:Infinity;
@@ -2950,7 +2985,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-13o';
+const APPVER='2026-12-14a';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -2960,7 +2995,7 @@ function storageInfo(){let n=0;try{for(let i=0;i<localStorage.length;i++){const 
 function themeApply(){const t=lsGet('spv.theme','');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 themeApply();
 function renderHelp(){
-  const nq=S.quotes.length,np=['inv','pan','bat'].reduce((a,k)=>a+((S.custom&&S.custom[k])||[]).length,0),no=Object.keys(S.over||{}).length,kb=Math.round(storageInfo()/1024);
+  const nq=S.quotes.length,ncl=(S.clients||[]).length,nsp=(S.savedPkgs||[]).length,np=['inv','pan','bat'].reduce((a,k)=>a+((S.custom&&S.custom[k])||[]).length,0),no=Object.keys(S.over||{}).length,kb=Math.round(storageInfo()/1024);
   const th=lsGet('spv.theme','');
   const faq=[
    ['Where is my work saved?','Automatically, in this browser on this device, after every change. Nothing is sent to a server. Use Download backup below to keep a copy or to move your work to another phone or computer.'],
@@ -2970,8 +3005,11 @@ function renderHelp(){
    ['Prices look old. How do I update them?','Open Prices &amp; sources and press Check for new prices. The date in the top bar shows how current the prices are.'],
    ['Can I use it without internet?','Yes, once it has been opened online on that device: it keeps the last parts list and prices. For a copy that always works offline, use the offline file from the Downloads page.'],
    ['How do I print or save a report as PDF?','Download the Web page report, open it, then press Ctrl+P (Cmd+P on Mac) or Share › Print on a phone.'],
+   ['How do I save a client or a package?','Type the name in Savings &amp; payback, step 1, and press <b>Save client</b>. The bills, budget and the contact details from the <b>Clients</b> tab are saved with it. In Budget packages, press <b>Save</b> under a package. Open either one later from the Clients or Budget packages tab.'],
+   ['How do I get updates?','The app checks for a new version when it opens and every few hours, and shows a bar at the top when one is ready. To check now, tap the version next to the name, or press <b>Check for updates</b> below. Your quotes, clients and settings stay when you update.'],
+   ['Where does the electric rate come from?','From Meralco\'s monthly rate announcement for a typical home using 200 kWh a month, checked every day. Untick <b>Use the current Meralco rate</b> under Assumptions to type your own, for example for a client outside Meralco\'s area.'],
    ['Can my staff see my quotes?','Not yet. Each browser keeps its own quotes. Send a backup file to copy them to another device.']];
-  const mail='mailto:'+BIZ.email+'?subject='+encodeURIComponent('SunForgeX Calculator problem')+'&body='+encodeURIComponent(`What happened:\n\nWhat I expected:\n\n---\nApp version ${APPVER}, prices as of ${FEEDINFO.version||(CAT&&CAT.generated)||'?'}, screen: ${(TABS.find(x=>x[0]===S.tab)||[])[1]||S.tab}\n${navigator.userAgent}`);
+  const mail='mailto:'+BIZ.email+'?subject='+encodeURIComponent('SunForgeX Calculator problem')+'&body='+encodeURIComponent(`What happened:\n\nWhat I expected:\n\n---\nApp version ${APPV} (${PLATNAME}, ${APPVER}), prices as of ${FEEDINFO.version||(CAT&&CAT.generated)||'?'}, screen: ${(TABS.find(x=>x[0]===S.tab)||[])[1]||S.tab}\n${navigator.userAgent}`);
   return `<section class="panel"><h2>Quick start</h2>
    <ol class="steps"><li><b>Enter the client's last 3 electric bills</b> in Savings &amp; payback, step 1. The system is sized and priced right away.</li>
    <li><b>Check the recommended setup</b> in step 2. Change panels, inverter or battery in System builder if the client wants something else.</li>
@@ -2979,22 +3017,23 @@ function renderHelp(){
    <p class="row"><button class="btn" data-tab="savings">Start with the bills</button><button class="btn ghost" data-act="showTips">Show the tips again</button></p></section>
   <section class="panel"><h2>Questions</h2>${faq.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>
   <div class="two"><section class="panel"><h2>Your data</h2>
-   <p style="margin-top:0">${nq} saved quote${nq===1?'':'s'}, ${np} part${np===1?'':'s'} of your own, ${no} price override${no===1?'':'s'}. About ${kb} KB used in this browser.</p>
+   <p style="margin-top:0">${nq} saved quote${nq===1?'':'s'}, ${ncl} client${ncl===1?'':'s'}, ${nsp} saved package${nsp===1?'':'s'}, ${np} part${np===1?'':'s'} of your own, ${no} price override${no===1?'':'s'}. About ${kb} KB used in this browser.</p>
    <p class="row"><button class="btn" data-act="backup">Download backup</button><label class="btn ghost" style="cursor:pointer">Restore from backup<input type="file" id="restoref" accept=".json,application/json" hidden></label></p>
    ${BK.err?`<p class="err" role="alert">${esc(BK.err)}</p>`:''}
    ${BK.pending?`<div class="banner warn" role="alert" style="margin-top:8px">Backup from ${esc(BK.pending.when)}: ${BK.pending.nq} quote${BK.pending.nq===1?'':'s'}. Restoring replaces everything in this browser now.<p class="row" style="margin:8px 0 0"><button class="btn" data-act="restoreGo">Replace my data</button><button class="btn ghost" data-act="restoreCancel">Cancel</button></p></div>`:''}
-   <p class="note">A backup holds your quotes, own parts, price overrides and settings. Download one before clearing the browser or changing phones.</p>
+   <p class="note">A backup holds your quotes, clients, saved packages, own parts, price overrides and settings. Download one before clearing the browser or changing phones.</p>
   </section>
   <section class="panel"><h2>Settings</h2>
    <div class="row"><div class="field"><label for="themeSel">Colours</label><select id="themeSel"><option value="" ${!th?'selected':''}>Match this device</option><option value="light" ${th==='light'?'selected':''}>Light</option><option value="dark" ${th==='dark'?'selected':''}>Dark</option></select></div></div>
    <p class="note">Rates, margins, payment terms, warranty and quote validity you enter are remembered for every new client until you change them.</p>
+${updHelp()}
    <h3 style="margin-top:16px">Contact and support</h3>
    <ul class="checks contact"><li><span class="pill info">Email</span><a href="mailto:${esc(BIZ.email)}">${esc(BIZ.email)}</a></li>
     <li><span class="pill info">Landline</span><a href="${telOf(BIZ.landline)}">${esc(BIZ.landline)}</a></li>
     <li><span class="pill info">Mobile</span><a href="${telOf(BIZ.mobile)}">${esc(BIZ.mobile)}</a></li>
     <li><span class="pill info">Facebook</span><span>${esc(BIZ.facebook)}</span></li></ul>
    <p class="row" style="margin-top:12px"><a class="btn ghost" href="${esc(mail)}" target="_blank" rel="noopener">Report a problem by email</a></p>
-   <p class="note">These are the details printed at the top of every client report. Version ${APPVER}.</p>
+   <p class="note">These are the details printed at the top of every client report. Version ${APPV} (${APPVER}).</p>
   </section></div>`;
 }
 function doBackup(){
@@ -3026,9 +3065,153 @@ function restoreGo(){
   Object.assign(S,structuredClone(DEF),st);S.tab='about';
   BK.pending=null;BK.err='';rebuildCatalog();accRebuild();defaults();themeApply();toast('Backup restored');render();
 }
+
+/* ---------- v5.0: updates ---------- */
+async function updFetch(){
+  if(PLAT==='web'){const h=await fetchTxt('index.html?u='+Date.now());const m=h.match(/const APPV='(\d+(?:\.\d+){0,3})'/);if(!m)throw new Error('no version');return {version:m[1],notes:'',url:''}}
+  const j=JSON.parse(await fetchTxt(GHRAW+(PLAT==='android'?'version.json':'pc/version.json')+'?u='+Date.now()));
+  if(!j||!/^\d+(\.\d+){0,3}$/.test(String(j.version||'')))throw new Error('bad version file');
+  const url=PLAT==='android'&&typeof j.url==='string'&&j.url.startsWith(GHDL)&&/\.apk$/i.test(j.url)&&!/["'<>\s]/.test(j.url)?j.url:'';
+  return {version:String(j.version),notes:typeof j.notes==='string'?j.notes.slice(0,240):'',url};
+}
+async function updCheck(manual){
+  if(UPD.busy){if(manual)toast('Already checking…');return}
+  UPD.busy=true;if(manual){UPD.manual=true;UPD.err='';if(S.tab==='about')render()}
+  try{
+    UPD.info=await updFetch();UPD.err='';UPD.last=Date.now();lsSet('spv.updLast',UPD.last);
+    if(manual)toast(verNewer(UPD.info.version,APPV)?`Version ${UPD.info.version} is ready. See the bar at the top.`:`You have the newest version (${APPV}).`);
+  }catch(e){
+    UPD.err=navigator.onLine===false?'offline':'failed';
+    if(manual)toast(navigator.onLine===false?'No internet. Connect and try again.':PLAT==='web'?'Could not check just now. The web app opens the newest version whenever you reload it.':'Could not reach the update server. Try again later.');
+  }finally{UPD.busy=false;updPaint();if(manual&&S.tab==='about')render()}
+}
+function updBanner(){
+  const i=UPD.info;if(!i||!verNewer(i.version,APPV))return '';
+  if(!UPD.manual&&lsGet('spv.updSkip','')===i.version)return '';
+  const how=PLAT==='android'
+    ?(i.url?`<a class="btn sm" href="${esc(i.url)}">Download version ${esc(i.version)}</a><span>Open the downloaded file to install it over this app. Your quotes and clients stay.</span>`:'<span>Get it from the SunForgeX Downloads page.</span>')
+    :PLAT==='offline'
+    ?'<span>Close this window, open SunForgeX again from its <b>Open SunForgeX Calculator</b> shortcut and click Yes. Using the single HTML file? Get the new one from the Downloads page.</span>'
+    :'<button class="btn sm" data-act="updReload">Reload now</button>';
+  return `<div class="banner warn" role="status"><b>Version ${esc(i.version)} is ready</b><span>You have ${APPV}.${i.notes?' '+esc(i.notes):''}</span>${how}<button class="btn ghost sm" data-act="updLater">Later</button></div>`;
+}
+function updPaint(){const el=document.getElementById('updbar');if(el){const h=updBanner();if(el.innerHTML!==h)el.innerHTML=h}}
+function updHelp(){
+  const i=UPD.info,newer=i&&verNewer(i.version,APPV),when=UPD.last?new Date(UPD.last).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}):'';
+  const st=UPD.busy?'Checking…':newer?`Version ${esc(i.version)} is ready. See the bar at the top.`:UPD.err==='offline'?'No internet right now.':UPD.err?'The last check did not go through.':i?'You have the newest version.':'';
+  return `<h3 style="margin-top:16px">Updates</h3>
+   <p style="margin:0">SunForgeX Calculator <b>v${APPV}</b>, ${PLATNAME}.${st?' '+st:''}${when&&!UPD.busy?` <span class="note">Last checked ${esc(when)}.</span>`:''}</p>
+   <p class="row" style="margin:8px 0 0"><button class="btn ghost" data-act="updCheck">${UPD.busy?'Checking…':'Check for updates'}</button></p>
+   <label class="note"><input type="checkbox" id="autoUpd" ${lsGet('spv.autoUpd',true)?'checked':''}> Check for updates automatically</label>
+   <p class="note">Electric rate: ${esc(RATE.provider)} ${esc(RATE.monthLabel)}, ₱${f1(RATE.rate,4)}/kWh for a typical home. ${PLAT==='web'?'Refreshed when the web app is updated.':'Checked every day when online.'}</p>`;
+}
+/* ---------- v5.0: live electricity rate ---------- */
+async function rateLoad(){
+  try{
+    const j=rateOk(JSON.parse(await fetchTxt(PLAT==='web'?'rates.json?u='+Date.now():GHRAW+'rates.json?u='+Date.now(),10000)));
+    if(!j||j.month<RATE.month)return;
+    const changed=j.month!==RATE.month||j.rate!==RATE.rate;RATE=j;lsSet('spv.rate',j);
+    if(S.tariffAuto&&Math.abs((+S.tariff||0)-rateUse())>0.004){S.tariff=rateUse();toast(`Electric rate updated to ₱${f1(rateUse(),2)}/kWh (${j.provider}, ${j.monthLabel})`);render()}
+    else if(changed&&(S.tab==='savings'||S.tab==='about'))render();
+  }catch(e){}
+}
+function rateLine(){
+  const off=!S.tariffAuto&&Math.abs((+S.tariff||0)-rateUse())>0.004;
+  return `<div class="rateline note"><label><input type="checkbox" id="tariffAuto" ${S.tariffAuto?'checked':''}> Use the current ${esc(RATE.provider)} rate</label><span>${esc(RATE.provider)} ${esc(RATE.monthLabel)}: ₱${f1(RATE.rate,4)}/kWh, typical home</span>${off?`<button class="btn ghost sm" data-act="useRate">Use ₱${f1(rateUse(),2)}</button>`:''}</div>`;
+}
+/* ---------- v5.0: saved clients ---------- */
+const CLQ={q:''};
+function cliIdx(){
+  const L=S.clients||[],n=(S.client||'').trim().toLowerCase();if(!n)return -1;
+  let i=S.cliId?L.findIndex(x=>x.id===S.cliId&&(x.name||'').trim().toLowerCase()===n):-1;
+  if(i<0)i=L.findIndex(x=>(x.name||'').trim().toLowerCase()===n);return i;
+}
+function saveClient(){
+  const name=(S.client||'').trim();
+  if(!name){toast('Type the client name first');const b=document.getElementById(S.tab==='clients'?'cliName':'client');if(b)b.focus();return}
+  S.clients=Array.isArray(S.clients)?S.clients:[];
+  const r={name,phone:String(S.cliPhone||'').trim(),email:String(S.cliEmail||'').trim(),addr:String(S.cliAddr||'').trim(),notes:String(S.cliNotes||'').trim(),bills:structuredClone(S.bills),cliBudget:S.cliBudget??null},now=new Date().toISOString(),i=cliIdx();
+  if(i>=0){Object.assign(S.clients[i],r,{upd:now});S.cliId=S.clients[i].id;toast('Client '+name+' updated')}
+  else{const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.clients.unshift(Object.assign({id,iso:now,upd:now},r));S.cliId=id;toast('Client '+name+' saved')}
+  S.clients=S.clients.slice(0,500);render();
+}
+function cliFill(c){Object.assign(S,{client:c.name||'',cliPhone:c.phone||'',cliEmail:c.email||'',cliAddr:c.addr||'',cliNotes:c.notes||'',cliId:c.id||''})}
+function openClient(id){
+  const c=(S.clients||[]).find(x=>x.id===id);if(!c)return;
+  newClientReset();cliFill(c);
+  if(Array.isArray(c.bills)){const b=c.bills.slice(0,5);while(b.length<5)b.push('');S.bills=b}
+  S.cliBudget=c.cliBudget??null;autoRec();toast('Opened '+c.name);setTab('savings');
+}
+const cliKey=n=>String(n||'').trim().toLowerCase();
+function cliAvg(c){const b=(c.bills||[]).map(Number).filter(x=>x>0);return b.length?b.reduce((a,x)=>a+x,0)/b.length:0}
+function cliList(){const q=CLQ.q.trim().toLowerCase(),L=S.clients||[];return q?L.filter(c=>[c.name,c.phone,c.email,c.addr,c.notes].join(' ').toLowerCase().includes(q)):L}
+function cliTable(list){
+  if(!list.length)return '<p class="note" style="padding:10px">No client matches that search.</p>';
+  const dt=x=>x&&!isNaN(Date.parse(x))?new Date(x).toLocaleDateString('en-PH',{dateStyle:'medium'}):'';
+  return `<table><thead><tr><th class="wrap">Client</th><th class="wrap">Contact</th><th class="r">Average bill</th><th class="r">Quotes</th><th class="r">Packages</th><th>Saved</th><th></th></tr></thead><tbody>${list.map(c=>{
+    const k=cliKey(c.name),nq=S.quotes.filter(q=>cliKey(q.snap&&q.snap.client||q.name)===k).length,np=(S.savedPkgs||[]).filter(p=>cliKey(p.client)===k).length,a=cliAvg(c),dk='delCli'+c.id;
+    return `<tr><td class="wrap"><b>${esc(c.name)}</b>${c.addr?`<br><span class="note">${esc(c.addr)}</span>`:''}${c.notes?`<br><span class="note">${esc(c.notes)}</span>`:''}</td>
+     <td class="wrap">${[c.phone,c.email].filter(Boolean).map(esc).join('<br>')||'<span class="note">—</span>'}</td>
+     <td class="r">${a?php(a):'—'}</td><td class="r">${nq}</td><td class="r">${np}</td><td>${esc(dt(c.upd||c.iso))}</td>
+     <td class="r"><button class="btn sm" data-act="openClient" data-id="${esc(c.id)}">Open</button> <button class="btn ghost sm" data-act="delClient" data-id="${esc(c.id)}">${armed(dk)?'Tap again to delete':'Delete'}</button></td></tr>`}).join('')}</tbody></table>`;
+}
+function renderClients(){
+  const L=S.clients||[],ex=cliIdx()>=0,bl=S.bills.map(Number).filter(x=>x>0);
+  return `<section class="panel"><h2>Current client</h2>
+   <div class="row fill">
+    <div class="field" style="flex:2 1 220px"><label for="cliName">Name</label><input id="cliName" type="text" data-s="client" value="${esc(S.client)}"></div>
+    <div class="field"><label for="cliPhone">Mobile / phone</label><input id="cliPhone" type="text" inputmode="tel" data-s="cliPhone" value="${esc(S.cliPhone||'')}"></div>
+    <div class="field"><label for="cliEmail">Email</label><input id="cliEmail" type="text" inputmode="email" data-s="cliEmail" value="${esc(S.cliEmail||'')}"></div>
+   </div>
+   <div class="row fill"><div class="field" style="flex:1 1 100%"><label for="cliAddr">Address or site</label><input id="cliAddr" type="text" data-s="cliAddr" value="${esc(S.cliAddr||'')}"></div></div>
+   <div class="row fill"><div class="field" style="flex:1 1 100%"><label for="cliNotes">Notes</label><input id="cliNotes" type="text" data-s="cliNotes" value="${esc(S.cliNotes||'')}"></div></div>
+   <p class="note" style="margin:8px 0 0">${bl.length?`${bl.length} bill${bl.length>1?'s':''} (average ${php(bl.reduce((a,x)=>a+x,0)/bl.length)})`:'No bills yet'}${S.cliBudget>0?` and a budget of ${php(S.cliBudget)}`:''} from Savings &amp; payback are saved with the client.</p>
+   <p class="row" style="margin:10px 0 0"><button class="btn" data-act="saveClient">${ex?'Update client':'Save client'}</button><button class="btn ghost" data-tab="savings">Go to the bills</button><button class="btn ghost" data-act="newClient">${armed('newClient')?'Tap again to clear':'New client'}</button></p>
+  </section>
+  <section class="panel"><h2>Saved clients <span class="pill mute">${L.length}</span></h2>
+   ${L.length?`<div class="row"><div class="field" style="flex:1 1 260px"><label for="cliq">Search</label><input id="cliq" type="search" value="${esc(CLQ.q)}" placeholder="Name, phone, email or address"></div></div>
+   <div class="tablebox" id="clitbl" style="margin-top:8px">${cliTable(cliList())}</div>`:'<p class="note">No saved clients yet. Type a name above or in Savings &amp; payback, then press Save client.</p>'}
+  </section>`;
+}
+/* ---------- v5.0: saved packages ---------- */
+function savePkg(kind,i){
+  const K=packages(),list=kind==='hyb'?K.hyb:K.grid,p=list&&list[i],d=PK[i];
+  if(!p||!p.ok||!d){toast('That package is not available');return}
+  const cl=(S.client||'').trim(),hasBat=kind==='hyb'&&p.c.bq&&p.c.bq.qty>0;
+  const rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind,i,tier:d.id,kw:K.target,
+    name:`${kind==='hyb'?'Hybrid':'Grid-tie'} ${f1(K.target,1)} kWp, ${d.name}${cl?' · '+cl:''}`,
+    ov:structuredClone(((S.pkOv||{})[kind]||{})[d.id]||{}),client:cl,iso:new Date().toISOString(),price:p.price,kwp:p.c.kwp,
+    bat:hasBat?f1(p.c.bq.qty*p.c.bat.kwh,1)+' kWh':'',parts:[p.c.panels+' × '+nm(p.c.pan),(p.c.k>1?p.c.k+' × ':'')+nm(p.c.inv),hasBat?p.c.bq.qty+' × '+nm(p.c.bat):''].filter(Boolean).join(' · '),
+    snap:{bills:structuredClone(S.bills),cliBudget:S.cliBudget??null,peakKw:S.peakKw,recPhase:S.recPhase,dcacTarget:S.dcacTarget,roofArea:S.roofArea}};
+  S.savedPkgs=[rec,...(S.savedPkgs||[])].slice(0,200);toast('Package saved. Find it at the top of Budget packages.');render();
+}
+function openPkg(id,use){
+  const r=(S.savedPkgs||[]).find(x=>x.id===id);if(!r)return;
+  newClientReset();autoRec();
+  const sn=r.snap||{};if(Array.isArray(sn.bills)){const b=sn.bills.slice(0,5);while(b.length<5)b.push('');S.bills=b}
+  ['cliBudget','peakKw','recPhase','dcacTarget','roofArea'].forEach(k=>{if(k in sn)S[k]=sn[k]});
+  if(r.client){const c=(S.clients||[]).find(x=>cliKey(x.name)===cliKey(r.client));if(c)cliFill(c);else S.client=r.client}
+  S.sizeKw=r.kw;S.copied=false;S.pkOv={};if(r.ov&&Object.keys(r.ov).length)S.pkOv[r.kind]={[r.tier]:structuredClone(r.ov)};
+  if(S.fold)delete S.fold[5];
+  if(use){usePkg(r.kind,r.i);return}
+  toast('Opened '+r.name);setTab('pkg');
+}
+function renderSavedPkgs(){
+  const L=S.savedPkgs||[];if(!L.length)return '';
+  const dt=x=>x&&!isNaN(Date.parse(x))?new Date(x).toLocaleDateString('en-PH',{dateStyle:'medium'}):'';
+  return `<section class="panel"><h2>Saved packages <span class="pill mute">${L.length}</span></h2>
+   <div class="tablebox" style="margin-top:10px"><table><thead><tr><th class="wrap">Package</th><th class="wrap">Parts</th><th class="r">Price when saved</th><th>Saved</th><th></th></tr></thead><tbody>${L.map(r=>{const dk='delPkg'+r.id;
+    return `<tr><td class="wrap"><b>${esc(r.name)}</b><br><span class="note">${f1(r.kwp,2)} kWp${r.bat?' · '+esc(r.bat):''}</span></td><td class="wrap">${esc(r.parts)}</td><td class="r">${php(r.price)}</td><td>${esc(dt(r.iso))}</td>
+     <td class="r"><button class="btn sm" data-act="openPkg" data-id="${esc(r.id)}">Open</button> <button class="btn ghost sm" data-act="usePkgSaved" data-id="${esc(r.id)}">Use in builder</button> <button class="btn ghost sm" data-act="delPkg" data-id="${esc(r.id)}">${armed(dk)?'Tap again to delete':'Delete'}</button></td></tr>`}).join('')}</tbody></table></div>
+   <p class="note">Open shows the package again with today's part prices and your current rates, so the price can differ from the one saved.</p></section>`;
+}
 /* New client: clear what belongs to one client, keep the business settings */
+function newClientReset(){
+  Object.assign(S,{client:'',bills:['','','','',''],sizeKw:null,panQty:null,invQty:null,batQty:null,batKwh:null,lines:{},curNo:'',quoteName:'',budget:null,cliBudget:null,copied:false,peakKw:null,roofArea:null,invGrid:null,pkOv:{},cliPhone:'',cliEmail:'',cliAddr:'',cliNotes:'',cliId:''});
+  if(S.tariffHeld){S.tariffHeld=false;S.tariffAuto=true}if(S.tariffAuto)S.tariff=rateUse();
+}
 function newClient(){
-  Object.assign(S,{client:'',bills:['','','','',''],sizeKw:null,panQty:null,invQty:null,batQty:null,batKwh:null,lines:{},curNo:'',quoteName:'',budget:null,cliBudget:null,copied:false,peakKw:null,roofArea:null,invGrid:null,pkOv:{}});
+  newClientReset();
   autoRec();toast('Ready for a new client. Saved quotes are kept.');render();
   setTimeout(()=>{const b=document.getElementById('client');if(b)b.focus()},50);
 }
@@ -3058,7 +3241,7 @@ function emailHref(c){
 }
 
 /* ============================ shell ============================ */
-const TABS=[['savings','Savings & payback'],['build','System builder'],['pkg','Budget packages'],['copy','Copy a package'],['off','Off-grid sizing'],['cat','Catalog'],['parts','My parts'],['prices','Prices & sources'],['about','Help']];
+const TABS=[['savings','Savings & payback'],['build','System builder'],['pkg','Budget packages'],['copy','Copy a package'],['clients','Clients'],['off','Off-grid sizing'],['cat','Catalog'],['parts','My parts'],['prices','Prices & sources'],['about','Help']];
 function renderTabs(){const t=document.createElement('nav');t.innerHTML=TABS.map(([k,l])=>`<button role="tab" id="tab-${k}" aria-controls="view" aria-selected="${S.tab===k}" tabindex="${S.tab===k?0:-1}" data-tab="${k}" aria-label="${l}">${svgI(k)}<span class="tl">${l}</span><span class="ts" aria-hidden="true">${TABSHORT[k]||l}</span></button>`).join('');morph($('#tabs'),t);$('#view').setAttribute('aria-labelledby','tab-'+S.tab)}
 document.addEventListener('keydown',e=>{
   const b=e.target.closest&&e.target.closest('#tabs [role=tab]');if(!b)return;
@@ -3181,11 +3364,11 @@ function render(){
   if(rendering){pendingRender=true;return}
   rendering=true;
   try{
-    const fn={savings:renderSavings,pkg:renderPkgTab,copy:renderCopy,build:renderBuild,off:renderOff,cat:renderCat,parts:renderParts,prices:renderPrices,about:renderAbout}[S.tab]||renderSavings;
+    const fn={savings:renderSavings,pkg:renderPkgTab,copy:renderCopy,clients:renderClients,build:renderBuild,off:renderOff,cat:renderCat,parts:renderParts,prices:renderPrices,about:renderAbout}[S.tab]||renderSavings;
     let html;
     try{html=fn()}catch(err){console.error(err);html=renderFault(err)}
     const tpl=document.createElement('main');tpl.innerHTML=html;if(S.tab!=='about')hintify(tpl);cardify(tpl);
-    morph($('#view'),tpl);renderTabs();renderSum();save();lsSet('spv.cat',CS);
+    morph($('#view'),tpl);renderTabs();renderSum();updPaint();save();lsSet('spv.cat',CS);
   } finally {rendering=false}
   if(RESETN>0){toast(`${RESETN} manual BOM edit${RESETN>1?'s were':' was'} cleared because the automatic quantity changed`);RESETN=0}
   if(pendingRender){pendingRender=false;render()}
@@ -3334,7 +3517,7 @@ function clientData(){
   const hybrid=c.hyb&&c.bat&&c.bq&&c.bq.qty>0;
   const roof=c.pan&&c.pan.w?Math.round(c.panels*panelArea(c.pan)*(1+(P.roofAdd||0)/100)):null;
   const grp={};B.lines.filter(l=>l.qty>0&&l.id!=='sub'&&(l.total>0||l.sec==='Main equipment')).forEach(l=>{(grp[l.sec]=grp[l.sec]||[]).push(l)});
-  const credit=c.exported>0&&P.exportRate>0?c.exported*P.exportRate:0;
+  const credit=c.credit>0?c.credit:0;
   const qBase=quoteBase(P);
   const N=(n,fmt)=>({n:Math.round(n),fmt});
   const HV=harvestOf(c,P.tariff);
@@ -3555,6 +3738,17 @@ document.addEventListener('click',e=>{
     if(a==='goSavings')setTab('savings');
     if(a==='budUse'){const kw=num(t.dataset.kw);if(kw>0){S.copied=false;S.sizeKw=Math.round(kw*100)/100;setTab('pkg')}return}
     if(a==='closeUse'){const kw=num(t.dataset.kw);if(kw>0){S.sizeKw=Math.round(kw*100)/100;setTab('pkg')}return}
+    if(a==='updCheck'){updCheck(true);return}
+    if(a==='updLater'){if(UPD.info)lsSet('spv.updSkip',UPD.info.version);UPD.manual=false;updPaint();return}
+    if(a==='updReload'){location.reload();return}
+    if(a==='useRate'){S.tariff=rateUse();S.tariffAuto=true;S.tariffHeld=false;render();return}
+    if(a==='saveClient'){saveClient();return}
+    if(a==='openClient'){openClient(t.dataset.id);return}
+    if(a==='delClient'){const id=t.dataset.id,k='delCli'+id;if(!armed(k)){arm(k);render();return}delete ARM[k];const c=(S.clients||[]).find(x=>x.id===id);S.clients=(S.clients||[]).filter(x=>x.id!==id);if(S.cliId===id)S.cliId='';toast('Client '+(c?c.name:'')+' deleted. Their quotes are kept.');render();return}
+    if(a==='savePkg'){savePkg(t.dataset.kind,+t.dataset.i);return}
+    if(a==='openPkg'){openPkg(t.dataset.id,false);return}
+    if(a==='usePkgSaved'){openPkg(t.dataset.id,true);return}
+    if(a==='delPkg'){const id=t.dataset.id,k='delPkg'+id;if(!armed(k)){arm(k);render();return}delete ARM[k];S.savedPkgs=(S.savedPkgs||[]).filter(x=>x.id!==id);toast('Saved package deleted');render();return}
     if(a==='newClient'){if(!armed('newClient')){arm('newClient');render();return}delete ARM.newClient;newClient();return}
     if(a==='seen'){lsSet('spv.seen',true);render();return}
     if(a==='showTips'){lsSet('spv.seen',false);setTab('savings');return}
@@ -3599,7 +3793,7 @@ document.addEventListener('click',e=>{
     if(a==='delOv'){delete S.over[t.dataset.k];render()}
     if(a==='saveOv'){const i=$('#ov');const v=parseFloat(i.value);if(v>0)S.over[t.dataset.k]=v;else delete S.over[t.dataset.k];toast('Price saved');render()}
     if(a==='saveQuote')saveQuote();
-    if(a==='loadQuote'){const qd=S.quotes[+t.dataset.i];if(qd){Object.assign(S,structuredClone(qd.snap));S.quoteName='';S.curNo=qd.no||'';toast('Quote loaded');render()}}
+    if(a==='loadQuote'){const qd=S.quotes[+t.dataset.i];if(qd){Object.assign(S,structuredClone(qd.snap));if(S.tariffAuto&&Math.abs((+S.tariff||0)-rateUse())>0.004){S.tariffAuto=false;S.tariffHeld=true}S.quoteName='';S.curNo=qd.no||'';toast('Quote loaded');render()}}
     if(a==='dupQuote')dupQuote(+t.dataset.i);
     if(a==='delQuote'){const i=+t.dataset.i,k='delQuote'+i;if(!armed(k)){arm(k);render();return}delete ARM[k];const q=S.quotes.splice(i,1)[0];toast('Quote '+(q&&(q.no||q.name)||'')+' deleted');render()}
     if(a==='fitBudget'){
@@ -3639,14 +3833,17 @@ const NULLABLE=['peakKw','sizeKw','batKwh','invQty','panQty','batQty','budget','
 function handleField(t){
   const d=t.dataset;
   if(t.id==='themeSel'){lsSet('spv.theme',t.value);themeApply();return}
+  if(t.id==='autoUpd'){lsSet('spv.autoUpd',t.checked);if(t.checked)updCheck(false);return}
+  if(t.id==='cliq')return;
   if(t.id==='restoref'){const f=t.files&&t.files[0];t.value='';if(!f)return;BK.err='';BK.pending=null;
     if(f.size>8e6){BK.err='That file is too large to be a SunForgeX backup.';render();return}
     const r=new FileReader();r.onload=()=>{try{BK.pending=readBackup(String(r.result))}catch(e){BK.err=e.message}render()};r.onerror=()=>{BK.err='Could not read that file.';render()};r.readAsText(f);return}
-  try{UNDO=JSON.stringify(Object.assign({},S,{quotes:undefined}))}catch(e){}
+  try{UNDO=JSON.stringify(Object.assign({},S,{quotes:undefined,clients:undefined,savedPkgs:undefined}))}catch(e){}
+  if(t.id==='tariffAuto'){S.tariffAuto=t.checked;S.tariffHeld=false;if(t.checked)S.tariff=rateUse();render();return}
   if(d.bill!=null){const v=t.value===''?'':Math.max(0,num(t.value)??0);S.bills[+d.bill]=v;autoRec();render();return}
   if(d.k){let v=t.value===''?null:num(t.value);if(v!=null&&v<0)v=0;
     if(NULLABLE.includes(d.k)) S[d.k]=v; else S[d.k]=v??DEF[d.k];
-    if(d.k==='minMargin')S.minMargin=Math.min(60,Math.max(0,S.minMargin||0));if(d.k==='psh'&&S.psh<=0)S.psh=DEF.psh;if(d.k==='tariff'&&S.tariff<=0)S.tariff=DEF.tariff;if(d.k==='days'&&(S.days<1||S.days>31))S.days=DEF.days;if(d.k==='pr'&&(S.pr<=0||S.pr>100))S.pr=DEF.pr;if(d.k==='dayShare'&&S.dayShare>100)S.dayShare=100;if(d.k==='selfUse'&&S.selfUse>100)S.selfUse=100;if(d.k==='selfUseGrid'&&S.selfUseGrid>100)S.selfUseGrid=100;
+    if(d.k==='minMargin')S.minMargin=Math.min(60,Math.max(0,S.minMargin||0));if(d.k==='psh'&&S.psh<=0)S.psh=DEF.psh;if(d.k==='tariff'){if(!(S.tariff>0))S.tariff=rateUse();S.tariffAuto=Math.abs(S.tariff-rateUse())<0.004;S.tariffHeld=false}if(d.k==='days'&&(S.days<1||S.days>31))S.days=DEF.days;if(d.k==='pr'&&(S.pr<=0||S.pr>100))S.pr=DEF.pr;if(d.k==='dayShare'&&S.dayShare>100)S.dayShare=100;if(d.k==='selfUse'&&S.selfUse>100)S.selfUse=100;if(d.k==='selfUseGrid'&&S.selfUseGrid>100)S.selfUseGrid=100;
     if(d.k==='invQty'&&v!=null)S.invQty=Math.max(1,Math.round(v));
     if(d.k==='panQty'&&v!=null)S.panQty=Math.max(1,Math.round(v));
     if(d.k==='batQty'&&v!=null)S.batQty=Math.max(0,Math.round(v));
@@ -3724,6 +3921,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='cq'){CS.q=t.value;$('#tbl').innerHTML=tableHtml();return}
   if(t.id==='pq'){PQ.q=t.value;$('#ptbl').innerHTML=priceTable();return}
+  if(t.id==='cliq'){CLQ.q=t.value;const e=document.getElementById('clitbl');if(e)e.innerHTML=cliTable(cliList());return}
   if(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='file'||t.dataset.md||t.type==='text'||t.dataset.cf||t.dataset.ctheirs) return;   // text fields commit on change
   if(!(t.dataset.k||t.dataset.bill!=null||t.dataset.o||t.dataset.ol||t.dataset.lq||t.dataset.lu||t.dataset.dp)) return;
   clearTimeout(debounceT);debounceT=setTimeout(()=>handleField(t),500);

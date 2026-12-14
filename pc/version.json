@@ -1,11 +1,11 @@
 {
-  "version": "3.8",
-  "notes": "New: a Client budget box in Client Bills and Assessment shows the largest hybrid or grid-tie package the budget covers. Also: Budget packages tab, Catalog brand picker, Low/Medium/High pricing like your Excel, and client reports with a cost breakdown, warranty and 10-day validity. Prices are unchanged.",
+  "version": "5.0",
+  "notes": "New: version next to the name and automatic update checks, saved clients and packages, the current Meralco rate, and a real grid-tie bill after solar (night use from the grid). Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "d612ca8a18133fa016a880f89fff844390c1c8e8542e61f7dbadedac1cddd340"
+      "sha256": "046d22b70c208bab9f35bb0294eb2bec1ea4ad175345acb01b0a8db10e2e85ff"
     }
   ]
 }

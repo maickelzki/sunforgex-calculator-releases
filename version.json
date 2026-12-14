@@ -1,5 +1,5 @@
 {
-  "version": "4.6",
-  "notes": "New: a Client budget box in Client Bills and Assessment shows the largest hybrid or grid-tie package the budget covers. Also: Budget packages tab, Catalog brand picker, package pricing like your Excel, and new client report layout. If you still have app 2.2: it uses an old key, so export the quotes you need, uninstall it, then install this version.",
+  "version": "5.0",
+  "notes": "New: version next to the name and automatic update checks, saved clients and packages, the current Meralco rate, and a real grid-tie bill after solar (night use from the grid). Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
