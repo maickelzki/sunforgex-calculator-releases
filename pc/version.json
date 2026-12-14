@@ -1,11 +1,11 @@
 {
-  "version": "5.0",
-  "notes": "New: version next to the name and automatic update checks, saved clients and packages, the current Meralco rate, and a real grid-tie bill after solar (night use from the grid). Your quotes stay.",
+  "version": "5.1",
+  "notes": "New: client reports no longer list contractor's profit, mobilization, direct labor, the 1-year bond or overhead; they show only the total contract price. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "046d22b70c208bab9f35bb0294eb2bec1ea4ad175345acb01b0a8db10e2e85ff"
+      "sha256": "6dba9c457b630a53ff2c046a2145311d6fab5d2388f14ff5e2353f5891bbeb39"
     }
   ]
 }

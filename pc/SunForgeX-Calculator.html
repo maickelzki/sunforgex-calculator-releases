@@ -322,7 +322,7 @@ td,th{padding-top:5px;padding-bottom:5px}
 <body>
 <div class="wrap">
 <header class="bar">
-  <div class="brand"><h1>SunForgeX <span>Calculator</span> <button class="ver" id="verbtn" type="button" data-act="updCheck" title="Check for updates" aria-label="Version 5.0. Check for updates">v5.0</button></h1><span class="tag" id="feedtag">Loading catalog…</span></div>
+  <div class="brand"><h1>SunForgeX <span>Calculator</span> <button class="ver" id="verbtn" type="button" data-act="updCheck" title="Check for updates" aria-label="Version 5.1. Check for updates">v5.1</button></h1><span class="tag" id="feedtag">Loading catalog…</span></div>
   <div id="updbar" aria-live="polite"></div>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <div class="sumbar" id="sumbar" aria-live="polite"></div>
@@ -376,7 +376,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='5.0';
+const APPV='5.1';
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
 const GHRAW='https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/';
@@ -1284,8 +1284,8 @@ function optionsData(kind){
       ['Bill after solar',`${php(x.newBill)} a month`],
       ['Still from the grid',`about ${f1(x.imported,0)} kWh per month`],
       ['Total investment',php(p.price),N(p.price,'php')],['Payback period',yr(p)]);
+    if(S.cbOn!==false&&p.price>0) rows.push(cpRow(p.price));
     sections.push({h:`Option ${p.letter} · ${p.cname}`,total:true,rows});
-    if(S.cbOn!==false) sections.push(costSec(`Option ${p.letter} · cost breakdown`,p.price,x.bom));
     scope.push({sec:`Option ${p.letter} · ${p.cname} · main equipment`,items:x.bom.lines.filter(l=>l.sec==='Main equipment'&&l.qty>0).map(l=>[cPart(l),`${f1(l.qty,0)} ${l.um}`,l.qty,l.um])});
   }
   return {title:'Solar Power Options',noBar:true,client:P.client||'',date:quoteBase(P).toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),sections,scope,warranty:WARRANTY_SEC(hyb),
@@ -1670,7 +1670,7 @@ function renderRuleOfThumb(c){
     ${head('Your margin')}
     ${row('Without subcontractor',o=>m(o.price-o.noSub))}
     ${row('<b>With subcontractor</b>',o=>`<b>${m(o.price-o.withSub)}</b>`)}
-    ${S.cbOn!==false?head('Cost breakdown on the client report')+row("Contractor's profit shown",o=>{const x=costSplit(o.price,o.x.bom);return `${php(x.profit)}<br><span class="note">${f1(o.price>0?x.profit/o.price*100:0,1)}% of price</span>`})+row('Overhead, mobilization and 1-year bond',o=>{const x=costSplit(o.price,o.x.bom);return php(x.oh+x.mob+x.bond)}):''}
+    ${S.cbOn!==false?head('Cost breakdown (internal, not on the client report)')+row("Contractor's profit shown",o=>{const x=costSplit(o.price,o.x.bom);return `${php(x.profit)}<br><span class="note">${f1(o.price>0?x.profit/o.price*100:0,1)}% of price</span>`})+row('Overhead, mobilization and 1-year bond',o=>{const x=costSplit(o.price,o.x.bom);return php(x.oh+x.mob+x.bond)}):''}
     ${head('Payback for the client')}
     ${row('At your selling price',o=>o.pay?`${f1(o.pay/12,1)} yr`:'—')}
     ${row('At your cost (with subcontractor)',o=>o.x.payMo?`${f1(o.x.payMo/12,1)} yr`:'—')}
@@ -1687,7 +1687,7 @@ function renderRuleOfThumb(c){
    <div class="field"><label for="minMargin">Minimum margin, never quote below (% of price)</label><input id="minMargin" type="number" min="0" max="60" step="1" value="${S.minMargin??DEF.minMargin}" data-k="minMargin"></div>
    <div class="field"><label for="maxPay">Longest payback the client will accept (years)</label><input id="maxPay" type="number" min="1" max="15" step="0.5" value="${S.maxPay}" data-k="maxPay"></div></div>
    ${cols.length&&!mk?`<div class="banner info" style="margin:10px 0">${cols.map(o=>`<div><b>${o.lab}: recommended ₱${f1(o.rc.perW,1)}/W</b> (${php(o.rc.total)} for the ${f1(sizeKw(o.x),1)} kW system). ${o.rc.why==='cap'?`Held down so the client's payback stays within ${f1(S.maxPay,1)} years, which leaves a ${f1(o.rc.mpct,0)}% margin.`:o.rc.why==='over'?`Your cost is already close to what the client's savings can repay in ${f1(S.maxPay,1)} years, so the ${f1(S.tgtMargin,0)}% margin gives a ${o.rc.pay?f1(o.rc.pay,1):'—'}-year payback. Look for cheaper parts or a lower labor cost.`:`Gives a ${f1(o.rc.mpct,0)}% margin and a ${o.rc.pay?f1(o.rc.pay,1):'—'}-year payback for the client.`} Break-even is ₱${f1(o.rc.floor,1)}/W. Your current price is ₱${f1(o.rate,1)}/W.</div>`).join('')}<div class="note" style="margin-top:4px">Worked out from your own cost (parts plus subcontractor) and the client's savings, not from live market prices, so check it against the quotes you are competing with.</div></div>`:''}
-   <div class="row" style="margin-top:6px"><label class="note"><input type="checkbox" id="cbOn" ${S.cbOn!==false?'checked':''}> <b>Show a cost breakdown on client reports</b> (contractor's profit, mobilization, direct labor, 1-year bond, overhead and the total price; your equipment and materials cost is not shown)</label></div>
+   <div class="row" style="margin-top:6px"><label class="note"><input type="checkbox" id="cbOn" ${S.cbOn!==false?'checked':''}> <b>Use the cost breakdown</b> (contractor's profit, mobilization, direct labor, 1-year bond and overhead stay inside the calculator; client reports show only the total contract price line)</label></div>
    ${S.cbOn!==false?`<div class="row"><div class="field"><label for="cbProfit">Contractor's profit (% of direct cost)</label><input id="cbProfit" type="number" min="0" max="50" step="0.5" value="${S.cbProfit}" data-k="cbProfit"></div>
    <div class="field"><label for="cbOh">Overhead / miscellaneous (%)</label><input id="cbOh" type="number" min="0" max="50" step="0.5" value="${S.cbOh}" data-k="cbOh"></div>
    <div class="field"><label for="cbMob">Mobilization / demobilization (%)</label><input id="cbMob" type="number" min="0" max="10" step="0.5" value="${S.cbMob}" data-k="cbMob"></div>
@@ -2985,7 +2985,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-14a';
+const APPVER='2026-12-14b';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -3501,6 +3501,8 @@ function costSplit(price,bom){
   const mat=P>=cost?cost-lab:Math.max(0,P-lab-mob-bond-oh);
   return {mat,lab,mob,bond,oh,profit:P-mat-lab-mob-bond-oh,total:P,cost,margin:G};
 }
+const CP_LABEL='Total contract price (includes all equipment and materials)';
+const cpRow=price=>[CP_LABEL,php(price),{n:Math.round(price||0),fmt:'php'}];
 function costSec(h,price,bom){
   const x=costSplit(price,bom),N=n=>({n:Math.round(n),fmt:'php'});
   return {h,rows:[["Contractor's Profit",php(x.profit),N(x.profit)],['Mobilization / Demobilization',php(x.mob),N(x.mob)],
@@ -3535,8 +3537,7 @@ function clientData(){
       {h:'Recommended solar system',rows:sys},
       {h:'Your solar harvest',rows:[['Solar power produced per month',`about ${f1(HV.mo,0)} kWh (${f1(HV.day,1)} kWh a day)`,N(HV.mo,'kwh')],['Solar power produced per year',`about ${f1(HV.yr,0)} kWh`,N(HV.yr,'kwh')]]},
       {h:'What you save',rows:[['Solar coverage',`about ${f1(c.coverage,0)}% of your monthly use (${f1(c.consumed,0)} of ${f1(c.kwhMo,0)} kWh)`],['Still from the grid',`about ${f1(c.imported,0)} kWh per month${hybrid?' (evening and night use beyond the battery)':' (evening and night, when the sun is down)'}`,N(c.imported,'kwh')],...(credit?[['Net-metering credit (part of your savings)',`about ${php(credit)} a month for ${f1(c.exported,0)} kWh sent to the grid`]]:[]),['Savings per month',php(c.saveMo),N(c.saveMo,'php')],['Savings per year',php(c.saveYr),N(c.saveYr,'php')],['Bill after solar',php(c.newBill),N(c.newBill,'php')]]},
-      {h:'Investment',total:true,rows:[['Total investment',php(CP),N(CP,'php')],['Payback period',payC?`${f1(payC/12,1)} years (about ${f1(payC,0)} months)`:'—']]},
-      ...(S.cbOn!==false&&CP>0?[costSec('Cost breakdown',CP,B)]:[]),
+      {h:'Investment',total:true,rows:[['Total investment',php(CP),N(CP,'php')],['Payback period',payC?`${f1(payC/12,1)} years (about ${f1(payC,0)} months)`:'—'],...(S.cbOn!==false&&CP>0?[cpRow(CP)]:[])]},
       ...(()=>{const vd=Math.max(0,Math.round(+P.validDays||0)),until=vd?new Date(qBase.getTime()+vd*864e5).toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}):'';
         const r=[];if(P.curNo)r.push(['Quote number',P.curNo]);if(until)r.push(['Valid until',until+` (${vd} days)`]);if((P.payTerms||'').trim())r.push(['Payment terms',P.payTerms.trim()]);
         return r.length?[{h:'Quote details and terms',rows:r}]:[]})()

@@ -1,5 +1,5 @@
 {
-  "version": "5.0",
-  "notes": "New: version next to the name and automatic update checks, saved clients and packages, the current Meralco rate, and a real grid-tie bill after solar (night use from the grid). Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "5.1",
+  "notes": "New: client reports no longer list contractor's profit, mobilization, direct labor, the 1-year bond or overhead; they show only the total contract price. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
