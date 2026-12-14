@@ -1,0 +1,11 @@
+{
+  "provider": "Meralco",
+  "basis": "typical household, 200 kWh a month",
+  "month": "2026-12",
+  "monthLabel": "December 2026",
+  "rate": 15.5903,
+  "unit": "PHP/kWh",
+  "previous": 15.551,
+  "source": "https://www.meralco.com.ph/media/advisories/higher-residential-rates-this-december-2026",
+  "updated": "2026-12-14T08:00:00Z"
+}
