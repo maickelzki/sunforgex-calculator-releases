@@ -1,5 +1,5 @@
 {
-  "version": "2.2",
-  "notes": "Latest prices: supplier and installer prices are now shown separately, with more Philippine suppliers (including ALLTOPELEC installer prices) and new hybrid inverters and batteries in the catalog.",
+  "version": "4.6",
+  "notes": "New: a Client budget box in Client Bills and Assessment shows the largest hybrid or grid-tie package the budget covers. Also: Budget packages tab, Catalog brand picker, package pricing like your Excel, and new client report layout. If you still have app 2.2: it uses an old key, so export the quotes you need, uninstall it, then install this version.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }

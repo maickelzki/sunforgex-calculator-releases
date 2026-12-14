@@ -1,11 +1,11 @@
 {
-  "version": "2.1",
-  "notes": "Update notifications: the PC version now checks for new versions and installs them after you click Yes.",
+  "version": "3.8",
+  "notes": "New: a Client budget box in Client Bills and Assessment shows the largest hybrid or grid-tie package the budget covers. Also: Budget packages tab, Catalog brand picker, Low/Medium/High pricing like your Excel, and client reports with a cost breakdown, warranty and 10-day validity. Prices are unchanged.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "6e2a3bf6430b0aaffd9b2e6a899172f724c43551512ba49ff2b3233bc59b0c96"
+      "sha256": "d612ca8a18133fa016a880f89fff844390c1c8e8542e61f7dbadedac1cddd340"
     }
   ]
 }
