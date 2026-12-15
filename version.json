@@ -1,5 +1,5 @@
 {
-  "version": "5.2",
-  "notes": "New: Pylontech batteries (US2000C, US3000C, US5000 and Force H2 sets) with prices from the GoSolar PH review; pick them in Savings and the System builder with any inverter on Pylontech's compatibility list. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "5.3",
+  "notes": "New: hybrid savings follow your Excel rule (package kW x 80% x 4 sun hours x PHP 10 x 30 days, never more than the bill); grid-tie still counts night hours bought from the grid. Prices unchanged. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }

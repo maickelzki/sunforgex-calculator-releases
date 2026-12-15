@@ -1,11 +1,11 @@
 {
-  "version": "5.2",
-  "notes": "New: Pylontech batteries (US2000C, US3000C, US5000 and Force H2 sets) with prices from the GoSolar PH review; pick them in Savings and the System builder with any inverter on Pylontech's compatibility list. Your quotes stay.",
+  "version": "5.3",
+  "notes": "New: hybrid savings follow your Excel rule (package kW x 80% x 4 sun hours x PHP 10 x 30 days, never more than the bill); grid-tie still counts night hours bought from the grid. Prices unchanged. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "c4584d11ff4f17919e2d8a4bb2871dcd877e065520e3c3390b4edcb873467ccf"
+      "sha256": "5d531628d8b8ab215fbfea538c269ef01613f8f9935653d7a0dcb4f43b6d738e"
     }
   ]
 }

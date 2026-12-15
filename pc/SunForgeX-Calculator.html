@@ -361,7 +361,7 @@ const ceilN=x=>Math.ceil(x-1e-9);           // ceiling that ignores float noise 
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
 
 /* ============================ state ============================ */
-const DEF={bills:[8700,8300,7400,'',''],tariff:16,days:30,psh:4.5,pr:80,selfUse:100,selfUseGrid:100,dayShare:40,invGrid:null,rateGrid:31,rateHyb:57,tgtMargin:20,minMargin:15,maxPay:5,adjMarkup:0,pkOv:{},roofAdd:20,copied:false,fold:{},pkMethod:'rate',pkMarkup:20,cbOn:true,cbProfit:7,cbMob:1,cbBond:4,cbOh:14,recParts:true,recPhase:'1P',batBig:true,exportRate:7,showAll:false,dcacTarget:1.2,peakKw:null,sizingV:2,
+const DEF={bills:[8700,8300,7400,'',''],tariff:16,days:30,psh:4.5,pr:80,selfUse:100,selfUseGrid:100,dayShare:40,savRule:'excel',savGrid:'night',exHrs:4,exCap:80,exRate:10,invGrid:null,rateGrid:31,rateHyb:57,tgtMargin:20,minMargin:15,maxPay:5,adjMarkup:0,pkOv:{},roofAdd:20,copied:false,fold:{},pkMethod:'rate',pkMarkup:20,cbOn:true,cbProfit:7,cbMob:1,cbBond:4,cbOh:14,recParts:true,recPhase:'1P',batBig:true,exportRate:7,showAll:false,dcacTarget:1.2,peakKw:null,sizingV:2,
   sizeKw:null,tmin:15,pan:null,inv:null,bat:null,batAuto:true,batKwh:null,invQty:null,panQty:null,batQty:null,
   runPv:15,runAc:10,runBat:2.5,
   useEst:true,basis:'catalog',vat:false,labor:0,subRate:8000,subManGrid:null,subManHyb:null,subManOff:null,rateOff:null,roofArea:null,laborOff:0,accTier:'standard',accPick:{},budget:null,cliBudget:null,cutFirst:'battery',client:'',quoteName:'',curNo:'',payTerms:'',warranty:'',validDays:10,
@@ -376,7 +376,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='5.2';
+const APPV='5.3';
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
 const GHRAW='https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/';
@@ -821,6 +821,16 @@ function calc(P){
   }
   {const er=Math.min(Math.max(0,+P.exportRate||0),P.tariff);R.creditFull=R.exported*er;R.credit=Math.min(R.creditFull,R.imported*er);R.creditCarry=R.creditFull-R.credit;R.gridCost=R.imported*P.tariff}
   R.saveMo=R.consumed*P.tariff+R.credit;
+  /* Ronald 2026-12-14: savings follow his Excel (System Sizing Calculator, H32): kW x 80% x 4 sun hours x PHP10/kWh x 30 days.
+     The kW is the package size (the array if the panel count was set by hand or the package was copied); savings stop at the bill.
+     Hybrid with a battery always uses it. Grid-tie uses it only when savGrid is 'excel'; otherwise the day/night model above
+     (night and cloudy hours still bought from the grid, Ronald's 14 Dec rule). Payback stays: selling price / savings. */
+  R.saveModel=R.saveMo;R.saveRule='model';
+  if(P.savRule!=='model'&&((R.hyb&&R.battCap>0)||P.savGrid==='excel')){
+    const kw=(P.panQty>0||P.copied)?R.kwp:Math.min(R.kwp,R.targetKw);
+    const hrs=P.exHrs>0?+P.exHrs:4,cp=P.exCap>0?Math.min(100,+P.exCap):80,rt=P.exRate>0?+P.exRate:10;
+    R.saveKw=kw;R.saveRaw=kw*cp/100*hrs*rt*P.days;R.saveMo=Math.min(R.bill,R.saveRaw);R.saveRule='excel';R.creditModel=R.credit;R.credit=0;
+  }
   R.saveYr=R.saveMo*12;
   R.newBill=Math.max(0,R.bill-R.saveMo);
   R.coverage=R.kwhMo>0?R.consumed/R.kwhMo*100:0;
@@ -1606,10 +1616,16 @@ function renderSavings(){
       <div class="field"><label for="pr">System efficiency %</label><input id="pr" type="number" min="1" max="100" value="${P.pr}" data-k="pr"></div>
       <div class="field"><label for="dayShare">Daytime use share %</label><input id="dayShare" type="number" min="0" max="100" value="${P.dayShare}" data-k="dayShare"></div>
       <div class="field"><label for="exportRate">Export credit (₱/kWh)</label><input id="exportRate" type="number" min="0" step="0.1" value="${P.exportRate}" data-k="exportRate"></div>
+      <div class="field"><label for="savRule">Savings rule</label><select id="savRule" data-s="savRule"><option value="excel" ${P.savRule!=='model'?'selected':''}>Your Excel</option><option value="model" ${P.savRule==='model'?'selected':''}>Day and night model</option></select></div>
+      <div class="field"><label for="savGrid">Grid-tie savings</label><select id="savGrid" data-s="savGrid" ${P.savRule==='model'?'disabled':''}><option value="night" ${P.savGrid!=='excel'?'selected':''}>Count night hours</option><option value="excel" ${P.savGrid==='excel'?'selected':''}>Your Excel rule</option></select></div>
+      <div class="field"><label for="exHrs">Excel sun hours</label><input id="exHrs" type="number" min="0.5" step="0.1" value="${P.exHrs}" data-k="exHrs" ${P.savRule==='model'?'disabled':''}></div>
+      <div class="field"><label for="exCap">Excel capacity %</label><input id="exCap" type="number" min="1" max="100" value="${P.exCap}" data-k="exCap" ${P.savRule==='model'?'disabled':''}></div>
+      <div class="field"><label for="exRate">Excel savings ₱/kWh</label><input id="exRate" type="number" min="0.1" step="0.5" value="${P.exRate}" data-k="exRate" ${P.savRule==='model'?'disabled':''}></div>
       <div class="field"><label for="dcacTarget">Inverter size</label><select id="dcacTarget" data-s="dcacTarget"><option value="1.2" ${DCT()>1.05?'selected':''}>Up to 20% smaller (industry standard)</option><option value="1" ${DCT()<=1.05?'selected':''}>Same kW as the system (more backup power)</option></select></div>
       <div class="field"><label for="peakKw">Biggest loads at once, kW (hybrid)</label><input id="peakKw" type="number" min="0" step="0.5" placeholder="optional" value="${S.peakKw==null?'':S.peakKw}" data-k="peakKw"></div>
     </div>
     ${rateLine()}
+    <p class="note"><b>Savings rule.</b> Your Excel: monthly savings = package kW × ${f1(P.exCap,0)}% × ${f1(P.exHrs,1)} sun hours × ₱${f1(P.exRate,2)}/kWh × ${P.days} days, never more than the bill${c.saveRule==='excel'?` (this setup: ${f1(c.saveKw,2)} kW → ${php(c.saveRaw)}${c.saveRaw>c.bill+0.5?', limited to the bill':''})`:''}. It is used for hybrid systems with a battery${P.savGrid==='excel'?' and for grid-tie':'; grid-tie keeps counting the night and cloudy hours it still buys from the grid'}. Payback is the selling price divided by these savings.${P.savRule!=='model'&&c.saveModel!=null&&Math.abs(c.saveModel-c.saveMo)>1?` The day and night model would show ${php(c.saveModel)} a month.`:''}</p>
     <p class="note"><b>Daytime use share</b> is the part of the client\'s daily use that happens while the sun is up (about 8 am to 4 pm). Solar powers that part directly. A hybrid system stores the extra in its battery for the evening and night, and the grid covers whatever the battery cannot. A grid-tie system has no battery, so all night use comes from the grid. Typical: 25–35% if the house is empty in the day, 40% average, 50–60% if someone is home or works from home. Surplus power earns only the export credit above. Under net-metering the utility credits exported kWh at about its generation charge, not the full retail rate: the default ₱7/kWh is a starting point, so use the "Generation charge" per kWh printed on the client's bill. Enter 0 if the client will not apply for net-metering. <b>Peak sun hours</b> 4.5 × 80% efficiency = 3.6 kWh per kW of panels a day. Global Solar Atlas gives Metro Manila about 3.8 (from about 3.2 in December to 4.8 in April), so 4.5 keeps a margin for shade and dust; check the client's own spot at globalsolaratlas.info. <b>Inverter size</b>: panels are normally 10–30% bigger than the inverter, since they rarely reach full power in our heat (Deye allows up to 1.6×). Choose "Same kW" if the client wants more backup power. <b>Biggest loads at once</b>: for hybrid, the total kW of what will run together during a brownout (e.g. 2 aircons + fridge + lights); the inverter is never picked smaller than this. Fixed charges on the bill are not counted as saved. Battery round trip is counted at 90%.</p>
 `)+stepBox(2,'Hybrid Setup',`<span class="pill ${c.status}">${c.status==='ok'?'all checks pass':c.status==='warn'?'review warnings':'does not fit'}</span>`,`
     <p class="note" style="margin-top:0">${c.hyb?'Solar panels, hybrid inverter and battery backup, as set in the System builder.':'The System builder currently has a grid-tied inverter, so this build has no battery. Tick "Use recommended parts" or pick a hybrid inverter for a hybrid setup.'} The grid-tie setup below is priced separately.</p>
@@ -3005,7 +3021,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-15a';
+const APPVER='2026-12-15b';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -3715,7 +3731,7 @@ function importPrices(text){
 }
 
 /* ---------- quotes ---------- */
-const QKEYS=['pkBase','peakKw','dcacTarget','minMargin','pkMethod','pkMarkup','accTier','accPick','copied','dayShare','subRate','subManGrid','subManHyb','recParts','recPhase','roofAdd','batBig','rateGrid','rateHyb','adjMarkup','pkOv','batAuto','selfUseGrid','invGrid','bills','tariff','days','psh','pr','selfUse','exportRate','sizeKw','tmin','pan','inv','bat','batKwh','invQty','panQty','batQty','runPv','runAc','runBat','vat','labor','budget','cliBudget','cutFirst','client','useEst','basis','roofArea','off','rateOff','subManOff','laborOff'];
+const QKEYS=['pkBase','peakKw','dcacTarget','minMargin','pkMethod','pkMarkup','accTier','accPick','copied','dayShare','savRule','savGrid','exHrs','exCap','exRate','subRate','subManGrid','subManHyb','recParts','recPhase','roofAdd','batBig','rateGrid','rateHyb','adjMarkup','pkOv','batAuto','selfUseGrid','invGrid','bills','tariff','days','psh','pr','selfUse','exportRate','sizeKw','tmin','pan','inv','bat','batKwh','invQty','panQty','batQty','runPv','runAc','runBat','vat','labor','budget','cliBudget','cutFirst','client','useEst','basis','roofArea','off','rateOff','subManOff','laborOff'];
 const QSTAT=['draft','sent','accepted','declined'];
 function nextQuoteNo(){const d=new Date(),ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),pre='SFX-'+ymd+'-';
   const used=S.quotes.map(q=>q.no||'').filter(n=>n.startsWith(pre)).map(n=>parseInt(n.slice(pre.length),10)||0);return pre+String(Math.max(0,...used)+1).padStart(3,'0')}
@@ -3864,7 +3880,7 @@ function handleField(t){
   if(d.bill!=null){const v=t.value===''?'':Math.max(0,num(t.value)??0);S.bills[+d.bill]=v;autoRec();render();return}
   if(d.k){let v=t.value===''?null:num(t.value);if(v!=null&&v<0)v=0;
     if(NULLABLE.includes(d.k)) S[d.k]=v; else S[d.k]=v??DEF[d.k];
-    if(d.k==='minMargin')S.minMargin=Math.min(60,Math.max(0,S.minMargin||0));if(d.k==='psh'&&S.psh<=0)S.psh=DEF.psh;if(d.k==='tariff'){if(!(S.tariff>0))S.tariff=rateUse();S.tariffAuto=Math.abs(S.tariff-rateUse())<0.004;S.tariffHeld=false}if(d.k==='days'&&(S.days<1||S.days>31))S.days=DEF.days;if(d.k==='pr'&&(S.pr<=0||S.pr>100))S.pr=DEF.pr;if(d.k==='dayShare'&&S.dayShare>100)S.dayShare=100;if(d.k==='selfUse'&&S.selfUse>100)S.selfUse=100;if(d.k==='selfUseGrid'&&S.selfUseGrid>100)S.selfUseGrid=100;
+    if(d.k==='minMargin')S.minMargin=Math.min(60,Math.max(0,S.minMargin||0));if(d.k==='psh'&&S.psh<=0)S.psh=DEF.psh;if(d.k==='tariff'){if(!(S.tariff>0))S.tariff=rateUse();S.tariffAuto=Math.abs(S.tariff-rateUse())<0.004;S.tariffHeld=false}if(d.k==='days'&&(S.days<1||S.days>31))S.days=DEF.days;if(d.k==='pr'&&(S.pr<=0||S.pr>100))S.pr=DEF.pr;if(d.k==='dayShare'&&S.dayShare>100)S.dayShare=100;if(d.k==='exCap'&&S.exCap>100)S.exCap=100;if(d.k==='selfUse'&&S.selfUse>100)S.selfUse=100;if(d.k==='selfUseGrid'&&S.selfUseGrid>100)S.selfUseGrid=100;
     if(d.k==='invQty'&&v!=null)S.invQty=Math.max(1,Math.round(v));
     if(d.k==='panQty'&&v!=null)S.panQty=Math.max(1,Math.round(v));
     if(d.k==='batQty'&&v!=null)S.batQty=Math.max(0,Math.round(v));
