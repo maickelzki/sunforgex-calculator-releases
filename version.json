@@ -1,5 +1,5 @@
 {
-  "version": "5.3",
-  "notes": "New: hybrid savings follow your Excel rule (package kW x 80% x 4 sun hours x PHP 10 x 30 days, never more than the bill); grid-tie still counts night hours bought from the grid. Prices unchanged. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "5.4",
+  "notes": "New: a daytime use slider (9 AM to 5 PM, starts at 50%) in Savings and the System builder. Grid-tie savings follow it, and the auto battery is sized to the night use it leaves, so some hybrid package prices change. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }

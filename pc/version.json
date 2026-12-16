@@ -1,11 +1,11 @@
 {
-  "version": "5.3",
-  "notes": "New: hybrid savings follow your Excel rule (package kW x 80% x 4 sun hours x PHP 10 x 30 days, never more than the bill); grid-tie still counts night hours bought from the grid. Prices unchanged. Your quotes stay.",
+  "version": "5.4",
+  "notes": "New: a daytime use slider (9 AM to 5 PM, starts at 50%) in Savings and the System builder. Grid-tie savings follow it, and the auto battery is sized to the night use it leaves, so some hybrid package prices change. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "5d531628d8b8ab215fbfea538c269ef01613f8f9935653d7a0dcb4f43b6d738e"
+      "sha256": "656c7e45b77f6423564a40937ab0e18fbf1eb218b09c1d14e72e517fcb9390c3"
     }
   ]
 }
