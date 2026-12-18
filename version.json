@@ -1,5 +1,5 @@
 {
-  "version": "5.8",
-  "notes": "New: packages get panels the way your Excel counts them, up to the inverter's rated power and never more. Prices stay the same. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "5.9",
+  "notes": "New: every table fits the screen with no sideways scrolling, and phones show tables as short cards. Each part picker shows what is in use, for example 2 x 10 kW = 20 kW of inverters. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }

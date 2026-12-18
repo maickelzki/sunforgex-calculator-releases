@@ -1,11 +1,11 @@
 {
-  "version": "5.8",
-  "notes": "New: packages get panels the way your Excel counts them, up to the inverter's rated power and never more. Prices stay the same. Your quotes stay.",
+  "version": "5.9",
+  "notes": "New: every table fits the screen with no sideways scrolling, and phones show tables as short cards. Each part picker shows what is in use, for example 2 x 10 kW = 20 kW of inverters. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "4e37fe7c81902a1334a605d1cd727f9090902323176a8c6aadc32e84d122665d"
+      "sha256": "6b79ca8fbdb95d590ed3a3981f9a1d48d95ada88e8d6a1c23b67fe886a30a54c"
     }
   ]
 }

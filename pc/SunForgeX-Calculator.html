@@ -83,7 +83,8 @@ input.yellow{background:var(--info-bg);border-color:color-mix(in srgb,var(--acce
 .tablebox{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-height:70vh}
 table{border-collapse:collapse;width:100%;font-size:11.5px}
 th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-td.wrap,th.wrap{white-space:normal;min-width:220px}
+td.wrap,th.wrap{white-space:normal;min-width:150px}
+th{white-space:normal;vertical-align:bottom}   /* 5.9: headers wrap so tables fit without sideways scrolling */
 th{position:sticky;top:0;background:var(--surface2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);cursor:pointer;z-index:1}
 td.r,th.r{text-align:right}
 tr.exp td{background:var(--surface2);white-space:normal}
@@ -92,6 +93,7 @@ tr.sel td{box-shadow:inset 3px 0 0 var(--accent)}
 .bomhead td{background:var(--surface2);font:700 11px var(--f-body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .bom input{width:92px;padding:4px 6px;text-align:right}
 .bom input.q{width:64px}
+table.bom input.num{width:84px}table.bom input.q{width:56px}.accctl select{width:100%;max-width:100%}.pkctl input[type=number]{width:72px}table.bom td:nth-child(5){white-space:normal;min-width:80px}   /* 5.9: parts list fits a PC screen */
 tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:11.5px;z-index:40;max-width:calc(100% - 32px)}
 .tabsub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -278,7 +280,37 @@ nav.tabs button{padding:6px 12px}
 .sumbar{padding:8px 0;gap:8px}.sumbar>div{padding:5px 10px;border-radius:12px}
 header.bar{padding-top:10px}
 td,th{padding-top:5px;padding-bottom:5px}
+th,td{padding-left:8px;padding-right:8px}
 @media (max-width:720px){nav.tabs button{padding:6px 3px;font-size:11px}body{padding-bottom:80px}.panel{padding:12px 13px}}
+
+/* 5.9 (Ronald: no sideways scrolling): a table still wider than its box on a PC shows as the same compact cards */
+.tablebox.stack{max-height:none!important}
+.tablebox.wrapall td,.tablebox.wrapall th{white-space:normal;overflow-wrap:anywhere}.tablebox.wrapall td.wrap,.tablebox.wrapall th.wrap{min-width:96px!important}
+  .tablebox.stack table.cards,.tablebox.stack table.cards>tbody,.tablebox.stack table.cards>tfoot,.tablebox.stack table.cards>tbody>tr,.tablebox.stack table.cards>tfoot>tr{display:block;width:auto}
+  .tablebox.stack table.cards>thead{display:none}
+  .tablebox.stack table.cards>tbody>tr,.tablebox.stack table.cards>tfoot>tr{padding:9px 12px;border-bottom:1px solid var(--line)}
+  .tablebox.stack table.cards>tbody>tr:last-child{border-bottom:0}
+  .tablebox.stack table.cards td{display:flow-root;width:auto;border:0;padding:2px 0;white-space:normal;text-align:right;min-width:0!important;background:none!important;box-shadow:none!important}
+  .tablebox.stack table.cards td[data-label]:not([data-label=""])::before{content:attr(data-label);float:left;margin-right:12px;max-width:48%;text-align:left;color:var(--muted);font:500 10px/1.9 var(--f-body);text-transform:uppercase;letter-spacing:.04em}
+  .tablebox.stack table.cards td[data-label=""]{text-align:left}
+  .tablebox.stack table.cards td:first-child{text-align:left;font-weight:600;font-size:12.5px;padding-bottom:4px}
+  .tablebox.stack table.cards td:first-child::before{display:none!important}
+  .tablebox.stack table.cards td:empty{display:none}
+  .tablebox.stack table.cards tr.bomhead{background:var(--surface2);padding:7px 12px}
+  .tablebox.stack table.cards tr.bomhead td{font-size:11px}
+  .tablebox.stack table.cards tr.exp{background:var(--surface2)}
+  .tablebox.stack table.cards tr.sel{box-shadow:inset 3px 0 0 var(--accent)}
+  .tablebox.stack table.cards>tfoot>tr{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .tablebox.stack table.cards>tfoot td{font-weight:700;padding:0}
+  .tablebox.stack table.cards>tfoot td[data-label]:not([data-label=""])::before{float:none;margin-right:6px}
+  .tablebox.stack table.cards>tfoot>tr{flex-wrap:wrap}
+  .tablebox.stack table.cards>tfoot>tr:first-child{border-top:2px solid var(--ink)}
+  .tablebox.stack table.cards>tbody>tr{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:2px 10px;align-items:start}
+  .tablebox.stack table.cards>tbody>tr>td{text-align:left;overflow-wrap:anywhere;min-width:0}.tablebox.stack table.cards>tbody>tr>td select{max-width:100%;width:100%}
+  .tablebox.stack table.cards>tbody>tr>td[data-label]:not([data-label=""])::before{float:none;display:block;max-width:none;margin:0;line-height:1.5}
+  .tablebox.stack table.cards>tbody>tr>td:first-child,.tablebox.stack table.cards>tbody>tr>td.wrap,.tablebox.stack table.cards>tbody>tr>td[colspan]{grid-column:1/-1}
+  .tablebox.stack table.cards>tbody>tr>td.wrap{min-width:0}
+  .tablebox.stack table.cards>tbody>tr>td.wrap[data-label]:not([data-label=""])::before,.tablebox.stack table.cards>tbody>tr>td[colspan][data-label]:not([data-label=""])::before{display:inline;margin-right:6px}
 /* phones and tablets (2026-12-12): wide tables become cards, static top bar, bigger tap areas, full part names */
 @media (max-width:720px){
   header.bar{position:static}
@@ -309,6 +341,12 @@ td,th{padding-top:5px;padding-bottom:5px}
   table.cards>tfoot td[data-label]:not([data-label=""])::before{float:none;margin-right:6px}
   table.cards>tfoot>tr{flex-wrap:wrap}
   table.cards>tfoot>tr:first-child{border-top:2px solid var(--ink)}
+  table.cards>tbody>tr{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:2px 10px;align-items:start}
+  table.cards>tbody>tr>td{text-align:left;overflow-wrap:anywhere;min-width:0}table.cards>tbody>tr>td select{max-width:100%;width:100%}
+  table.cards>tbody>tr>td[data-label]:not([data-label=""])::before{float:none;display:block;max-width:none;margin:0;line-height:1.5}
+  table.cards>tbody>tr>td:first-child,table.cards>tbody>tr>td.wrap,table.cards>tbody>tr>td[colspan]{grid-column:1/-1}
+  table.cards>tbody>tr>td.wrap{min-width:0}
+  table.cards>tbody>tr>td.wrap[data-label]:not([data-label=""])::before,table.cards>tbody>tr>td[colspan][data-label]:not([data-label=""])::before{display:inline;margin-right:6px}
 }
 @media (min-width:721px) and (max-width:1200px){nav.tabs .tl{display:none}nav.tabs .ts{display:inline}}
 @media (min-width:721px) and (max-width:900px){nav.tabs button svg{display:none}}
@@ -379,7 +417,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='5.8';
+const APPV='5.9';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -848,7 +886,7 @@ function calc(P){
       for(let c=1;c<=12;c++){const per=ceilN(R.N/c),f=fit(inv,pan,per,P.tmin);if(f.unknown){k=1;F=f;break}if(f.ok&&f.panels>=per){k=c;F=f;break}}
       if(!k){k=1;F=fit(inv,pan,R.N,P.tmin)}
       if(PKR()&&DCT()<=1.05&&inv.acW&&R.targetKw>0&&F&&F.ok&&invUnder(inv.acW,k,R.targetKw)){const kn=Math.ceil(R.targetKw*999/inv.acW-1e-9);   // 5.7: never smaller than the system
-        if(kn>k&&kn<=MAXU){const per=ceilN(R.N/kn),f=fit(inv,pan,per,P.tmin);if(f.ok&&f.panels>=per){k=kn;F=f}}}
+        if(kn>k&&kn<=(k>MAXU?12:MAXU)){const per=ceilN(R.N/kn),f=fit(inv,pan,per,P.tmin);if(f.ok&&f.panels>=per){k=kn;F=f}}}
     }
     if(PKR()&&DCT()<=1.05&&!(P.panQty>0)&&inv.acW&&pan.w&&F&&F.ok&&k>0){   // 5.8: Excel rule (HYBRID & ONGRID F79): panels up to the inverter's rated AC power, rounded down
       const cap=Math.floor(inv.acW*k/pan.w+1e-9);
@@ -1528,7 +1566,7 @@ function recBlock(c){
    <p class="note" style="margin:4px 0 0">Choose any part from the full catalog; the cost, savings and payback below update at once, and the System builder uses the same parts.</p>
    ${S.recParts?`<div class="row" style="margin-top:8px;align-items:flex-end"><div class="field"><label for="recPh">Inverter phase</label><select id="recPh" data-recphase="1"><option value="1P" ${S.recPhase!=='3P'?'selected':''}>Single-phase</option><option value="3P" ${S.recPhase==='3P'?'selected':''}>Three-phase</option></select></div>
    </div>
-   <p class="note" style="margin:6px 0 0">Parts come from the top PH brands (panels: Jinko, Longi, Trina, JA Solar, Canadian Solar, AIKO…; inverters: Solis, Deye, Sungrow, Huawei, GoodWe, Growatt…; batteries: Pylontech, Deye, Sungrow, Huawei, BYD, Dyness, Pytes, CST…). Array size = the SunForgeX package for the average bill, same table as your Excel (below ₱8,000: 6 kW, below ₱10,000: 8 kW, below ₱12,000: 10 kW, below ₱15,000: 12 kW …). Panel = listed price, least overshoot on your array, fewest panels. Inverter = hybrid that fits the array with the fewest units, listed price first, DC/AC near 1.2. Battery = compatible with the inverter and sized to your night use (never far above it, so the quote stays profitable); a big 300 Ah / 15 kWh+ unit is used when the need is large enough. Pick any part yourself and this switches off.</p>`:''}</div>`;
+   <p class="note" style="margin:6px 0 0">Parts come from the top PH brands (panels: Jinko, Longi, Trina, JA Solar, Canadian Solar, AIKO…; inverters: Solis, Deye, Sungrow, Huawei, GoodWe, Growatt…; batteries: Pylontech, Deye, Sungrow, Huawei, BYD, Dyness, Pytes, CST…). Array size = the SunForgeX package for the average bill, same table as your Excel (below ₱8,000: 6 kW, below ₱10,000: 8 kW, below ₱12,000: 10 kW, below ₱15,000: 12 kW …). Panel = listed price, least overshoot on your array, fewest panels. Inverter = hybrid whose units together are at least the system size (your Excel rule: panels up to the inverter's rating, rounded down; datasheet max PV input is the ceiling), fewest units, listed price first. Battery = compatible with the inverter and sized to your night use (never far above it, so the quote stays profitable); a big 300 Ah / 15 kWh+ unit is used when the need is large enough. Pick any part yourself and this switches off.</p>`:''}</div>`;
 }
 function qtyBlock(c){
   const panAuto=c.pan&&c.pan.w?Math.max(1,ceilN(c.targetKw*1000/c.pan.w)):'';
@@ -2239,6 +2277,7 @@ function selector(kind,label,selKey){
     <div class="row" style="gap:8px;flex-wrap:nowrap"><select id="b_${kind}" data-brand="${kind}" style="flex:0 0 38%">${brands.map(b=>`<option ${b===cb?'selected':''}>${esc(b)}</option>`).join('')}</select>
     <select id="m_${kind}" data-model="${kind}" style="flex:1 1 auto">${models.map(x=>{const cx=cmp.get(x);return `<option value="${esc(kk(kind,x))}" ${kk(kind,x)===selKey?'selected':''}>${cx.ok?'':'⚠ '}${esc(lab(x))}${cx.ok?'':' — '+esc(cx.why)}</option>`}).join('')}</select></div>
     ${curI&&!cmp.get(curI).ok?`<p class="banner ${cmp.get(curI).unv?'warn':'bad'}" style="margin:6px 0 0">Selected ${kind==='pan'?'panel':kind==='inv'?'inverter':'battery'}: ${esc(cmp.get(curI).why)}. Choose another one.</p>`:''}
+    ${curI&&curI===(kind==='pan'?cc.pan:kind==='inv'?cc.inv:cc.bat)?`<p class="inuse" style="margin:5px 0 0;font-size:12px"><b>In use: ${kind==='pan'?`${cc.panels} × ${curI.w||'?'} W = ${f1(cc.kwp,2)} kW of panels`:kind==='inv'?`${cc.k} × ${f1((curI.acW||0)/1000,1)} kW = ${f1((curI.acW||0)*cc.k/1000,1)} kW inverter${cc.k>1?'s':''}</b> for ${f1(cc.kwp,2)} kW of panels (${f1(cc.targetKw,1)} kW system)<b>`:cc.bq&&cc.bq.qty?`${cc.bq.qty} × ${f1(curI.kwh||0,2)} kWh = ${f1(cc.bq.qty*(curI.kwh||0),1)} kWh`:'none'}</b></p>`:''}
     <p class="note" style="margin:4px 0 0">${S.showAll?`Showing all ${arr.length}.`:`Showing ${nOk} compatible of ${arr.length}`}${!S.showAll&&(nUnv||nBad)?` · hidden: ${nBad?nBad+' that do not fit this build':''}${nBad&&nUnv?', ':''}${nUnv?nUnv+' with missing or unverified specs':''}`:''} · <label><input type="checkbox" id="showAll_${kind}" ${S.showAll?'checked':''}> show all</label></p></div>`;
 }
 /* when a brand is chosen, pick that brand's model that suits the current job (merged with live v11) */
@@ -2288,11 +2327,11 @@ function batCompare(c,inSavings){
     :r.extra?(X.fill<X.night?'':'No lower bill. ')+'The extra only adds backup time in a brownout.'
     :r.short>0.5?`About ${f1(r.short,0)} kWh a month still bought after dark.`
     :r.need?'<span class="pill ok">best value</span> Smallest bank that carries the night.':'';
-  const tr=r=>`<tr${r.cur?' class="on"':''}><td class="num"><b>${r.n}</b>${r.n?` <small>× ${unit}</small>`:''}<br><small>${f1(r.kwh,1)} kWh usable</small></td><td class="r num">${php(r.price)}</td><td class="r num"><b>${php(r.newBill)}</b></td><td class="r num">${php(r.save)}</td><td class="r num">${r.pay?f1(r.pay/12,1)+' yrs':'—'}</td><td class="r num">${r.n?'about '+f1(r.hrs,r.hrs<10?1:0)+' h':'none'}</td><td class="wrap" style="min-width:200px">${note(r)}</td><td>${r.cur?'<span class="pill ok">in use</span>':`<button class="btn sm ghost" data-act="batN" data-n="${r.n}">Use</button>`}</td></tr>`;
+  const tr=r=>`<tr${r.cur?' class="on"':''}><td class="num"><b>${r.n}</b>${r.n?` <small>× ${unit}</small>`:''}<br><small>${f1(r.kwh,1)} kWh usable</small></td><td class="r num">${php(r.price)}</td><td class="r num"><b>${php(r.newBill)}</b></td><td class="r num">${php(r.save)}</td><td class="r num">${r.pay?f1(r.pay/12,1)+' yrs':'—'}</td><td class="r num">${r.n?'about '+f1(r.hrs,r.hrs<10?1:0)+' h':'none'}</td><td class="wrap" style="min-width:140px">${note(r)}</td><td>${r.cur?'<span class="pill ok">in use</span>':`<button class="btn sm ghost" data-act="batN" data-n="${r.n}">Use</button>`}</td></tr>`;
   const lim=X.fill<X.night?`the ${f1(X.fill,1)} kWh of spare solar the panels make on a sunny day (the home uses ${f1(X.night,1)} kWh after the sun sets, so add panels for more)`:`the ${f1(X.night,1)} kWh the home uses after the sun sets`;
   return `<div class="bcmp" style="margin-top:16px"><h3 style="margin:0 0 6px">Bill with more batteries</h3>
    <p class="note" style="margin:0 0 8px">Same build with more or fewer ${unit} units. Batteries lower the bill until they hold ${lim}: ${X.needQ} unit${X.needQ===1?'':'s'} of this battery. More units than that give longer backup in a brownout, not a lower bill.</p>
-   <div class="tablebox" style="max-height:none"><table><thead><tr><th>Batteries</th><th class="r">Price</th><th class="r">Bill after solar</th><th class="r">Savings a month</th><th class="r">Payback</th><th class="r">Backup</th><th class="wrap">Note</th><th></th></tr></thead><tbody>${X.rows.map(tr).join('')}</tbody></table></div>
+   <div class="tablebox" style="max-height:none"><table><thead><tr><th>Batteries</th><th class="r">Price</th><th class="r">New bill</th><th class="r">Saved a month</th><th class="r">Payback</th><th class="r">Backup</th><th class="wrap">Note</th><th></th></tr></thead><tbody>${X.rows.map(tr).join('')}</tbody></table></div>
    <p class="note" style="margin:6px 0 0">Price is the selling price${inSavings?'':' (base package price plus the cost of the change)'}. Bill after solar follows your Excel savings rule once the battery carries the night; a smaller battery gives back the share it cannot hold. Backup = hours the battery alone runs the home at its average use. ${S.batQty!=null?'You set the battery count by hand; "Back to auto" under Manual quantities returns to the recommended count.':''}</p></div>`;
 }
 function batSuggest(c){
@@ -3134,7 +3173,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-18c';
+const APPVER='2026-12-18d';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -3338,7 +3377,7 @@ function openPkg(id,use){
   const r=(S.savedPkgs||[]).find(x=>x.id===id);if(!r)return;
   newClientReset();autoRec();
   const sn=r.snap||{};if(Array.isArray(sn.bills)){const b=sn.bills.slice(0,5);while(b.length<5)b.push('');S.bills=b}
-  ['cliBudget','peakKw','recPhase','siteType','dcacTarget','roofArea'].forEach(k=>{if(k in sn)S[k]=sn[k]});
+  ['cliBudget','peakKw','recPhase','siteType','dcacTarget','roofArea'].forEach(k=>{if(k in sn&&!(k==='dcacTarget'&&+sn[k]>1.05&&+S.dcacTarget<=1.05))S[k]=sn[k]});   // 5.9: never brings back a smaller inverter
   if(r.client){const c=(S.clients||[]).find(x=>cliKey(x.name)===cliKey(r.client));if(c)cliFill(c);else S.client=r.client}
   S.sizeKw=r.kw;S.copied=false;S.pkOv={};if(r.ov&&Object.keys(r.ov).length)S.pkOv[r.kind]={[r.tier]:structuredClone(r.ov)};
   if(S.fold)delete S.fold[5];
@@ -3480,7 +3519,7 @@ function cardify(root){
   try{
     if(S.tab==='cat'&&CS.sub!=='imp') return;
     root.querySelectorAll('table').forEach(t=>{
-      const hr=t.tHead&&t.tHead.rows[0];if(!hr||t.closest('#ptbl')) return;
+      const hr=t.tHead&&t.tHead.rows[0];if(!hr) return;
       const heads=[];
       for(const th of hr.cells){const n=th.colSpan||1;heads.push((th.textContent||'').replace(/[▲▼]/g,'').replace(/\s+/g,' ').trim());for(let i=1;i<n;i++)heads.push('')}
       if(heads.length<4) return;
@@ -3488,6 +3527,17 @@ function cardify(root){
       for(const sec of [...t.tBodies,t.tFoot]) if(sec) for(const tr of sec.rows){let col=0;for(const td of tr.cells){const n=td.colSpan||1;td.setAttribute('data-label',n>1?'':(heads[col]||''));col+=n}}
     });
   }catch(e){}
+}
+/* 5.9: after drawing, a cards table that is wider than its box switches to cards on any screen */
+let FITRO=null;
+function fitTables(root){
+  try{(root||document).querySelectorAll('.tablebox').forEach(b=>{
+    const t=b.querySelector(':scope>table');if(!t) return;
+    const w=b.clientWidth;if(!w) return;
+    b.classList.remove('stack','wrapall');
+    if(t.scrollWidth>w+2) b.classList.add(t.classList.contains('cards')?'stack':'wrapall');
+    if(typeof ResizeObserver!=='undefined'){if(!FITRO)FITRO=new ResizeObserver(es=>{for(const e of es){const x=e.target,nw=Math.round(e.contentRect.width);if(+x.dataset.fw!==nw){x.dataset.fw=nw;fitTables(x.parentNode)}}});if(!b.dataset.fo){b.dataset.fo=1;FITRO.observe(b)}}
+  })}catch(e){}
 }
 function qhPlace(qh){
   const b=qh.querySelector('.qbtn'),pop=qh.querySelector('.qpop');if(!b||!pop) return;
@@ -3519,7 +3569,7 @@ function render(){
     let html;
     try{html=fn()}catch(err){console.error(err);html=renderFault(err)}
     const tpl=document.createElement('main');tpl.innerHTML=html;if(S.tab!=='about')hintify(tpl);cardify(tpl);
-    morph($('#view'),tpl);renderTabs();renderSum();updPaint();save();lsSet('spv.cat',CS);
+    morph($('#view'),tpl);fitTables($('#view'));renderTabs();renderSum();updPaint();save();lsSet('spv.cat',CS);
   } finally {rendering=false}
   if(RESETN>0){toast(`${RESETN} manual BOM edit${RESETN>1?'s were':' was'} cleared because the automatic quantity changed`);RESETN=0}
   if(pendingRender){pendingRender=false;render()}
@@ -4043,7 +4093,7 @@ function handleField(t){
   if(t.id&&t.id.startsWith('showAll_')){S.showAll=t.checked;render();return}
   if(t.id==='showChecks'){S.showChecks=t.checked;render();return}
   if(t.id==='useEst'){S.useEst=t.checked;render();return}
-  if(t.id==='pk'){PQ.k=t.value;$('#ptbl').innerHTML=priceTable();return}
+  if(t.id==='pk'){PQ.k=t.value;$('#ptbl').innerHTML=priceTable();cardify($('#ptbl'));fitTables($('#ptbl').parentNode);return}
   if(t.id==='basisSel'||t.id==='basisSel2'){S.basis=t.value==='market'?'market':'catalog';save();render();return}
   if(t.id==='pq'){return}
   if(t.id==='cb'){CS.brand=t.value;render();return}
@@ -4075,7 +4125,7 @@ let debounceT;
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='cq'){CS.q=t.value;$('#tbl').innerHTML=tableHtml();return}
-  if(t.id==='pq'){PQ.q=t.value;$('#ptbl').innerHTML=priceTable();return}
+  if(t.id==='pq'){PQ.q=t.value;$('#ptbl').innerHTML=priceTable();cardify($('#ptbl'));fitTables($('#ptbl').parentNode);return}
   if(t.id==='cliq'){CLQ.q=t.value;const e=document.getElementById('clitbl');if(e)e.innerHTML=cliTable(cliList());return}
   if(t.type==='range'&&t.dataset.k==='dayShare'){const v=Math.round(+t.value||0);document.querySelectorAll('.dsv').forEach(e=>e.textContent=v+'%');document.querySelectorAll('.dsr').forEach(e=>e.textContent=100-v);document.querySelectorAll('input[type=range][data-k=dayShare]').forEach(e=>{if(e!==t)e.value=v})}
   if(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='file'||t.dataset.md||t.type==='text'||t.dataset.cf||t.dataset.ctheirs) return;   // text fields commit on change
