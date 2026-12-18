@@ -379,7 +379,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='5.7';
+const APPV='5.8';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -549,6 +549,7 @@ function fit0(inv,pan,N,tmin){
   R.msgs.push(['ok',`Voltage: ${best.S} in series = ${f1(best.S*vocC,0)} V cold Voc (limit ${inv.maxPvV} V), ${f1(best.S*pan.vmp,0)} V Vmp (MPPT ${inv.mpptMin}–${inv.mpptMax} V).`]);
   R.msgs.push(['ok',`Current: ${pan.isc} A Isc / ${pan.imp} A Imp fits ${n} MPPT${n>1?'s':''} (up to ${cap.join(' + ')} string${totalCap>1?'s':''} each).`]);
   if(best.panels<N) R.msgs.push(['warn',`This inverter can carry only ${best.panels} of the ${N} panels assigned to it.`]);
+  if(R.dcac>1.001&&inv.maxPvW) R.msgs.push(['warn',`Panels are ${f1(best.panels*pan.w/1000,2)} kW on a ${f1(inv.acW/1000,1)} kW inverter. Your Excel suggests panels up to the inverter's rating (${Math.floor(inv.acW/pan.w+1e-9)} of these panels). Up to ${f1(inv.maxPvW/1000,1)} kW (datasheet max PV input) still works but can run the inverter hot${inv.type!=='ongrid'?'; on a hybrid the battery takes part of the extra midday power':''}.`]);
   if(R.dcac>1.5) R.msgs.push(['warn',`DC/AC ratio ${f1(R.dcac,2)} is above 1.5; expect clipping at midday.`]);
   else if(R.dcac&&R.dcac<0.8) R.msgs.push(['warn',`DC/AC ratio ${f1(R.dcac,2)} is low; the inverter is oversized for this array.`]);
   else if(R.dcac) R.msgs.push(['ok',`DC/AC ratio ${f1(R.dcac,2)} (1.0–1.4 is typical).`]);
@@ -848,6 +849,12 @@ function calc(P){
       if(!k){k=1;F=fit(inv,pan,R.N,P.tmin)}
       if(PKR()&&DCT()<=1.05&&inv.acW&&R.targetKw>0&&F&&F.ok&&invUnder(inv.acW,k,R.targetKw)){const kn=Math.ceil(R.targetKw*999/inv.acW-1e-9);   // 5.7: never smaller than the system
         if(kn>k&&kn<=MAXU){const per=ceilN(R.N/kn),f=fit(inv,pan,per,P.tmin);if(f.ok&&f.panels>=per){k=kn;F=f}}}
+    }
+    if(PKR()&&DCT()<=1.05&&!(P.panQty>0)&&inv.acW&&pan.w&&F&&F.ok&&k>0){   // 5.8: Excel rule (HYBRID & ONGRID F79): panels up to the inverter's rated AC power, rounded down
+      const cap=Math.floor(inv.acW*k/pan.w+1e-9);
+      if(F.panels*k>cap&&cap*pan.w/1000>=R.targetKw*0.85){
+        for(let n=Math.floor(cap/k);n>=Math.max(1,Math.floor(cap/k)-6);n--){const f=fit(inv,pan,n,P.tmin);if(f.ok&&f.panels*k<=cap){F=f;R.N=f.panels*k;R.xlCap=1;break}}
+      }
     }
   } else {k=k||1;F=fit(inv,pan,R.N,P.tmin)}
   R.k=k;R.F=F;
@@ -3127,7 +3134,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-18b';
+const APPVER='2026-12-18c';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
