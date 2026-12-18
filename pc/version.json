@@ -1,11 +1,11 @@
 {
-  "version": "5.5",
-  "notes": "New: a \"Bill with more batteries\" table in Savings and the System builder, and a battery too small to hold the night now lowers the hybrid savings. A grid-tie inverter clears the battery by itself. Step 1 has a site type (Residential, Commercial, Industrial) and power supply, and the inverter follows it. Package prices stay the same. Your quotes stay.",
+  "version": "5.6",
+  "notes": "New: the client report shows a 2-year workmanship warranty (HTML, Excel and Word). Prices and savings stay the same. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "e4632f7e7470b01c85237df14ae1bbdc47cac62c017d7d55da80402fb514891f"
+      "sha256": "9180d2aa5177f5d8fdd53dd7fbc133fd010edb6da10972b88688724d2aa37112"
     }
   ]
 }

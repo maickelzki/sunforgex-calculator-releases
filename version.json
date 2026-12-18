@@ -1,5 +1,5 @@
 {
-  "version": "5.5",
-  "notes": "New: a \"Bill with more batteries\" table in Savings and the System builder, and a battery too small to hold the night now lowers the hybrid savings. A grid-tie inverter clears the battery by itself. Step 1 has a site type (Residential, Commercial, Industrial) and power supply, and the inverter follows it. Package prices stay the same. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "5.6",
+  "notes": "New: the client report shows a 2-year workmanship warranty (HTML, Excel and Word). Prices and savings stay the same. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }

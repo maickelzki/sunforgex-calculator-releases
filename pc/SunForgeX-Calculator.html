@@ -378,7 +378,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='5.5';
+const APPV='5.6';
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
 const GHRAW='https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/';
@@ -3108,7 +3108,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-17a';
+const APPVER='2026-12-18a';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -3675,7 +3675,7 @@ function clientData(){
 }
 /* standard SunForgeX warranty, shown on every client report */
 /* placed last on every client report (HTML, Excel, Word), below the notes */
-function WARRANTY_SEC(hyb){const o=(S.warranty||'').trim();return {h:'Warranty',warn:'VOID: Burnt parts and boards',rows:[['Solar panels','15 years'],['Inverter','5 years'],...(hyb?[['Battery','5 years']]:[]),['Manufacturer warranty','For solar panels, inverter, and other components'],['Workmanship','1 year (workmanship warranty can be extended for a fee; please contact us for more info)'],...(o?[['Other warranty notes',o]]:[])]}}
+function WARRANTY_SEC(hyb){const o=(S.warranty||'').trim();return {h:'Warranty',warn:'VOID: Burnt parts and boards',rows:[['Solar panels','15 years'],['Inverter','5 years'],...(hyb?[['Battery','5 years']]:[]),['Manufacturer warranty','For solar panels, inverter, and other components'],['Workmanship','2 years (workmanship warranty can be extended for a fee; please contact us for more info)'],...(o?[['Other warranty notes',o]]:[])]}}
 /* ---- tiny ZIP writer (stored, no compression) for .xlsx / .docx ---- */
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
