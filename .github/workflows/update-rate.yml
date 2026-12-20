@@ -5,14 +5,15 @@ on:
   schedule:
     - cron: '17 1 * * *'   # 9:17 am Manila time
   workflow_dispatch:
-permissions:
-  contents: write
+permissions: {}   # nothing by default
 jobs:
   rate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only this job may push (rates.json)
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, pinned
       - name: Read the current Meralco rate
         run: python3 scripts/update_rate.py rates.json
       - name: Save it if it changed
