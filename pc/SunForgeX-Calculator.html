@@ -418,7 +418,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='6.0';
+const APPV='6.1';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -1418,7 +1418,7 @@ function optionsData(kind){
   const mid=ps.find(p=>p.id==='mid')||ps[0],c=mid.c,P=S;
   const N=(n,fmt)=>({n:Math.round(n),fmt}),yr=p=>p.payMo?`${f1(p.payMo/12,1)} years (about ${f1(p.payMo,0)} months)`:'—';
   const sections=[{h:'Your electricity today',rows:[['Average monthly bill',php(c.bill),N(c.bill,'php')],['Monthly use',f1(c.kwhMo,0)+' kWh',N(c.kwhMo,'kwh')]]},
-    {h:`Your options at a glance${hyb?' · solar with battery backup':' · grid-tied solar'}`,rows:ps.map(p=>[`Option ${p.letter} · ${p.cname}`,`${php(p.price)} · saves ${php(p.c.saveMo)} a month · payback ${p.payMo?f1(p.payMo/12,1)+' years':'—'}`])}];
+    {h:`Your options at a glance${hyb?' · solar with battery backup':' · grid-tied solar'}`,rows:ps.map(p=>[`Option ${p.letter} · ${p.cname}`,`${php(p.price)} (VAT Excluded) · saves ${php(p.c.saveMo)} a month · payback ${p.payMo?f1(p.payMo/12,1)+' years':'—'}`])}];
   const scope=[];
   for(const p of ps){
     const x=p.c,rows=[['Solar array',`${f1(x.kwp,2)} kWp (${x.panels} × ${x.pan.w} W panels)`],['Solar panels',`${cBrand(x.pan)} (${x.pan.w} W each)`],
@@ -1429,7 +1429,7 @@ function optionsData(kind){
       ['You save per month',`${php(x.saveMo)} (${php(x.saveYr)} a year)`],
       ['Bill after solar',`${php(x.newBill)} a month`],
       ['Still from the grid',`about ${f1(x.imported,0)} kWh per month`],
-      ['Total investment',php(p.price),N(p.price,'php')],['Payback period',yr(p)]);
+      ['Total investment (VAT Excluded)',php(p.price),N(p.price,'php')],['Payback period',yr(p)]);
     if(S.cbOn!==false&&p.price>0) rows.push(cpRow(p.price));
     sections.push({h:`Option ${p.letter} · ${p.cname}`,total:true,rows});
     scope.push({sec:`Option ${p.letter} · ${p.cname} · main equipment`,items:x.bom.lines.filter(l=>l.sec==='Main equipment'&&l.qty>0).map(l=>[cPart(l),`${f1(l.qty,0)} ${l.um}`,l.qty,l.um])});
@@ -3185,7 +3185,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-20a';
+const APPVER='2026-12-21a';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -3434,7 +3434,7 @@ function emailHref(c){
   const P=sellPrice(c),pm=payOf(c),hyb=c.hyb&&c.bq&&c.bq.qty>0;
   const body=[`Hi${S.client?' '+S.client:''},`,'','Here is the summary of the solar system we recommend for you:','',
    `System: ${f1(c.kwp,2)} kWp solar array (${c.panels} panels)${hyb?` with ${f1(c.bq.qty*c.bat.kwh,1)} kWh battery storage`:''}`,
-   `Estimated savings: ${php(c.saveMo)} a month (${php(c.saveYr)} a year)`,`Total investment: ${php(P)}`,pm?`Payback: about ${f1(pm/12,1)} years`:'',
+   `Estimated savings: ${php(c.saveMo)} a month (${php(c.saveYr)} a year)`,`Total investment: ${php(P)} (VAT Excluded)`,pm?`Payback: about ${f1(pm/12,1)} years`:'',
    S.validDays>0?`This quote is valid for ${Math.round(S.validDays)} days.`:'','The full assessment is attached.','',
    BIZ.name+' · '+BIZ.tag,...BIZ_LINES].filter(x=>x!=null).join('\n').replace(/\n{3,}/g,'\n\n');
   return 'mailto:?subject='+encodeURIComponent('Your solar assessment from '+BIZ.name)+'&body='+encodeURIComponent(body);
@@ -3715,7 +3715,7 @@ function costSplit(price,bom){
   const mat=P>=cost?cost-lab:Math.max(0,P-lab-mob-bond-oh);
   return {mat,lab,mob,bond,oh,profit:P-mat-lab-mob-bond-oh,total:P,cost,margin:G};
 }
-const CP_LABEL='Total contract price (includes all equipment and materials)';
+const CP_LABEL='Total contract price (VAT Excluded), includes all equipment and materials';
 const cpRow=price=>[CP_LABEL,php(price),{n:Math.round(price||0),fmt:'php'}];
 function costSec(h,price,bom){
   const x=costSplit(price,bom),N=n=>({n:Math.round(n),fmt:'php'});
@@ -3751,7 +3751,7 @@ function clientData(){
       {h:'Recommended solar system',rows:sys},
       {h:'Your solar harvest',rows:[['Solar power produced per month',`about ${f1(HV.mo,0)} kWh (${f1(HV.day,1)} kWh a day)`,N(HV.mo,'kwh')],['Solar power produced per year',`about ${f1(HV.yr,0)} kWh`,N(HV.yr,'kwh')]]},
       {h:'What you save',rows:[['Solar coverage',`about ${f1(c.coverage,0)}% of your monthly use (${f1(c.consumed,0)} of ${f1(c.kwhMo,0)} kWh)`],['Still from the grid',`about ${f1(c.imported,0)} kWh per month${hybrid?' (evening and night use beyond the battery)':' (evening and night, when the sun is down)'}`,N(c.imported,'kwh')],...(credit?[['Net-metering credit (part of your savings)',`about ${php(credit)} a month for ${f1(c.exported,0)} kWh sent to the grid`]]:[]),['Savings per month',php(c.saveMo),N(c.saveMo,'php')],['Savings per year',php(c.saveYr),N(c.saveYr,'php')],['Bill after solar',php(c.newBill),N(c.newBill,'php')]]},
-      {h:'Investment',total:true,rows:[['Total investment',php(CP),N(CP,'php')],['Payback period',payC?`${f1(payC/12,1)} years (about ${f1(payC,0)} months)`:'—'],...(S.cbOn!==false&&CP>0?[cpRow(CP)]:[])]},
+      {h:'Investment',total:true,rows:[['Total investment (VAT Excluded)',php(CP),N(CP,'php')],['Payback period',payC?`${f1(payC/12,1)} years (about ${f1(payC,0)} months)`:'—'],...(S.cbOn!==false&&CP>0?[cpRow(CP)]:[])]},
       ...(()=>{const vd=Math.max(0,Math.round(+P.validDays||0)),until=vd?new Date(qBase.getTime()+vd*864e5).toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}):'';
         const r=[];if(P.curNo)r.push(['Quote number',P.curNo]);if(until)r.push(['Valid until',until+` (${vd} days)`]);if((P.payTerms||'').trim())r.push(['Payment terms',P.payTerms.trim()]);
         return r.length?[{h:'Quote details and terms',rows:r}]:[]})()
@@ -3834,7 +3834,7 @@ function clientXlsx(D){
 <xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="3" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf>
 <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
-<xf numFmtId="0" fontId="3" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="3" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1"/></xf>
 <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 </cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;

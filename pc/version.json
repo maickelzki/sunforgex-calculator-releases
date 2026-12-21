@@ -1,11 +1,11 @@
 {
-  "version": "6.0",
-  "notes": "New: panel counts follow your Excel (each inverter gets its rated watts divided by the panel watts), and the inverter is never smaller than the system. Spreadsheet exports and price imports are safer. Your quotes stay.",
+  "version": "6.1",
+  "notes": "New: client reports and the client email show \"(VAT Excluded)\" on every total price. Prices are unchanged. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "9408d69406041d455cc67871b9632b23c65d699f7169491509053206f22dca5f"
+      "sha256": "8d45768e6c067300a152d97027022506409d8cc3b96fa59f185eaf40f1759a19"
     }
   ]
 }
