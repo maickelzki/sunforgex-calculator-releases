@@ -559,6 +559,24 @@ details.coset>summary{cursor:pointer;padding:10px 14px;list-style-position:insid
 details.coset>summary .note{margin-left:6px}
 details.coset[open]>summary{border-bottom:1px solid var(--line)}
 details.coset>.row{padding:12px 14px 14px}
+
+/* 6.2.4 (Ronald 2026-12-22): Quick Estimate's option table on phones. The row name gets its own line and each option
+   gets an equal share of the width, so figures, "% of price" lines and the "Use ₱/W" buttons never break mid-word. */
+@media (max-width:560px){
+  .tablebox:has(>table.cmp2){max-height:none!important}
+  .tablebox table.cmp2,.tablebox table.cmp2>thead,.tablebox table.cmp2>tbody{display:block;width:100%}
+  .tablebox table.cmp2 tr{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));column-gap:14px;row-gap:2px;padding:7px 12px;border-bottom:1px solid var(--line)}
+  .tablebox table.cmp2 td,.tablebox table.cmp2 th{display:block;min-width:0!important;padding:0;border:0;white-space:normal;overflow-wrap:normal;word-break:normal;background:none}
+  .tablebox table.cmp2>thead>tr{position:sticky;top:0;z-index:1;background:var(--surface2)}
+  .tablebox table.cmp2>thead>tr>th:first-child{display:none}
+  .tablebox table.cmp2>tbody>tr>td:first-child{grid-column:1/-1;color:var(--ink)}
+  .tablebox table.cmp2>tbody>tr.bomhead{background:var(--surface2)}
+  .tablebox table.cmp2>tbody>tr.bomhead>td{grid-column:1/-1;white-space:normal}
+  .tablebox table.cmp2 td.r,.tablebox table.cmp2 th.r{text-align:right}
+  .tablebox table.cmp2 .btn{max-width:100%;margin-top:4px;padding-left:10px;padding-right:10px}
+  .tablebox table.cmp2 tr:hover td{background:none}
+  .tablebox table.cmp2:not(.cards) tr>:first-child{position:static;background:none}
+}
 </style>
 <body>
 <div class="wrap">
@@ -620,7 +638,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='6.2.3';
+const APPV='6.2.4';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -2033,7 +2051,7 @@ function renderRuleOfThumb(c){
   const m=v=>`<span style="color:var(--${v<0?'bad':'ok'})">${php(v)}</span>`;
   const row=(lab,f,cls='')=>`<tr class="${cls}"><td class="wrap" style="min-width:170px">${lab}</td>${cols.map(o=>`<td class="r num">${f(o)}</td>`).join('')}</tr>`;
   const head=t=>`<tr class="bomhead"><td colspan="${cols.length+1}">${t}</td></tr>`;
-  const table=cols.length?`<div class="tablebox" style="max-height:none"><table><thead><tr><th class="wrap"></th>${cols.map(o=>`<th class="r">${o.lab}</th>`).join('')}</tr></thead><tbody>
+  const table=cols.length?`<div class="tablebox" style="max-height:none"><table class="cmp2" style="--n:${cols.length}"><thead><tr><th class="wrap"></th>${cols.map(o=>`<th class="r">${o.lab}</th>`).join('')}</tr></thead><tbody>
     ${row('Array',o=>`${f1(o.x.kwp,2)} kWp`)}
     ${cols.some(o=>o.si.adj)?row(mk?`Base price (${cols.some(o=>o.si.pkg)?'your package':'recommended build'}, cost + ${f1(S.pkMarkup,0)}%)`:`Base price (${cols.some(o=>o.si.pkg)?'your package':'recommended build'}, kW × ₱/W)`,o=>php(o.si.base)+(o.si.pkg?`<br><span class="note">${esc(o.si.pkg)} package</span>`:'')):''}
     ${cols.some(o=>o.si.adj)?row('Added for changed parts (cost difference)',o=>`<span style="color:var(--${o.si.adj<0?'bad':'ok'})">${o.si.adj>=0?'+':''}${php(o.si.adj)}</span>`):''}
@@ -3402,7 +3420,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-22d-draft';
+const APPVER='2026-12-22e';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
