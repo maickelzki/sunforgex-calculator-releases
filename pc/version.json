@@ -1,11 +1,11 @@
 {
-  "version": "6.1",
-  "notes": "New: client reports and the client email show \"(VAT Excluded)\" on every total price. Prices are unchanged. Your quotes stay.",
+  "version": "6.2",
+  "notes": "New look in SunForgeX orange, one row of tabs on phones and company settings tucked into Savings. Inverters now add up to the Excel system size (up to 6 inverters, otherwise the next size up), and Deye inverters use the limits from Deye's datasheets. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "8d45768e6c067300a152d97027022506409d8cc3b96fa59f185eaf40f1759a19"
+      "sha256": "78602a5e53504ec47c79fbeac7f5d3c0175a83004feb8542260ada60d39c153d"
     }
   ]
 }
