@@ -632,6 +632,23 @@ th{font-size:10.5px}
 @media (max-width:640px){input,select,textarea{font-size:14px}}
 @supports (-webkit-touch-callout:none){@media (max-width:640px){input,select,textarea{font-size:16px}}}
 @media (pointer:coarse){:root{--ctl-h:38px}.btn.sm{min-height:34px}.chip{min-height:32px}.seg{min-height:44px}}
+
+/* 6.2.6 (Ronald 2026-12-22): "Bill with more batteries" as one compact block with down / up arrows */
+.bstep{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-box);background:var(--surface2)}
+.bctl{display:flex;align-items:center;gap:10px}
+.barr{width:44px;min-width:44px;padding:0;font-size:14px;line-height:1}
+.bnum{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:10px}
+.bnum b{font:700 26px/1 var(--f-head);min-width:1.2em;text-align:center}
+.bnum small{color:var(--muted);font-size:var(--fs-sm);line-height:1.35}
+.bfigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.bfig{background:var(--surface);border-radius:10px;padding:8px 10px;min-width:0}
+.bfig small{display:block;color:var(--muted);font-size:var(--fs-xs)}
+.bfig b{display:block;font:650 15px/1.25 var(--f-head);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bfig.hi b{color:var(--brand)}
+.bnote{margin:0;font-size:var(--fs-sm)}
+.buse{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media (max-width:560px){.bfigs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bfig{padding:7px 8px}.bfig b{font-size:14px}}
+@media (max-width:340px){.bfigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <body>
 <div class="wrap">
@@ -693,7 +710,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='6.2.5';
+const APPV='6.2.6';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -2624,22 +2641,25 @@ function bestOfBrand(kind,brand,c){
   return list.slice().sort((a,b)=>(b.kwh||0)-(a.kwh||0))[0];
 }
 /* Bill with more batteries (Ronald 2026-12-17): the same build with 0, 1, 2 ... units of the chosen battery */
+/* 6.2.6: one battery count's figures (the same as a row of 6.2.5's "Bill with more batteries" table) */
+function batRowOf(c,n,curQ,needQ,u,use){
+  let d=c;
+  if(n!==curQ){const q=Object.assign({},S,{batQty:n,lines:structuredClone(S.lines||{})});try{d=calc(q)}catch(e){d=null}}
+  if(!d) return null;
+  const kwh=n*u,price=sellPrice(d),bad=(d.checks||[]).find(m=>m[0]==='bad');
+  return {n,kwh,cur:n===curQ,need:n===needQ,price,save:d.saveMo,newBill:d.newBill,pay:d.saveMo>0&&price>0?price/d.saveMo:null,
+    hrs:c.kwhDay>0?kwh/(c.kwhDay/24):0,short:n<needQ?Math.max(0,use-kwh)*(S.days||30):0,extra:n>needQ,unfilled:n>needQ&&kwh>(c.batFill||0)+0.05,bad:bad?bad[1]:''};
+}
+const BATMAX=20;let BATV=null;   // the battery count on show in "Bill with more batteries"; null = the count in use
 function batRows(c){
   if(!c||!c.hyb||!c.bat||!c.bat.kwh||!(c.bill>0)||!(c.kwp>0)) return null;
   return memoS('batRows',()=>{
     const curQ=c.bq.qty,u=c.bq.usable||0,use=c.batUseful||0;
     const needQ=u>0&&use>0?Math.ceil(use/u-1e-6):0;          // units that hold all the spare solar the home can use at night
     const top=Math.min(8,Math.max(4,curQ+2,needQ+1)),keep=RESETN,rows=[];
-    for(let n=0;n<=top;n++){
-      let d=c;
-      if(n!==curQ){const q=Object.assign({},S,{batQty:n,lines:structuredClone(S.lines||{})});try{d=calc(q)}catch(e){d=null}}
-      if(!d) continue;
-      const kwh=n*u,price=sellPrice(d),bad=(d.checks||[]).find(m=>m[0]==='bad');
-      rows.push({n,kwh,cur:n===curQ,need:n===needQ,price,save:d.saveMo,newBill:d.newBill,pay:d.saveMo>0&&price>0?price/d.saveMo:null,
-        hrs:c.kwhDay>0?kwh/(c.kwhDay/24):0,short:n<needQ?Math.max(0,use-kwh)*(S.days||30):0,extra:n>needQ,unfilled:n>needQ&&kwh>(c.batFill||0)+0.05,bad:bad?bad[1]:''});
-    }
+    for(let n=0;n<=top;n++){const r=batRowOf(c,n,curQ,needQ,u,use);if(r)rows.push(r)}
     RESETN=keep;
-    return {rows,curQ,needQ,use,fill:c.batFill||0,night:c.nightNeed||0,u};
+    return {rows,curQ,needQ,use,fill:c.batFill||0,night:c.nightNeed||0,u,top};
   });
 }
 function batCompare(c,inSavings){
@@ -2651,11 +2671,22 @@ function batCompare(c,inSavings){
     :r.extra?(X.fill<X.night?'':'No lower bill. ')+'The extra only adds backup time in a brownout.'
     :r.short>0.5?`About ${f1(r.short,0)} kWh a month still bought after dark.`
     :r.need?'<span class="pill ok">best value</span> Smallest bank that carries the night.':'';
-  const tr=r=>`<tr${r.cur?' class="on"':''}><td class="num"><b>${r.n}</b>${r.n?` <small>× ${unit}</small>`:''}<br><small>${f1(r.kwh,1)} kWh usable</small></td><td class="r num">${php(r.price)}</td><td class="r num"><b>${php(r.newBill)}</b></td><td class="r num">${php(r.save)}</td><td class="r num">${r.pay?f1(r.pay/12,1)+' yrs':'—'}</td><td class="r num">${r.n?'about '+f1(r.hrs,r.hrs<10?1:0)+' h':'none'}</td><td class="wrap" style="min-width:140px">${note(r)}</td><td>${r.cur?'<span class="pill ok">in use</span>':`<button class="btn sm ghost" data-act="batN" data-n="${r.n}">Use</button>`}</td></tr>`;
+  const n=Math.max(0,Math.min(BATMAX,BATV==null?X.curQ:BATV));
+  const r=X.rows.find(x=>x.n===n)||memoS('batRow'+n,()=>{const k=RESETN,v=batRowOf(c,n,X.curQ,X.needQ,X.u,X.use);RESETN=k;return v});
   const lim=X.fill<X.night?`the ${f1(X.fill,1)} kWh of spare solar the panels make on a sunny day (the home uses ${f1(X.night,1)} kWh after the sun sets, so add panels for more)`:`the ${f1(X.night,1)} kWh the home uses after the sun sets`;
+  const fig=(l,v,cls='')=>`<div class="bfig${cls}"><small>${l}</small><b>${v}</b></div>`;
   return `<div class="bcmp" style="margin-top:16px"><h3 style="margin:0 0 6px">Bill with more batteries</h3>
    <p class="note" style="margin:0 0 8px">Same build with more or fewer ${unit} units. Batteries lower the bill until they hold ${lim}: ${X.needQ} unit${X.needQ===1?'':'s'} of this battery. More units than that give longer backup in a brownout, not a lower bill.</p>
-   <div class="tablebox" style="max-height:none"><table><thead><tr><th>Batteries</th><th class="r">Price</th><th class="r">New bill</th><th class="r">Saved a month</th><th class="r">Payback</th><th class="r">Backup</th><th class="wrap">Note</th><th></th></tr></thead><tbody>${X.rows.map(tr).join('')}</tbody></table></div>
+   <div class="bstep">
+    <div class="bctl" role="group" aria-label="Number of batteries">
+     <button type="button" class="btn ghost barr" data-act="batV" data-d="-1" aria-label="One battery fewer" ${n<=0?'disabled':''}>▼</button>
+     <div class="bnum" aria-live="polite"><b>${n}</b><small>${n?`× ${unit}<br>${f1(r?r.kwh:n*X.u,1)} kWh usable`:'no battery'}</small></div>
+     <button type="button" class="btn ghost barr" data-act="batV" data-d="1" aria-label="One battery more" ${n>=BATMAX?'disabled':''}>▲</button>
+    </div>
+    ${r?`<div class="bfigs">${fig('Price',php(r.price))}${fig('New bill',php(r.newBill),' hi')}${fig('Saved a month',php(r.save))}${fig('Payback',r.pay?f1(r.pay/12,1)+' yrs':'—')}${fig('Backup',r.n?'about '+f1(r.hrs,r.hrs<10?1:0)+' h':'none')}</div>`:'<p class="note" style="margin:0">This count cannot be worked out with these parts.</p>'}
+    ${r&&note(r)?`<p class="bnote">${note(r)}</p>`:''}
+    <div class="buse">${r&&r.cur?'<span class="pill ok">in use</span>':r?`<button class="btn sm" data-act="batN" data-n="${n}">${n?`Use ${n} batter${n===1?'y':'ies'}`:'Use no battery'}</button><span class="note">In use now: ${X.curQ}</span>`:''}</div>
+   </div>
    <p class="note" style="margin:6px 0 0">Price is the selling price${inSavings?'':' (base package price plus the cost of the change)'}. Bill after solar follows your Excel savings rule once the battery carries the night; a smaller battery gives back the share it cannot hold. Backup = hours the battery alone runs the home at its average use. ${S.batQty!=null?'You set the battery count by hand; "Back to auto" under Manual quantities returns to the recommended count.':''}</p></div>`;
 }
 function batSuggest(c){
@@ -3497,7 +3528,7 @@ function firstRun(){
    <ol class="steps"><li>Pick Hybrid, Grid-Tie or Off-Grid at the top of step 1, then type the client's last 3 electric bills.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of Quick Estimate.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-22f';
+const APPVER='2026-12-22g';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -3833,7 +3864,7 @@ function morph(from,to){
 let rendering=false,pendingRender=false,RESETN=0;
 /* long grey notes become a small ? icon with the text in a popover, so the app stays clean */
 /* 6.2.5: titles for help notes that have no bold lead, so each help button says what it explains */
-const HINTT=[[/^Homes are usually/,'Power supply'],[/^Set how many panels/,'Manual quantities'],[/^Solar panels, hybrid inverter|^The System builder currently has a grid-tied/,'About this setup'],[/^Change the panel count/,'Panel count'],[/^Choose any part/,'Part choice'],[/^Parts come from the top PH brands/,'Recommended parts'],[/^Panel size is worked out/,'Roof space'],[/^Same build with more or fewer/,'More batteries'],[/^Price is the selling price/,'How this table works'],[/^Value counts every kWh/,'Solar harvest'],[/^class /,'Price basis'],[/whether VAT/,'VAT'],[/^Priced and sized on its own/,'About grid-tie'],[/^Selling price = /,'Selling price'],[/^Your margin \(selling price/,'Cost breakdown'],[/^PH subcontractor labor/,'Subcontractor rates'],[/^Type the subcontractor's quoted/,'Subcontractor quote'],[/^Enter what the client can spend/,'Client budget'],[/^Nothing added yet/,'Pumps and motors'],[/^Series count rounds down/,'String sizing'],[/^Needs [\d.]+ kW inverter/,'What it needs'],[/^Same bill of materials, wire and breaker/,'How the price works'],[/^Prices marked est/,'Price basis'],[/^Per HP:/,'Per HP'],[/^Soft-starter/,'Starting current'],[/^Backup need/,'Battery match'],[/^Enter a budget to see/,'Budget check'],[/^Quantities and prices recalculate/,'How this list works'],[/^Accessory prices come from/,'Accessory prices'],[/^Breaker, wire and conduit sizes/,'Wire and breaker sizes'],[/^Three ready-to-quote packages/,'About packages'],[/^Low = /,'Low, Medium, High'],[/^Upload a photo or screenshot/,'How copying works'],[/^Up to 3 images/,'Photo tips'],[/^No saved clients yet/,'Saving clients'],[/^"Fits" is checked/,'Fits'],[/^Use this when a supplier quotes/,'When to use this'],[/^Default unit prices for protection/,'Default prices'],[/^The page checks the feed/,'Price feed'],[/^Medians of verified listings/,'Market prices'],[/^None yet\. Open any part/,'Your prices'],[/^(Not included: )?Shopee, Lazada|^Not included: Lazada/,'Shops not read'],[/^Each listing is a real/,'About listings'],[/^Price per panel|^Grouped by /,'How to read this']];
+const HINTT=[[/^Homes are usually/,'Power supply'],[/^Set how many panels/,'Manual quantities'],[/^Solar panels, hybrid inverter|^The System builder currently has a grid-tied/,'About this setup'],[/^Change the panel count/,'Panel count'],[/^Choose any part/,'Part choice'],[/^Parts come from the top PH brands/,'Recommended parts'],[/^Panel size is worked out/,'Roof space'],[/^Same build with more or fewer/,'More batteries'],[/^Price is the selling price/,'How these figures work'],[/^Value counts every kWh/,'Solar harvest'],[/^class /,'Price basis'],[/whether VAT/,'VAT'],[/^Priced and sized on its own/,'About grid-tie'],[/^Selling price = /,'Selling price'],[/^Your margin \(selling price/,'Cost breakdown'],[/^PH subcontractor labor/,'Subcontractor rates'],[/^Type the subcontractor's quoted/,'Subcontractor quote'],[/^Enter what the client can spend/,'Client budget'],[/^Nothing added yet/,'Pumps and motors'],[/^Series count rounds down/,'String sizing'],[/^Needs [\d.]+ kW inverter/,'What it needs'],[/^Same bill of materials, wire and breaker/,'How the price works'],[/^Prices marked est/,'Price basis'],[/^Per HP:/,'Per HP'],[/^Soft-starter/,'Starting current'],[/^Backup need/,'Battery match'],[/^Enter a budget to see/,'Budget check'],[/^Quantities and prices recalculate/,'How this list works'],[/^Accessory prices come from/,'Accessory prices'],[/^Breaker, wire and conduit sizes/,'Wire and breaker sizes'],[/^Three ready-to-quote packages/,'About packages'],[/^Low = /,'Low, Medium, High'],[/^Upload a photo or screenshot/,'How copying works'],[/^Up to 3 images/,'Photo tips'],[/^No saved clients yet/,'Saving clients'],[/^"Fits" is checked/,'Fits'],[/^Use this when a supplier quotes/,'When to use this'],[/^Default unit prices for protection/,'Default prices'],[/^The page checks the feed/,'Price feed'],[/^Medians of verified listings/,'Market prices'],[/^None yet\. Open any part/,'Your prices'],[/^(Not included: )?Shopee, Lazada|^Not included: Lazada/,'Shops not read'],[/^Each listing is a real/,'About listings'],[/^Price per panel|^Grouped by /,'How to read this']];
 function hintify(root){
   root.querySelectorAll('p.note').forEach(p=>{
     if(p.closest('.qh,.qpop')||p.querySelector('button,input,select,a,textarea')) return;
@@ -4366,7 +4397,8 @@ document.addEventListener('click',e=>{
       MP.draft=d;MP.err='';render();window.scrollTo(0,0)}
     if(a==='delMine'){const list=S.custom[MP.kind],x=list[+t.dataset.i],key=kk(MP.kind,x);list.splice(+t.dataset.i,1);rebuildCatalog();if(S[MP.kind]===key){S[MP.kind]=null;defaults()}toast('Part deleted');render()}
     if(a==='useBat'){S.bat=t.dataset.k;S.batAuto=false;toast('Battery selected');render();return}
-    if(a==='batN'){S.batQty=Math.max(0,Math.round(+t.dataset.n||0));toast(S.batQty?`${S.batQty} batter${S.batQty===1?'y':'ies'} set`:'Battery removed');render();return}
+    if(a==='batV'){const X=batRows(cur());const base=BATV==null?(X?X.curQ:0):BATV;BATV=Math.max(0,Math.min(BATMAX,base+(+t.dataset.d||0)));render();return}
+    if(a==='batN'){BATV=null;S.batQty=Math.max(0,Math.round(+t.dataset.n||0));toast(S.batQty?`${S.batQty} batter${S.batQty===1?'y':'ies'} set`:'Battery removed');render();return}
     if(a==='useMine'){if(MP.kind!=='bat')S.recParts=false;S[MP.kind]=t.dataset.k;if(MP.kind==='bat'){S.batKwh=null;S.batAuto=false}toast('Selected for your build');render()}
     if(a==='resetDefp'){S.defp={};render()}
     return;
