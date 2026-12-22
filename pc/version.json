@@ -1,11 +1,11 @@
 {
-  "version": "6.2.6",
-  "notes": "New: Bill with more batteries is one small box. Tap the up and down arrows to see the price, new bill, savings, payback and backup for any number of batteries, then tap Use to put it in the build. Also in 6.2.5: pick Hybrid, Grid-Tie or Off-Grid first in Savings. Prices and reports are unchanged. Your quotes stay.",
+  "version": "6.2.7",
+  "notes": "New: on the Packages tab, pick Low, Medium or High and only that budget shows. The client report can hold just that budget or all 3 options. Also in 6.2.6: battery count with up and down arrows. Prices and packages are unchanged. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "62d3dcb86f49b218637e63a997fd4d9d627f63b12c6836bb8acd190223e387c4"
+      "sha256": "0d2a95cc40f3fc804eea9918330016aa939b15f31562a0021bb606a68a62d92f"
     }
   ]
 }

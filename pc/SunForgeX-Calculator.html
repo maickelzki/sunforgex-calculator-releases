@@ -649,6 +649,31 @@ th{font-size:10.5px}
 .buse{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 @media (max-width:560px){.bfigs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bfig{padding:7px 8px}.bfig b{font-size:14px}}
 @media (max-width:340px){.bfigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 6.2.7 (Ronald 2026-12-22): Packages shows one budget at a time; the client report row offers that budget or all 3 */
+.tablebox:has(>table.pk1){max-width:780px}
+table.pk1 td{min-width:0!important}
+table.pk1 td.r,table.pk1 th.r{text-align:left}
+table.pk1 .pkctl{justify-content:flex-start}
+.pkrep{display:inline-grid;grid-template-columns:repeat(2,auto);gap:6px;margin-right:6px}
+.pkrep .seg{min-height:var(--ctl-h);padding:6px 12px;justify-content:center}
+.pkrep .seg b{font-size:var(--fs-sm)}
+@media (max-width:720px){
+  .tablebox table.pk1,.tablebox table.pk1>thead,.tablebox table.pk1>tbody{display:block;width:100%}
+  .tablebox table.pk1 tr{display:grid;grid-template-columns:minmax(0,1fr);row-gap:2px;padding:7px 12px;border-bottom:1px solid var(--line)}
+  .tablebox table.pk1 td,.tablebox table.pk1 th{display:block;padding:0;border:0;white-space:normal;background:none}
+  .tablebox table.pk1>thead>tr>th:first-child{display:none}
+  .tablebox table.pk1>thead>tr{background:var(--surface2)}
+  .tablebox table.pk1>tbody>tr:not(.bomhead)>td:first-child{font-size:var(--fs-xs);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .tablebox table.pk1>tbody>tr:not(.bomhead)>td:first-child:empty{display:none}
+  .tablebox table.pk1>tbody>tr.bomhead{background:var(--surface2)}
+  .tablebox table.pk1>tbody>tr.bomhead>td{background:transparent!important;padding:0}
+  .tablebox table.pk1 tr:hover td{background:none}
+  .tablebox table.pk1 tr>:first-child{position:static}
+  .tablebox:has(>table.pk1){max-height:none!important}
+  table.pk1 .pkctl select.pkm{max-width:none}
+  .pkrep{display:grid;width:100%;margin:0}
+}
 </style>
 <body>
 <div class="wrap">
@@ -710,7 +735,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='6.2.6';
+const APPV='6.2.7';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -1646,12 +1671,12 @@ function pkCtl(kind,p,part,qtyKey,auto){
    <input type="number" min="${part==='bat'?0:1}" step="1" inputmode="numeric" aria-label="Quantity" placeholder="auto ${auto}" value="${o[qtyKey]??''}" data-pkq="${kind}|${t}|${qtyKey}"></div>${msel}`;
 }
 function pkTable(kind,list){
-  const hyb=kind==='hyb',cols=PK.map((d,i)=>({d,p:list[i]&&list[i].ok?list[i]:null,i}));
+  const hyb=kind==='hyb',cols=PK.map((d,i)=>({d,p:list[i]&&list[i].ok?list[i]:null,i})).filter(x=>x.d.id===pkV());
   const row=(lab,f)=>`<tr><td class="wrap" style="min-width:140px">${lab}</td>${cols.map(({p})=>`<td class="wrap r" style="min-width:170px;vertical-align:top">${p?f(p):'<span class="note">not available</span>'}</td>`).join('')}</tr>`;
-  const head=t=>`<tr class="bomhead"><td colspan="4">${t}</td></tr>`;
+  const head=t=>`<tr class="bomhead"><td colspan="${cols.length+1}">${t}</td></tr>`;
   const m=v=>`<span style="color:var(--${v<0?'bad':'ok'})">${php(v)}</span>`;
   const n=s=>`<br><span class="note">${s}</span>`;
-  return `<div class="tablebox" style="max-height:none"><table><thead><tr><th class="wrap"></th>${PK.map(d=>`<th class="r">${d.name}</th>`).join('')}</tr></thead><tbody>
+  return `<div class="tablebox" style="max-height:none"><table class="pk1"><thead><tr><th class="wrap"></th>${cols.map(({d})=>`<th class="r">${d.name}</th>`).join('')}</tr></thead><tbody>
    ${row('Solar panels',p=>`<b>${esc(nm(p.c.pan))}</b>${n(`${p.c.panels} × ${p.c.pan.w} W${p.c.pan.eff?' · '+f1(p.c.pan.eff,1)+'% efficient':''}`)}${pkCtl(kind,p,'pan','panQ',p.c.panels)}`)}
    ${row('Array',p=>`<b>${f1(p.c.kwp,2)} kWp</b>`)}
    ${row('Inverter',p=>`<b>${p.c.k>1?p.c.k+' × ':''}${esc(nm(p.c.inv))}</b>${n(`${f1(p.c.inv.acW/1000,1)} kW ${hyb?'hybrid':'grid-tied'}${p.c.F&&p.c.F.dcac?' · DC/AC '+f1(p.c.F.dcac,2):''}`)}${pkCtl(kind,p,'inv','invQ',p.c.k)}`)}
@@ -1672,6 +1697,9 @@ function pkTable(kind,list){
    <tr><td class="wrap"></td>${cols.map(({p,i})=>`<td class="r">${p?`<button class="btn sm" data-act="usePkg" data-kind="${kind}" data-i="${i}">Use in builder</button> <button class="btn ghost sm" data-act="savePkg" data-kind="${kind}" data-i="${i}">Save</button>${(((S.pkOv||{})[kind]||{})[p.id]&&Object.keys(S.pkOv[kind][p.id]).length)?` <button class="btn ghost sm" data-act="pkReset" data-kind="${kind}" data-t="${p.id}">Back to auto</button>`:''}`:''}</td>`).join('')}</tr>
   </tbody></table></div>`;
 }
+/* 6.2.7: which budget the Packages tab shows, and what its client report holds */
+const pkV=()=>PK.some(d=>d.id===S.pkView)?S.pkView:'mid';
+const pkR=()=>S.pkRep==='all'?'all':'one';
 function renderPackages(){
   const open=!(S.fold&&S.fold[5]);
   if(!open) return stepBox(5,'Budget Packages (Low · Medium · High)','',`<p class="note">Open this step to build three packages.</p>`);
@@ -1680,7 +1708,7 @@ function renderPackages(){
   const below=all.filter(p=>p.price<p.cost);
   const block=(kind,title,list,why)=>list?`<h3 style="margin:18px 0 6px">${title}</h3>
     ${pkTable(kind,list)}
-    <div class="dlrow"><b>Client options report</b><button class="btn" data-act="optDocx" data-kind="${kind}">Word (.docx)</button><button class="btn" data-act="optXlsx" data-kind="${kind}">Excel (.xlsx)</button><button class="btn ghost" data-act="optHtml" data-kind="${kind}">Web page (print / PDF)</button></div>`:`<h3 style="margin:18px 0 6px">${title}</h3><p class="note">${why}</p>`;
+    <div class="dlrow"><b>Client report</b><span class="pkrep" role="group" aria-label="What the client report holds">${[['one',`Only ${PK.find(d=>d.id===pkV()).name}`],['all','All 3 options']].map(([v,l])=>`<button type="button" class="seg" data-pkrep="${v}" aria-pressed="${pkR()===v}"><b>${l}</b></button>`).join('')}</span><button class="btn" data-act="optDocx" data-kind="${kind}">Word (.docx)</button><button class="btn" data-act="optXlsx" data-kind="${kind}">Excel (.xlsx)</button><button class="btn ghost" data-act="optHtml" data-kind="${kind}">Web page (print / PDF)</button></div>`:`<h3 style="margin:18px 0 6px">${title}</h3><p class="note">${why}</p>`;
   return stepBox(5,'Budget Packages (Low · Medium · High)',`<span class="pill info">${f1(K.target,1)} kWp</span>`,`
    <p class="note" style="margin-top:0">Three ready-to-quote packages for the same ${f1(K.target,1)} kWp system (from the bills and system size in step 1): <b>Low budget</b> uses the cheapest dependable parts, <b>Medium budget</b> is the recommended build, <b>High budget</b> uses top-efficiency panels and premium brands. Every package is sized, checked and priced by the same engine as the System builder, so the parts fit each other.</p>
    <div class="row" style="align-items:flex-end">
@@ -1689,6 +1717,7 @@ function renderPackages(){
    </div>
    <p class="note" style="margin:6px 0 0">${(K.hyb||[]).concat(K.grid||[]).some(p=>p&&p.floored)?`<span class="pill warn">min. margin</span> Some package prices were raised to parts cost + ${f1(S.minMargin,0)}% margin. `:''}${mk?`Each package price = its parts cost × ${f1(1+(+S.pkMarkup||0)/100,2)} (you pay the subcontractor out of it), and each level is at least 5% above the one below.`:`Low = ${f1(K.target,1)} kW × your ₱/W from Quick Estimate (₱${f1(S.rateHyb,1)}/W hybrid, ₱${f1(S.rateGrid,1)}/W on-grid), like your Excel. Medium adds the extra cost of its parts on top of Low, and High on top of Medium, so each level costs more than the one below (at least 5% more). You pay the subcontractor out of the price; it is never added on top. A package that would leave less than your ${f1(S.minMargin,0)}% minimum margin over parts is raised to parts cost + that margin.`}</p>
    ${below.length?`<p class="banner bad" style="margin:10px 0 0">${below.length} package${below.length>1?'s sell':' sells'} below your cost once the subcontractor is paid. ${mk?'Raise the markup.':'Raise the ₱/W rate in Quick Estimate, or switch to “Cost + markup”.'}</p>`:''}
+   <div class="syspick" style="margin-top:14px"><span class="lab" id="pkLab">Budget to show</span><div class="segs" role="group" aria-labelledby="pkLab">${PK.map(d=>`<button type="button" class="seg" data-pkview="${d.id}" aria-pressed="${pkV()===d.id}"><b>${d.name.replace(' budget','')}</b><small>${{low:'cheapest dependable parts',mid:'the recommended build',high:'premium brands'}[d.id]}</small></button>`).join('')}</div></div>
    ${block('hyb','Hybrid setup (with battery)',K.hyb,'No hybrid inverter in the catalog fits this size and phase.')}
    ${block('grid','Grid-Tie setup (no battery)',K.grid,'No on-grid inverter in the catalog fits this size and phase.')}
    ${K.notes.length?`<ul class="checks" style="margin-top:12px">${K.notes.map(t=>`<li><span class="pill warn">NOTE</span><span>${esc(t)}</span></li>`).join('')}</ul>`:''}
@@ -1715,12 +1744,12 @@ function usePkg(kind,i){
   S.pkBase=Object.assign({},S.pkBase);S.pkBase[kind==='hyb'?'hyb':'grid']={target:K.target,tier:i};
   toast(`${PK[i].name} ${kind==='hyb'?'hybrid':'grid-tie'} package set in the builder`);render();
 }
-function optionsData(kind){
-  const K=packages(),list=(kind==='hyb'?K.hyb:K.grid)||[],ps=list.filter(p=>p&&p.ok&&p.price>0),hyb=kind==='hyb';
+function optionsData(kind,only){
+  const K=packages(),list=(kind==='hyb'?K.hyb:K.grid)||[],ps=list.filter(p=>p&&p.ok&&p.price>0&&(!only||p.id===only)),hyb=kind==='hyb';
   const mid=ps.find(p=>p.id==='mid')||ps[0],c=mid.c,P=S;
   const N=(n,fmt)=>({n:Math.round(n),fmt}),yr=p=>p.payMo?`${f1(p.payMo/12,1)} years (about ${f1(p.payMo,0)} months)`:'—';
-  const sections=[{h:'Your electricity today',rows:[['Average monthly bill',php(c.bill),N(c.bill,'php')],['Monthly use',f1(c.kwhMo,0)+' kWh',N(c.kwhMo,'kwh')]]},
-    {h:`Your options at a glance${hyb?' · solar with battery backup':' · grid-tied solar'}`,rows:ps.map(p=>[`Option ${p.letter} · ${p.cname}`,`${php(p.price)} (VAT Excluded) · saves ${php(p.c.saveMo)} a month · payback ${p.payMo?f1(p.payMo/12,1)+' years':'—'}`])}];
+  const sections=[{h:'Your electricity today',rows:[['Average monthly bill',php(c.bill),N(c.bill,'php')],['Monthly use',f1(c.kwhMo,0)+' kWh',N(c.kwhMo,'kwh')]]}];
+  if(!only) sections.push({h:`Your options at a glance${hyb?' · solar with battery backup':' · grid-tied solar'}`,rows:ps.map(p=>[`Option ${p.letter} · ${p.cname}`,`${php(p.price)} (VAT Excluded) · saves ${php(p.c.saveMo)} a month · payback ${p.payMo?f1(p.payMo/12,1)+' years':'—'}`])});
   const scope=[];
   for(const p of ps){
     const x=p.c,rows=[['Solar array',`${f1(x.kwp,2)} kWp (${x.panels} × ${x.pan.w} W panels)`],['Solar panels',`${cBrand(x.pan)} (${x.pan.w} W each)`],
@@ -1733,17 +1762,20 @@ function optionsData(kind){
       ['Still from the grid',`about ${f1(x.imported,0)} kWh per month`],
       ['Total investment (VAT Excluded)',php(p.price),N(p.price,'php')],['Payback period',yr(p)]);
     if(S.cbOn!==false&&p.price>0) rows.push(cpRow(p.price));
-    sections.push({h:`Option ${p.letter} · ${p.cname}`,total:true,rows});
-    scope.push({sec:`Option ${p.letter} · ${p.cname} · main equipment`,items:x.bom.lines.filter(l=>l.sec==='Main equipment'&&l.qty>0).map(l=>[cPart(l),`${f1(l.qty,0)} ${l.um}`,l.qty,l.um])});
+    const oh=only?`${p.cname} package${hyb?' · solar with battery backup':' · grid-tied solar'}`:`Option ${p.letter} · ${p.cname}`;
+    sections.push({h:oh,total:true,rows});
+    scope.push({sec:only?'Main equipment':`Option ${p.letter} · ${p.cname} · main equipment`,items:x.bom.lines.filter(l=>l.sec==='Main equipment'&&l.qty>0).map(l=>[cPart(l),`${f1(l.qty,0)} ${l.um}`,l.qty,l.um])});
   }
-  return {title:'Solar Power Options',noBar:true,client:P.client||'',date:quoteBase(P).toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),sections,scope,warranty:WARRANTY_SEC(hyb),
-    notes:validNote(P)+`Figures are estimates based on your recent electric bills and typical solar production for the Philippines (${f1(P.psh,1)} peak sun hours per day, ${f1(P.pr,0)}% system efficiency). All options are sized for about ${f1(K.target,1)} kWp. They differ in the brand and efficiency of the panels, the inverter${hyb?', the battery':''} and the breakers, wiring and mounting hardware. Savings assume about ${f1(c.dayShare,0)}% of your use happens in the daytime; the rest is supplied by ${hyb?'the battery and then the grid':'the grid'}. Savings are counted at your current electricity rate of ₱${f1(P.tariff,2)} per kWh${P.exportRate>0?` and assume net-metering credit of ₱${f1(P.exportRate,2)} per kWh for power sent to the grid, subject to approval by your distribution utility`:''}. Actual savings depend on weather, your usage and electricity rates. Payback ignores rate changes, panel aging and financing. Final design and pricing are subject to a site inspection, and installation is subject to approval by a licensed electrical engineer and your distribution utility.`};
+  return {title:only?'Solar Power Proposal':'Solar Power Options',noBar:true,client:P.client||'',date:quoteBase(P).toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),sections,scope,warranty:WARRANTY_SEC(hyb),
+    notes:validNote(P)+`Figures are estimates based on your recent electric bills and typical solar production for the Philippines (${f1(P.psh,1)} peak sun hours per day, ${f1(P.pr,0)}% system efficiency). ${only?`The system is sized for about ${f1(K.target,1)} kWp.`:`All options are sized for about ${f1(K.target,1)} kWp. They differ in the brand and efficiency of the panels, the inverter${hyb?', the battery':''} and the breakers, wiring and mounting hardware.`} Savings assume about ${f1(c.dayShare,0)}% of your use happens in the daytime; the rest is supplied by ${hyb?'the battery and then the grid':'the grid'}. Savings are counted at your current electricity rate of ₱${f1(P.tariff,2)} per kWh${P.exportRate>0?` and assume net-metering credit of ₱${f1(P.exportRate,2)} per kWh for power sent to the grid, subject to approval by your distribution utility`:''}. Actual savings depend on weather, your usage and electricity rates. Payback ignores rate changes, panel aging and financing. Final design and pricing are subject to a site inspection, and installation is subject to approval by a licensed electrical engineer and your distribution utility.`};
 }
 function exportOptionsAs(kind,fmt){
   const K=packages(),list=(kind==='hyb'?K.hyb:K.grid)||[];
   if(!list.some(p=>p&&p.ok&&p.price>0)){toast('No package to report yet');return}
+  const only=pkR()==='one'?pkV():null,pd=PK.find(d=>d.id===pkV());
+  if(only&&!list.some(p=>p&&p.ok&&p.price>0&&p.id===only)){toast(`The ${pd.name} package is not available for this setup. Pick another budget or All 3 options.`);return}
   try{
-    const D=optionsData(kind),base=`Solar options - ${kind==='hyb'?'Hybrid':'Grid-tie'}`+(S.client?' - '+S.client.replace(/[^\p{L}\p{N} .\-_]/gu,'').trim():'');
+    const D=optionsData(kind,only),base=(only?`Solar package - ${kind==='hyb'?'Hybrid':'Grid-tie'} - ${pd.name.replace(' budget','')}`:`Solar options - ${kind==='hyb'?'Hybrid':'Grid-tie'}`)+(S.client?' - '+S.client.replace(/[^\p{L}\p{N} .\-_]/gu,'').trim():'');
     if(fmt==='html') return saveFile(base+'.html',clientReport(D));
     if(fmt==='xlsx') return saveFile(base+'.xlsx',clientXlsx(D));
     if(fmt==='docx') return saveFile(base+'.docx',clientDocx(D));
@@ -3528,7 +3560,7 @@ function firstRun(){
    <ol class="steps"><li>Pick Hybrid, Grid-Tie or Off-Grid at the top of step 1, then type the client's last 3 electric bills.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of Quick Estimate.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-22g';
+const APPVER='2026-12-22h';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -4284,6 +4316,9 @@ function dupQuote(i){const q=S.quotes[i];if(!q)return;const now=new Date(),no=ne
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const m=document.querySelector('#tabs details.moretab[open]');if(m&&!m.contains(e.target))m.removeAttribute('open')},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('#tabs details.moretab[open]');if(m){m.removeAttribute('open');m.querySelector('summary').focus()}}});
+/* 6.2.7: Packages budget picker and report choice */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pkview],[data-pkrep]');if(!t)return;
+  if(t.dataset.pkview){if(S.pkView!==t.dataset.pkview){S.pkView=t.dataset.pkview;save();render()}}else if(S.pkRep!==t.dataset.pkrep){S.pkRep=t.dataset.pkrep;save();render()}});
 /* 6.2.5: Savings system picker */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sysview]');if(!t)return;if(S.sysView!==t.dataset.sysview){S.sysView=t.dataset.sysview;save();render()}});
 /* Savings step 1: remember whether the Company settings group is open, so a redraw keeps it as the user left it */
