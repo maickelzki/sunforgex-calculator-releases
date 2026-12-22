@@ -1,5 +1,5 @@
 {
-  "version": "6.2.6",
-  "notes": "New: \"Bill with more batteries\" is one small box; tap the up and down arrows to see the price, new bill, savings, payback and backup for any number of batteries, then tap Use to put that number in the build. Also in 6.2.5: pick Hybrid, Grid-Tie or Off-Grid at the top of Savings step 1 to see only that setup, with the client report buttons at the end of Quick Estimate. Since 6.0: a new look in SunForgeX orange; one large inverter when one is big enough, and you can type the number of inverters; the subcontractor is paid out of your selling price; client reports show \"(VAT Excluded)\" on every total. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "6.2.7",
+  "notes": "New: pick Low, Medium or High on the Packages tab so only that budget shows, and the client report can hold just that budget or all 3 options. Also in 6.2.6: \"Bill with more batteries\" is one small box with up and down arrows, and Use puts that number of batteries in the build. Since 6.0: a new look in SunForgeX orange; pick Hybrid, Grid-Tie or Off-Grid at the top of Savings; one large inverter when one is big enough; client reports show \"(VAT Excluded)\" on every total. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
