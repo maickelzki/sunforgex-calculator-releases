@@ -1,11 +1,11 @@
 {
-  "version": "6.2.2",
-  "notes": "New: SunForgeX pays the subcontractor out of the selling price, so the fee is no longer added on top; prices never go below your full cost. Also in 6.2.1: every inverter gets enough panels to at least reach its size (6 kW gets 10 x 620 W panels). Your quotes stay.",
+  "version": "6.2.3",
+  "notes": "New: recommended parts pick one large inverter when one is big enough (an 18 kW single-phase job gets 1 x 18 kW), and you can type the number of inverters yourself. Also in 6.2.2: the subcontractor is paid out of the selling price, never added on top. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "8f3cc7b359e00751ea1a08a72edb714cc6a5be1b7023b87c96075770b1c90e1d"
+      "sha256": "bc853eba6aa2fc26849ffc87f7851195f7778e64e69b9bc8d1edde94c2de3335"
     }
   ]
 }

@@ -620,7 +620,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='6.2.2';
+const APPV='6.2.3';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -1014,7 +1014,7 @@ function recPanel(targetKw){
 /* first panel in your brand order that a real inverter accepts (string voltage, current and power all verified by fit()), so a recommended panel is never one nothing can carry */
 function recPanelFor(P,targetKw,hyb){
   const t=targetKw>0?targetKw:5,ph=P.recPhase==='3P'?'3P':'1P';
-  const k='panok|'+recKeyBase()+'|'+DCT()+'|'+(+S.peakKw||0)+'|'+t+'|'+(hyb?'h':'g')+'|'+ph+'|'+P.tmin+'|'+(P.bills||[]).join()+'|'+P.tariff+'|'+P.days+'|'+P.batKwh+'|'+P.invQty+'|'+P.batRule+'|'+(P.batRule==='night'?P.dayShare:'');
+  const k='panok|'+(P.pkOld?'o|':'n|')+recKeyBase()+'|'+DCT()+'|'+(+S.peakKw||0)+'|'+t+'|'+(hyb?'h':'g')+'|'+ph+'|'+P.tmin+'|'+(P.bills||[]).join()+'|'+P.tariff+'|'+P.days+'|'+P.batKwh+'|'+P.invQty+'|'+P.batRule+'|'+(P.batRule==='night'?P.dayShare:'');
   if(REC[k]!==undefined) return REC[k];
   const list=recPanel(t)||[];let found=null;
   for(const pan of list.slice(0,25)){
@@ -1035,18 +1035,18 @@ const DCT=()=>{const v=+S.dcacTarget;return v>0.5&&v<2?v:1.2};
 /* hybrid backup: the inverter (all units together) must carry the biggest loads the client runs at once during a brownout */
 const peakShort=(acW,k)=>{const p=+S.peakKw;return p>0&&(acW||0)*(k||1)/1000<p?1:0};
 const invUnder=(acW,k,t)=>DCT()<=1.05&&t>0&&(acW||0)*(k||1)/1000<t*(PKR()?0.999:0.95)?1:0;   // smaller than the system size: only when nothing else fits
-const DSFIX={'SUN-5K-SG05LP1-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:6500},'SUN-6K-SG05LP1-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:7800},'SUN-3.6K-SG05LP1-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:4680},'SUN-6K-SG04LP3-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:9000},'SUN-8K-SG04LP3-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:12000},'SUN-12K-SG01LP1-EU':{maxPvW:15600},'SUN-14K-SG01LP1-EU':{maxPvW:18200},'SUN-16K-SG01LP1-EU':{maxPvW:20800},'SUN-10K-SG02LP1-EU-AM3':{maxPvW:13000},'SUN-12K-SG02LP1-EU-AM3':{maxPvW:15600}};
-function dsFix(c){for(const i of (c&&c.inverters)||[])if(i&&i.brand==='Deye'&&DSFIX[i.model])Object.assign(i,DSFIX[i.model])}   // 6.2: Deye datasheet figures (PV input current, strings, max DC input)
+const DSFIX={'SUN-5K-SG05LP1-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:6500},'SUN-6K-SG05LP1-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:7800},'SUN-3.6K-SG05LP1-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:4680},'SUN-6K-SG04LP3-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:9000},'SUN-8K-SG04LP3-EU':{iop:[13,13],isc:[17,17],strings:[1,1],maxPvW:12000},'SUN-12K-SG01LP1-EU':{maxPvW:15600},'SUN-14K-SG01LP1-EU':{maxPvW:18200},'SUN-16K-SG01LP1-EU':{maxPvW:20800},'SUN-10K-SG02LP1-EU-AM3':{maxPvW:13000},'SUN-12K-SG02LP1-EU-AM3':{maxPvW:15600},'1P 18KW HYBRID 36/36/36A':{maxPvW:28800,maxPvV:500,startV:125,mpptMin:150,mpptMax:425,ratedPvV:370,iop:[36,36,36],isc:[54,54,54],nMppt:3,strings:[2,2,2],battTypes:'Lead-acid/Li-ion',battVmin:40,battVmax:60,maxChgA:380,maxDisA:380,gridForm:'L+N+PE',src:'Deye datasheet SUN-12/14/16/18K-SG01LP1-EU-AM3-P (2026-09-11)',dsAdd:1}};
+function dsFix(c){for(const i of (c&&c.inverters)||[]){if(i&&i.brand==='Deye'&&DSFIX[i.model])Object.assign(i,DSFIX[i.model]);if(i&&i.nMppt>12&&i.iop&&i.iop.length)i.nMppt=i.iop.length}}   // 6.2: Deye datasheet figures (PV input current, strings, max DC input)
 const EXMAXU=6;const invExact=(acW,k,t)=>t>0&&(k||1)<=EXMAXU&&Math.abs((acW||0)*(k||1)/1000-t)<=t*0.005?1:0;   // 6.2: inverter total equals the Excel system size
 const invOver=(acW,k,t)=>DCT()<=1.05&&t>0&&(acW||0)*(k||1)/1000>t*1.15?1:0;     // much bigger than the system: costs more for nothing
 function recInverter(P,pan,targetKw){
   if(!pan) return null;
   const ph=P.recPhase==='3P'?'3P':'1P';
-  const k=['inv',recKeyBase(),DCT(),+S.peakKw||0,kk('pan',pan),targetKw,P.tmin,P.invQty,ph,P.bills.join(),P.tariff,P.days,P.batKwh,P.batBig,P.batRule,P.batRule==='night'?P.dayShare:''].join('|');
+  const k=['inv',P.pkOld?'o':'n',recKeyBase(),DCT(),+S.peakKw||0,kk('pan',pan),targetKw,P.tmin,P.invQty,ph,P.bills.join(),P.tariff,P.days,P.batKwh,P.batBig,P.batRule,P.batRule==='night'?P.dayShare:''].join('|');
   if(REC[k]!==undefined) return REC[k];
   const out=[];
   for(const i of CAT.inverters){
-    if(i.type!=='hybrid'||i.phase!==ph||!i.acW||!i.maxPvV||!i.nMppt||!i.battVmin) continue;
+    if(i.type!=='hybrid'||i.phase!==ph||!i.acW||!i.maxPvV||!i.nMppt||!i.battVmin||(P.pkOld&&i.dsAdd)) continue;
     const q=structuredClone(P);q.panQty=null;q.batQty=null;q.recParts=false;q.noBat=true;q.lines={};q.inv=kk('inv',i);q.pan=kk('pan',pan);q.sizeKw=targetKw;
     const c=calc(q);
     if(!c.F||!c.F.ok||c.status==='bad') continue;
@@ -1055,7 +1055,13 @@ function recInverter(P,pan,targetKw){
     const dcd=Math.abs((c.F.dcac||0)-DCT());
     out.push({i,under:invUnder(i.acW,c.k,targetKw)||peakShort(i.acW,c.k),over:invOver(i.acW,c.k,targetKw),ex:invExact(i.acW,c.k,targetKw)?0:1,cost:pr&&pr.php?pr.php*c.k:Infinity,priced:pr&&pr.php?0:1,st:c.status==='ok'?0:1,batOk,top:brandRank('inv',i.brand)<99?0:1,r:brandRank('inv',i.brand),listed:isListed(pr)?0:1,k:c.k,dc:dcd,dcb:Math.round(dcd*5),full:c.panels>=c.N?0:1,s:sfxIs('inv',i.brand)});
   }
-  out.sort((a,b)=>a.full-b.full||a.under-b.under||a.ex-b.ex||a.over-b.over||a.st-b.st||a.s-b.s||(a.ex&&b.ex?(a.k>6||b.k>6?a.k-b.k:0)||a.i.acW*a.k-b.i.acW*b.k:0)||a.batOk-b.batOk||a.top-b.top||a.priced-b.priced||a.r-b.r||a.k-b.k||a.dcb-b.dcb||a.listed-b.listed||a.cost-b.cost||a.dc-b.dc||a.r-b.r||(b.i.acW-a.i.acW));   // right-sized first (DC/AC near 1.2 in 0.2 steps), then listed price
+  const OLDS=(a,b)=>a.full-b.full||a.under-b.under||a.ex-b.ex||a.over-b.over||a.st-b.st||a.s-b.s||(a.ex&&b.ex?(a.k>6||b.k>6?a.k-b.k:0)||a.i.acW*a.k-b.i.acW*b.k:0)||a.batOk-b.batOk||a.top-b.top||a.priced-b.priced||a.r-b.r||a.k-b.k||a.dcb-b.dcb||a.listed-b.listed||a.cost-b.cost||a.dc-b.dc||a.r-b.r||(b.i.acW-a.i.acW);   // right-sized first (DC/AC near 1.2 in 0.2 steps), then listed price
+  /* 6.2.3 (Ronald 2026-12-22): recommend the largest single inverter; he types the count when he wants more */
+  const NEWS=(a,b)=>a.full-b.full||a.under-b.under||a.over-b.over||a.s-b.s||a.k-b.k||(a.under&&b.under?b.i.acW*b.k-a.i.acW*a.k:a.i.acW*a.k-b.i.acW*b.k)||a.st-b.st||a.batOk-b.batOk||a.top-b.top||a.priced-b.priced||a.r-b.r||a.dcb-b.dcb||a.listed-b.listed||a.cost-b.cost||a.dc-b.dc||(b.i.acW-a.i.acW);
+  if(!P.pkOld&&P.invQty>0) out.sort(NEWS);   // a count you typed: the model whose total is closest to the system
+  else if(!P.pkOld&&ph==='3P'){const one=out.filter(o=>o.k===1&&!o.full&&!o.under&&!o.over&&!o.s);if(one.length){one.sort(NEWS);return REC[k]=one[0].i}out.sort(OLDS)}   // Ronald 2026-12-22 "Keep today's pick": three-phase above the largest single unit keeps the 6.2.2 ranking
+  else if(!P.pkOld) out.sort(NEWS);   // Ronald 2026-12-22 "Fewest big units": single-phase above the largest single unit, the fewest Deye/Solis units that cover the size
+  else out.sort(OLDS);
   return REC[k]=out.length?out[0].i:null;
 }
 const MAXU=4,PREFU=2;   // up to 2 units is quick to install; more than that only when nothing bigger fits
@@ -1172,6 +1178,7 @@ function calc(P){
       if(chgA>bankAh*0.5+1e-9) chk.push(['mute',`Battery charging: set the inverter's max charge current to ${f1(Math.floor(bankAh*0.5),0)} A or less (0.5C for ${f1(bankAh,0)} Ah), or the battery's own limit if lower.`]);
     }
   }
+  if(R.inv&&R.inv.acW&&R.targetKw>0&&R.inv.acW*(R.k||1)<R.targetKw*999) chk.push(['warn',`Inverter total ${f1(R.inv.acW*(R.k||1)/1000,1)} kW is smaller than the ${f1(R.targetKw,1)} kW system, so the panels stop at ${f1(R.kwp,2)} kWp. Raise the number of inverters or pick a bigger model.`]);
   if(R.k>1) chk.push(['mute',`${R.k} inverters are used. Each carries ${F&&F.ok?F.panels:'?'} panels; protection and cables are counted per inverter. Battery quantity is the total for the site.`]);
   if(F&&F.ok&&R.panels<R.N) chk.push(['warn',`Array is limited to ${R.panels} panels (target was ${R.N}). Add an inverter or choose another model.`]);
   if(F&&F.ok&&R.panels>R.N) chk.push(['mute',`Array rounds up to ${R.panels} panels (target ${R.N}) to fill complete strings.`]);
@@ -1368,7 +1375,7 @@ function pkPanelBrand(tier,target,brand){
 function pkInvOptions(tier,pan,target,hyb){
   const ph=S.recPhase==='3P'?'3P':'1P',out=[];
   for(const i of CAT.inverters){
-    if(!i.acW||i.phase!==ph) continue;
+    if(!i.acW||i.phase!==ph||i.dsAdd) continue;   // 6.2.3: packages unchanged for now
     if(hyb){ if(i.type!=='hybrid'||!i.maxPvV||!i.nMppt||!i.battVmin) continue }
     else if(i.type!=='ongrid') continue;
     const q=pkParams(tier,pan,target);q.inv=kk('inv',i);q.noBat=true;
@@ -1454,7 +1461,7 @@ function packages(){
   const ownMemo=!FITMEMO;if(ownMemo){FITMEMO=new WeakMap();ACCMEMO=new Map()}try{return packages0(key)}finally{if(ownMemo){FITMEMO=null;ACCMEMO=null}}
 }
 function packages0(key){
-  const P2=structuredClone(S);P2.recParts=true;P2.copied=false;P2.lines={};P2.invGrid=null;P2.batAuto=true;P2.batKwh=null;P2.invQty=null;P2.panQty=null;P2.batQty=null;P2.accTier='standard';P2.noBat=false;
+  const P2=structuredClone(S);P2.pkOld=true;P2.recParts=true;P2.copied=false;P2.lines={};P2.invGrid=null;P2.batAuto=true;P2.batKwh=null;P2.invQty=null;P2.panQty=null;P2.batQty=null;P2.accTier='standard';P2.noBat=false;
   const out={hyb:null,grid:null,target:0,notes:[]};
   const mh=calc(P2),target=mh.targetKw;out.target=target;out.kwhDay=mh.kwhDay;
   const OV=(kind,tier)=>((S.pkOv||{})[kind]||{})[tier]||{};
@@ -1779,11 +1786,11 @@ async function checkPrices(silent){
 function recBlock(c){
   return `<div style="margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface2)">
    <label class="note"><input type="checkbox" id="recParts" ${S.recParts?'checked':''}> <b>Use recommended parts</b> — re-picks the most cost-efficient panel, inverter and battery from reputable PH brands every time you change the bills or system size</label>
-   <div class="row" style="margin-top:10px">${selector('pan','Solar panel ('+CAT.panels.length+' in catalog)',c.pan?kk('pan',c.pan):S.pan)}${selector('inv','Inverter ('+CAT.inverters.length+' in catalog)',c.inv?kk('inv',c.inv):S.inv)}${selector('bat','Battery ('+CAT.batteries.length+' in catalog)',c.bat?kk('bat',c.bat):S.bat)}</div>
+   <div class="row" style="margin-top:10px">${selector('pan','Solar panel ('+CAT.panels.length+' in catalog)',c.pan?kk('pan',c.pan):S.pan)}${selector('inv','Inverter ('+CAT.inverters.length+' in catalog)',c.inv?kk('inv',c.inv):S.inv,{qty:1})}${selector('bat','Battery ('+CAT.batteries.length+' in catalog)',c.bat?kk('bat',c.bat):S.bat)}</div>
    <p class="note" style="margin:4px 0 0">Choose any part from the full catalog; the cost, savings and payback below update at once, and the System builder uses the same parts.</p>
    ${S.recParts?`<div class="row" style="margin-top:8px;align-items:flex-end"><div class="field"><label for="recPh">Inverter phase</label><select id="recPh" data-recphase="1"><option value="1P" ${S.recPhase!=='3P'?'selected':''}>Single-phase</option><option value="3P" ${S.recPhase==='3P'?'selected':''}>Three-phase</option></select></div>
    </div>
-   <p class="note" style="margin:6px 0 0">Parts come from the top PH brands (panels: Jinko, Longi, Trina, JA Solar, Canadian Solar, AIKO…; inverters: Solis, Deye, Sungrow, Huawei, GoodWe, Growatt…; batteries: Pylontech, Deye, Sungrow, Huawei, BYD, Dyness, Pytes, CST…). Array size = the SunForgeX package for the average bill, same table as your Excel (below ₱8,000: 6 kW, below ₱10,000: 8 kW, below ₱12,000: 10 kW, below ₱15,000: 12 kW …). Panel = listed price, least overshoot on your array, fewest panels. Inverter = hybrid whose units together are at least the system size (each inverter gets its rated AC watts ÷ panel watts, rounded up, so the panels are at least the system size; string voltage, MPPT current and the datasheet max PV input still cap it), fewest units, listed price first. Battery = compatible with the inverter and sized to your night use (never far above it, so the quote stays profitable); a big 300 Ah / 15 kWh+ unit is used when the need is large enough. Pick any part yourself and this switches off.</p>`:''}</div>`;
+   <p class="note" style="margin:6px 0 0">Parts come from the top PH brands (panels: Jinko, Longi, Trina, JA Solar, Canadian Solar, AIKO…; inverters: Solis, Deye, Sungrow, Huawei, GoodWe, Growatt…; batteries: Pylontech, Deye, Sungrow, Huawei, BYD, Dyness, Pytes, CST…). Array size = the SunForgeX package for the average bill, same table as your Excel (below ₱8,000: 6 kW, below ₱10,000: 8 kW, below ₱12,000: 10 kW, below ₱15,000: 12 kW …). Panel = listed price, least overshoot on your array, fewest panels. Inverter = one hybrid unit closest to the system size, never smaller and at most 15% bigger (the largest single unit; two or more only when no single unit fits). Type a number of inverters to use more; the model then follows that count. Each inverter gets its rated AC watts ÷ panel watts, rounded up, so the panels are at least the system size; string voltage, MPPT current and the datasheet max PV input still cap it). Battery = compatible with the inverter and sized to your night use (never far above it, so the quote stays profitable); a big 300 Ah / 15 kWh+ unit is used when the need is large enough. Pick any part yourself and this switches off.</p>`:''}</div>`;
 }
 function qtyBlock(c){
   const panAuto=c.pan&&c.pan.w?Math.max(1,ceilN(c.targetKw*1000/c.pan.w)):'';
@@ -2485,7 +2492,7 @@ function renderCopy(){
 }
 
 /* ============================ BUILD TAB ============================ */
-function selector(kind,label,selKey){
+function selector(kind,label,selKey,opt){
   if(kind==='bat'){const ci=cur().inv;if(ci&&ci.type==='ongrid') return `<div class="field" style="flex:1 1 100%"><label>${esc(label)}</label><p class="note" style="margin:4px 0 0">No battery. A grid-tie inverter has no battery port, so the battery is left out. Pick a hybrid inverter and the usual battery comes back.</p></div>`}
   const arr=arrOf(kind),curI=get(kind,selKey);
   const cc=cur(),cmp=new Map(arr.map(x=>[x,compatOf(kind,x,cc)])),okx=x=>S.showAll||cmp.get(x).ok||x===curI;
@@ -2499,6 +2506,7 @@ function selector(kind,label,selKey){
     <select id="m_${kind}" data-model="${kind}" aria-label="Model" style="flex:1 1 auto">${models.map(x=>{const cx=cmp.get(x);return `<option value="${esc(kk(kind,x))}" ${kk(kind,x)===selKey?'selected':''}>${cx.ok?'':'⚠ '}${esc(lab(x))}${cx.ok?'':' — '+esc(cx.why)}</option>`}).join('')}</select></div>
     ${curI&&!cmp.get(curI).ok?`<p class="banner ${cmp.get(curI).unv?'warn':'bad'}" style="margin:6px 0 0">Selected ${kind==='pan'?'panel':kind==='inv'?'inverter':'battery'}: ${esc(cmp.get(curI).why)}. Choose another one.</p>`:''}
     ${curI&&curI===(kind==='pan'?cc.pan:kind==='inv'?cc.inv:cc.bat)?`<p class="inuse" style="margin:5px 0 0;font-size:12px"><b>In use: ${kind==='pan'?`${cc.panels} × ${curI.w||'?'} W = ${f1(cc.kwp,2)} kW of panels`:kind==='inv'?`${cc.k} × ${f1((curI.acW||0)/1000,1)} kW = ${f1((curI.acW||0)*cc.k/1000,1)} kW inverter${cc.k>1?'s':''}</b> for ${f1(cc.kwp,2)} kW of panels (${f1(cc.targetKw,1)} kW system)<b>`:cc.bq&&cc.bq.qty?`${cc.bq.qty} × ${f1(curI.kwh||0,2)} kWh = ${f1(cc.bq.qty*(curI.kwh||0),1)} kWh`:'none'}</b></p>`:''}
+    ${kind==='inv'&&opt&&opt.qty&&cc.inv?`<div class="row" style="margin-top:6px;gap:8px;align-items:center;flex-wrap:wrap"><label for="q_inv_r" style="margin:0;white-space:nowrap">Number of inverters</label><input id="q_inv_r" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="auto ${cc.k}" value="${S.invQty??''}" data-k="invQty" style="width:84px;flex:0 0 84px"><span class="note" style="margin:0">${S.invQty!=null?'set by you':'blank = auto: one inverter when one is big enough'}</span></div>`:''}
     <p class="note" style="margin:4px 0 0">${S.showAll?`Showing all ${arr.length}.`:`Showing ${nOk} compatible of ${arr.length}`}${!S.showAll&&(nUnv||nBad)?` · hidden: ${nBad?nBad+' that do not fit this build':''}${nBad&&nUnv?', ':''}${nUnv?nUnv+' with missing or unverified specs':''}`:''} · <label><input type="checkbox" id="showAll_${kind}" ${S.showAll?'checked':''}> show all</label></p></div>`;
 }
 /* when a brand is chosen, pick that brand's model that suits the current job (merged with live v11) */
@@ -3394,7 +3402,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-22c-draft';
+const APPVER='2026-12-22d-draft';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
