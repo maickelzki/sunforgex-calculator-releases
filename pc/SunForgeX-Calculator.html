@@ -620,7 +620,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='6.2.1';
+const APPV='6.2.2';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -1429,18 +1429,18 @@ function pkPickHybrid0(tier,opts,need,f){f=f||{};opts=f.invB?opts.filter(o=>pkBr
 }
 const pkBasis=c=>{const ls=c.bom.lines.filter(l=>l.pk&&l.qty>0);return {n:ls.length,listed:ls.filter(l=>l.src&&isListed(l.src)).length,cls:ls.filter(l=>l.src&&l.src.kind==='class').length,est:ls.filter(l=>!l.src||l.src.kind==='est').length}};
 function pkMake(def,c,extra){
-  return Object.assign({id:def.id,name:def.name,cname:def.cname,letter:def.letter,acc:def.acc,c,cost:c.bom.grand,basis:pkBasis(c),ok:!!c.F&&c.F.ok&&c.status!=='bad'},extra||{});
+  return Object.assign({id:def.id,name:def.name,cname:def.cname,letter:def.letter,acc:def.acc,c,cost:c.bom.grand,basis:pkBasis(c),ok:!!c.F&&c.F.ok&&c.status!=='bad',mat:matOf(c)},extra||{});
 }
 /* price ladder: Low = package kW × your ₱/W (method 'rate', your Excel) or cost × (1 + markup) (method 'markup').
    Medium = Low's price + the extra cost of its parts, High = Medium's price + its extra; each level at least 5% above the one below.
-   Every price is raised to cost + minimum margin if it would be lower. */
+   Every price is raised to parts cost (no subcontractor) + minimum margin if it would be lower. */
 const PK_STEP=1.05;
 function pkPrice(list){
   const adjF=1+(+S.adjMarkup||0)/100,mk=S.pkMethod==='markup';let prev=null;
   const fin=(p,raw)=>{const f=withFloor(Math.max(0,Math.round(raw)),p.c);p.price=f.price;p.floored=f.floored;p.margin=p.price-p.cost;p.payMo=p.c.saveMo>0&&p.price>0?p.price/p.c.saveMo:null};
   for(const p of [0,1,2].map(k=>list[k])){
     if(!p||!p.c||!(p.c.bom.grand>0)) continue;
-    fin(p,mk?p.cost*mkF():prev?prev.price+(p.cost-prev.cost)*adjF:clientPrice(p.c));
+    fin(p,mk?p.mat*mkF():prev?prev.price+(p.mat-prev.mat)*adjF:clientPrice(p.c));
     if(prev&&p.price<prev.price*PK_STEP){p.price=Math.ceil(prev.price*PK_STEP/100)*100;p.floored=false;p.stepped=true;p.margin=p.price-p.cost;p.payMo=p.c.saveMo>0?p.price/p.c.saveMo:null}
     prev=p;
   }
@@ -1504,13 +1504,13 @@ function packages0(key){
     for(const idx of [0,2]) auto[idx]=tierPkg(kind,idx,{},G0);
     if(auto[1]){const t=tierPkg(kind,1,{},G0);if(t)auto[1].ch=t.ch}
     pkPrice(auto);
-    const list=auto.slice();list.autoP=auto.map(a=>a&&a.price>0?{price:a.price,cost:a.cost}:null);
+    const list=auto.slice();list.autoP=auto.map(a=>a&&a.price>0?{price:a.price,cost:a.cost,mat:a.mat}:null);
     for(const idx of [0,1,2]){
       const o=OV(kind,PK[idx].id);if(!hasOv(o)) continue;
       const p=tierPkg(kind,idx,o,G0,auto[idx]);if(!p){list[idx]=auto[idx];continue}
       const a=auto[idx];
-      if(a&&a.price>0){const raw=Math.round(a.price+(p.cost-a.cost)*(1+(+S.adjMarkup||0)/100)),f=withFloor(Math.max(0,raw),p.c);
-        p.price=f.price;p.floored=f.floored;p.margin=p.price-p.cost;p.payMo=p.c.saveMo>0&&p.price>0?p.price/p.c.saveMo:null;p.delta=p.cost-a.cost}
+      if(a&&a.price>0){const raw=Math.round(a.price+(p.mat-a.mat)*(1+(+S.adjMarkup||0)/100)),f=withFloor(Math.max(0,raw),p.c);
+        p.price=f.price;p.floored=f.floored;p.margin=p.price-p.cost;p.payMo=p.c.saveMo>0&&p.price>0?p.price/p.c.saveMo:null;p.delta=p.mat-a.mat}
       else {const tmp=auto.map(x=>x&&Object.assign({},x));tmp[idx]=p;pkPrice(tmp)}
       list[idx]=p;
     }
@@ -1590,8 +1590,8 @@ function renderPackages(){
     <div class="field"><label for="pkMethod">Price to the client</label><select id="pkMethod" data-s="pkMethod"><option value="rate" ${!mk?'selected':''}>Package kW × your ₱/W, like your Excel (same as Quick Estimate)</option><option value="markup" ${mk?'selected':''}>Cost + markup on every package (same as Quick Estimate)</option></select></div>
     ${mk?`<div class="field"><label for="pkMarkup">Markup on cost (%)</label><input id="pkMarkup" type="number" min="0" step="1" value="${S.pkMarkup}" data-k="pkMarkup" style="width:90px"></div>`:''}
    </div>
-   <p class="note" style="margin:6px 0 0">${(K.hyb||[]).concat(K.grid||[]).some(p=>p&&p.floored)?`<span class="pill warn">min. margin</span> Some package prices were raised to cost + ${f1(S.minMargin,0)}% margin. `:''}${mk?`Each package price = its cost × ${f1(1+(+S.pkMarkup||0)/100,2)}, and each level is at least 5% above the one below.`:`Low = ${f1(K.target,1)} kW × your ₱/W from Quick Estimate (₱${f1(S.rateHyb,1)}/W hybrid, ₱${f1(S.rateGrid,1)}/W on-grid), like your Excel. Medium adds the extra cost of its parts on top of Low, and High on top of Medium, so each level costs more than the one below (at least 5% more). A package that would leave less than your ${f1(S.minMargin,0)}% minimum margin is raised to cost + that margin.`}</p>
-   ${below.length?`<p class="banner bad" style="margin:10px 0 0">${below.length} package${below.length>1?'s sell':' sells'} below your cost at this price. ${mk?'Raise the markup.':'Raise the ₱/W rate in Quick Estimate, or switch to “Cost + markup”.'}</p>`:''}
+   <p class="note" style="margin:6px 0 0">${(K.hyb||[]).concat(K.grid||[]).some(p=>p&&p.floored)?`<span class="pill warn">min. margin</span> Some package prices were raised to parts cost + ${f1(S.minMargin,0)}% margin. `:''}${mk?`Each package price = its parts cost × ${f1(1+(+S.pkMarkup||0)/100,2)} (you pay the subcontractor out of it), and each level is at least 5% above the one below.`:`Low = ${f1(K.target,1)} kW × your ₱/W from Quick Estimate (₱${f1(S.rateHyb,1)}/W hybrid, ₱${f1(S.rateGrid,1)}/W on-grid), like your Excel. Medium adds the extra cost of its parts on top of Low, and High on top of Medium, so each level costs more than the one below (at least 5% more). You pay the subcontractor out of the price; it is never added on top. A package that would leave less than your ${f1(S.minMargin,0)}% minimum margin over parts is raised to parts cost + that margin.`}</p>
+   ${below.length?`<p class="banner bad" style="margin:10px 0 0">${below.length} package${below.length>1?'s sell':' sells'} below your cost once the subcontractor is paid. ${mk?'Raise the markup.':'Raise the ₱/W rate in Quick Estimate, or switch to “Cost + markup”.'}</p>`:''}
    ${block('hyb','Hybrid setup (with battery)',K.hyb,'No hybrid inverter in the catalog fits this size and phase.')}
    ${block('grid','Grid-Tie setup (no battery)',K.grid,'No on-grid inverter in the catalog fits this size and phase.')}
    ${K.notes.length?`<ul class="checks" style="margin-top:12px">${K.notes.map(t=>`<li><span class="pill warn">NOTE</span><span>${esc(t)}</span></li>`).join('')}</ul>`:''}
@@ -2030,7 +2030,7 @@ function renderRuleOfThumb(c){
     ${row('Array',o=>`${f1(o.x.kwp,2)} kWp`)}
     ${cols.some(o=>o.si.adj)?row(mk?`Base price (${cols.some(o=>o.si.pkg)?'your package':'recommended build'}, cost + ${f1(S.pkMarkup,0)}%)`:`Base price (${cols.some(o=>o.si.pkg)?'your package':'recommended build'}, kW × ₱/W)`,o=>php(o.si.base)+(o.si.pkg?`<br><span class="note">${esc(o.si.pkg)} package</span>`:'')):''}
     ${cols.some(o=>o.si.adj)?row('Added for changed parts (cost difference)',o=>`<span style="color:var(--${o.si.adj<0?'bad':'ok'})">${o.si.adj>=0?'+':''}${php(o.si.adj)}</span>`):''}
-    ${row('Selling price',o=>`<b>${php(o.price)}</b><br><span class="note">₱${f1(o.rate,1)}/W</span>${o.si.floored?`<br><span class="pill warn" title="Your price (${php(o.si.raw)}) was below cost + ${f1(S.minMargin,0)}% margin">raised to min. margin</span>`:''}`)}
+    ${row('Selling price',o=>`<b>${php(o.price)}</b><br><span class="note">₱${f1(o.rate,1)}/W</span>${o.si.floored?`<br><span class="pill warn" title="Your price (${php(o.si.raw)}) was below your cost without the subcontractor + ${f1(S.minMargin,0)}% margin">raised to min. margin</span>`:''}`)}
     ${mk?'':row('<b>Recommended ₱/W</b> <span class="note">(profitable and competitive)</span>',o=>`<b>₱${f1(o.rc.perW,1)}/W</b><br><span class="note">${php(o.rc.total)} · margin ${f1(o.rc.mpct,0)}% · payback ${o.rc.pay?f1(o.rc.pay,1)+' yr':'—'}</span><br><button class="btn ghost sm" data-act="applyRate" data-rk="${o.rk}" data-rv="${o.rc.rateApply}">Use ₱${f1(o.rc.rateApply,1)}/W</button>`)}
     ${head('Your cost')}
     ${row('Materials and equipment',o=>php(o.noSub))}
@@ -2046,14 +2046,14 @@ function renderRuleOfThumb(c){
    </tbody></table></div>`:'<p class="note">No setup to price yet. Enter the client bills in step 1.</p>';
   const worst=cols.length?Math.min(...cols.map(o=>o.price-o.withSub)):0;
   return stepBox(4,'Quick Estimate',mk?`<span class="pill info">cost + ${f1(S.pkMarkup,0)}% selling price</span>`:'<span class="pill info">your ₱/W selling price</span>',`
-   ${mk?`<p class="note" style="margin-top:0">Selling price = your cost (parts, wiring, mounting and subcontractor) + ${f1(S.pkMarkup,0)}%. When the client changes parts (extra battery, bigger inverter, other panels), the price of the recommended build or the package you used stays and only the cost of the change is added, so your profit stays the same. Set a markup % to earn extra on those changes. If a price would leave less than your minimum margin, it is raised to cost + minimum margin. This one selling price is used in Quick Estimate, the packages, the System builder and every client report.</p>`:`<p class="note" style="margin-top:0">Selling price = the Medium package price (Low = the system size in kW × your ₱ per watt, like your Excel, and Medium adds the extra cost of its parts), plus the cost difference of any parts the client changes (extra battery, bigger inverter, other panels), so your profit stays the same. Set a markup % to earn extra on those changes. The default ₱57/W hybrid and ₱31/W on-grid come from your Excel. If the ₱/W price would leave less than your minimum margin, the price is raised to cost + minimum margin. This one selling price is used in Quick Estimate, the packages, the System builder and every client report. Below it, your cost is split into materials and the subcontractor, so you can see the margin with and without paying a subcontractor.</p>`}
+   ${mk?`<p class="note" style="margin-top:0">Selling price = your cost of parts, wiring and mounting + ${f1(S.pkMarkup,0)}%. You pay the subcontractor out of this price. When the client changes parts (extra battery, bigger inverter, other panels), the price of the recommended build or the package you used stays and only the cost of the change is added, so your profit stays the same. Set a markup % to earn extra on those changes. If a price would leave less than your minimum margin over parts, it is raised to that cost + minimum margin. This one selling price is used in Quick Estimate, the packages, the System builder and every client report.</p>`:`<p class="note" style="margin-top:0">Selling price = the Medium package price (Low = the system size in kW × your ₱ per watt, like your Excel, and Medium adds the extra cost of its parts), plus the cost difference of any parts the client changes (extra battery, bigger inverter, other panels), so your profit stays the same. Set a markup % to earn extra on those changes. The default ₱57/W hybrid and ₱31/W on-grid come from your Excel. You pay the subcontractor out of this price; it is never added to the client's price. If the ₱/W price would leave less than your minimum margin over parts (subcontractor not counted), the price is raised to that cost + minimum margin, and it never goes below your full cost with the subcontractor. This one selling price is used in Quick Estimate, the packages, the System builder and every client report. Below it, your cost is split into materials and the subcontractor, so you can see the margin with and without paying a subcontractor.</p>`}
    <div class="row"><div class="field"><label for="pkMethod4">Price to the client</label><select id="pkMethod4" data-s="pkMethod"><option value="rate" ${!mk?'selected':''}>Package kW × ₱ per watt (your Excel)</option><option value="markup" ${mk?'selected':''}>Cost + markup</option></select></div>
    ${mk?`<div class="field"><label for="pkMarkup4">Markup on cost (%)</label><input id="pkMarkup4" type="number" min="0" step="1" value="${S.pkMarkup}" data-k="pkMarkup"></div>`:`<div class="field"><label for="rateGrid">Grid-Tie ₱ per watt</label><input id="rateGrid" type="number" min="0" step="0.5" value="${S.rateGrid}" data-k="rateGrid"></div>
    <div class="field"><label for="rateHyb">Hybrid ₱ per watt</label><input id="rateHyb" type="number" min="0" step="0.5" value="${S.rateHyb}" data-k="rateHyb"></div>`}
    <div class="field"><label for="adjMk">Markup on changed parts (%)</label><input id="adjMk" type="number" min="0" step="5" value="${S.adjMarkup||0}" data-k="adjMarkup"></div>
    <div class="field"><label for="subRate4">Subcontractor ₱ per kWp</label><input id="subRate4" type="number" min="0" step="500" value="${S.subRate}" data-k="subRate"></div></div>
    <div class="row"><div class="field"><label for="tgtMargin">Target profit margin (% of price)</label><input id="tgtMargin" type="number" min="0" max="60" step="1" value="${S.tgtMargin}" data-k="tgtMargin"></div>
-   <div class="field"><label for="minMargin">Minimum margin, never quote below (% of price)</label><input id="minMargin" type="number" min="0" max="60" step="1" value="${S.minMargin??DEF.minMargin}" data-k="minMargin"></div>
+   <div class="field"><label for="minMargin">Minimum margin over parts, before paying the subcontractor (% of price)</label><input id="minMargin" type="number" min="0" max="60" step="1" value="${S.minMargin??DEF.minMargin}" data-k="minMargin"></div>
    <div class="field"><label for="maxPay">Longest payback the client will accept (years)</label><input id="maxPay" type="number" min="1" max="15" step="0.5" value="${S.maxPay}" data-k="maxPay"></div></div>
    ${cols.length&&!mk?`<div class="banner info" style="margin:10px 0">${cols.map(o=>`<div><b>${o.lab}: recommended ₱${f1(o.rc.perW,1)}/W</b> (${php(o.rc.total)} for the ${f1(sizeKw(o.x),1)} kW system). ${o.rc.why==='cap'?`Held down so the client's payback stays within ${f1(S.maxPay,1)} years, which leaves a ${f1(o.rc.mpct,0)}% margin.`:o.rc.why==='over'?`Your cost is already close to what the client's savings can repay in ${f1(S.maxPay,1)} years, so the ${f1(S.tgtMargin,0)}% margin gives a ${o.rc.pay?f1(o.rc.pay,1):'—'}-year payback. Look for cheaper parts or a lower labor cost.`:`Gives a ${f1(o.rc.mpct,0)}% margin and a ${o.rc.pay?f1(o.rc.pay,1):'—'}-year payback for the client.`} Break-even is ₱${f1(o.rc.floor,1)}/W. Your current price is ₱${f1(o.rate,1)}/W.</div>`).join('')}<div class="note" style="margin-top:4px">Worked out from your own cost (parts plus subcontractor) and the client's savings, not from live market prices, so check it against the quotes you are competing with.</div></div>`:''}
    <div class="row" style="margin-top:6px"><label class="note"><input type="checkbox" id="cbOn" ${S.cbOn!==false?'checked':''}> <b>Use the cost breakdown</b> (contractor's profit, mobilization, direct labor, 1-year bond and overhead stay inside the calculator; client reports show only the total contract price line)</label></div>
@@ -2065,7 +2065,7 @@ function renderRuleOfThumb(c){
    <p class="note" style="margin:4px 0 10px">PH subcontractor labor averages about ₱6,000–10,000 per kWp (crew, supervision, commissioning). Enter 0 if your own team installs.</p>
    <div class="row"><div class="field"><label for="subManGrid">Grid-Tie subcontractor, whole price (₱)</label><input id="subManGrid" type="number" min="0" step="1000" inputmode="numeric" placeholder="auto: ${php(g?Math.round(g.kwp*S.subRate):0)}" value="${S.subManGrid==null?'':S.subManGrid}" data-k="subManGrid"></div>
    <div class="field"><label for="subManHyb">Hybrid subcontractor, whole price (₱)</label><input id="subManHyb" type="number" min="0" step="1000" inputmode="numeric" placeholder="auto: ${php(c.hyb?Math.round(c.kwp*S.subRate):0)}" value="${S.subManHyb==null?'':S.subManHyb}" data-k="subManHyb"></div></div>
-   <p class="note" style="margin:4px 0 10px">Type the subcontractor's quoted price for the whole project to replace the per-kWp estimate for that setup. Leave it empty to use the per-kWp rate. It is added to your total cost and margin right away, and never shown to the client.</p>
+   <p class="note" style="margin:4px 0 10px">Type the subcontractor's quoted price for the whole project to replace the per-kWp estimate for that setup. Leave it empty to use the per-kWp rate. It counts in your total cost and comes out of your margin right away. It is never added to the client's price or shown to the client.</p>
    ${table}
    ${cols.some(o=>o.si.floored)?`<p class="banner warn" style="margin:10px 0 0">${cols.filter(o=>o.si.floored).map(o=>`${o.lab}: ${mk?'your price':`your ₱${f1(S[o.rk],1)}/W`} gives ${php(o.si.raw)}, which is below cost + ${f1(S.minMargin,0)}% margin, so the quote uses ${php(o.price)} (₱${f1(o.rate,1)}/W).`).join(' ')} ${mk?'Raise the markup':'Raise the ₱/W rate'} if you want a bigger margin.</p>`:''}
    ${worst<0?`<p class="banner bad" style="margin:10px 0 0">${mk?'At this markup':'At these ₱/W rates'} you sell below your cost once the subcontractor is paid. ${mk?'Raise the markup':'Raise the ₱/W rate'} until the "With subcontractor" margin is positive.</p>`:''}`);
@@ -2839,7 +2839,7 @@ function offBom(builds){
 }
 function offSellOf(B){
   const w=B.kwp*1000,tm=Math.min(60,Math.max(0,+S.tgtMargin>=0?+S.tgtMargin:20))/100;
-  const rec=w>0?Math.round(B.grand/(1-tm)/w*2)/2:0,rate=S.rateOff>0?+S.rateOff:rec,price=Math.round(rate*w);
+  const rec=w>0?Math.round(B.noSub/(1-tm)/w*2)/2:0,rate=S.rateOff>0?+S.rateOff:rec,price=Math.round(rate*w);
   return {w,rec,recTotal:rec*w,rate,price,manual:S.rateOff>0,marg:price-B.grand,margNo:price-B.noSub,mpct:price>0?(price-B.grand)/price*100:0};
 }
 function offSel(slot,label,kind,items,selKey,auto){
@@ -3394,7 +3394,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-22b';
+const APPVER='2026-12-22c-draft';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -3871,7 +3871,7 @@ const mkOn=()=>S.pkMethod==='markup',mkF=()=>1+(+S.pkMarkup||0)/100;
 const sizeKw=c=>c&&c.targetKw>0?+c.targetKw:(c&&c.kwp)||0;
 const rateOf=hyb=>hyb?+S.rateHyb||0:+S.rateGrid||0;
 /* method 'rate' (default): package kW × your ₱/W, like your Excel. Method 'markup': cost × (1 + markup). */
-const clientPrice=c=>c&&c.kwp>0?Math.round(mkOn()?c.bom.grand*mkF():sizeKw(c)*1000*rateOf(c.hyb)):0;
+const clientPrice=c=>c&&c.kwp>0?Math.round(mkOn()?matOf(c)*mkF():sizeKw(c)*1000*rateOf(c.hyb)):0;
 const floorCost=k=>{const m=Math.min(60,Math.max(0,+S.minMargin||0));return k>0?Math.ceil(k/(1-m/100)/100)*100:0};
 /* Selling price that follows the client's spec changes: the rule-of-thumb price of the RECOMMENDED build at this size, plus the cost difference of whatever was changed
    (extra battery, bigger inverter, different panels...), so your margin stays the same peso amount. Optional markup on the difference (S.adjMarkup, default 0 = pass-through). */
@@ -3886,7 +3886,10 @@ function baseBuild(c){
   SELL.key=key;SELL.val=b;return b;
 }
 /* Floor: never quote below cost + the minimum margin (% of price). Applies to Quick Estimate, packages and every client report. */
-const floorOf=c=>{const k=c&&c.bom&&c.bom.grand>0?c.bom.grand:0,m=Math.min(60,Math.max(0,+S.minMargin||0));return k?Math.ceil(k/(1-m/100)/100)*100:0};
+/* 6.2.2 (Ronald 2026-12-22): SunForgeX pays the subcontractor out of the selling price, so the fee never raises a client price.
+   Every price rule (minimum margin, markup, package ladder, part changes) works on the cost WITHOUT the subcontractor. */
+const matOf=c=>{const b=c&&c.bom;if(!b||!(b.grand>0))return 0;const vf=b.vat>0?1.12:1;return Math.max(0,b.grand-subOf(c)*vf)};
+const floorOf=c=>{const k=matOf(c),m=Math.min(60,Math.max(0,+S.minMargin||0)),g=c&&c.bom&&c.bom.grand>0?c.bom.grand:0;return k?Math.max(Math.ceil(k/(1-m/100)/100)*100,Math.ceil(g/100)*100):0};
 const withFloor=(raw,c)=>{const fl=floorOf(c);return raw<fl?{price:fl,raw,floored:true}:{price:raw,raw,floored:false}};
 function sellInfo(c){
   /* the price of the matching package: Medium for the recommended build, or the package you used with "Use in builder";
@@ -3897,14 +3900,14 @@ function sellInfo(c){
     const pb=!S.recParts&&S.pkBase&&S.pkBase[kind],t=pb&&pb.tier!=null&&Math.abs((+pb.target||0)-(+c.targetKw))<1e-6?+pb.tier:1;
     const ref=A&&A[t];
     if(ref&&ref.price>0){
-      const base=ref.price,delta=c.bom.grand-ref.cost,adj=Math.round(delta*(1+(+S.adjMarkup||0)/100));
+      const base=ref.price,delta=matOf(c)-(ref.mat!=null?ref.mat:ref.cost),adj=Math.round(delta*(1+(+S.adjMarkup||0)/100));
       const f=withFloor(Math.max(0,base+adj),c);
       return {base,delta,adj,price:f.price,raw:f.raw,floored:f.floored,b:{kwp:c.kwp,hyb:c.hyb,bom:{grand:ref.cost}},pkg:t!==1||(pb&&pb.tier===1)?PK[t].name:null};
     }
   }
   const rule=clientPrice(c),b=baseBuild(c);
   if(!b||!b.kwp||b.hyb!==c.hyb){const f=withFloor(rule,c);return {base:rule,delta:0,adj:0,price:f.price,raw:f.raw,floored:f.floored,b:null}}
-  const base=clientPrice(b),delta=c.bom.grand-b.bom.grand,adj=Math.round(delta*(1+(+S.adjMarkup||0)/100));
+  const base=clientPrice(b),delta=matOf(c)-matOf(b),adj=Math.round(delta*(1+(+S.adjMarkup||0)/100));
   const f=withFloor(Math.max(0,base+adj),c);
   return {base,delta,adj,price:f.price,raw:f.raw,floored:f.floored,b};
 }
