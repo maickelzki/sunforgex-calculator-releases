@@ -1,11 +1,11 @@
 {
-  "version": "6.2.4",
-  "notes": "New: on phones the Quick Estimate table shows each row's name on its own line with Grid-tie and Hybrid side by side, so no price or button breaks in the middle. Also in 6.2.3: recommended parts pick one large inverter when one is big enough, and you can type the number of inverters yourself. Your quotes stay.",
+  "version": "6.2.5",
+  "notes": "New: pick Hybrid, Grid-Tie or Off-Grid at the top of Savings step 1, and only that setup and its Quick Estimate show. The price warning, Adjust parts and client report buttons are now at the end of Quick Estimate, and the text is smaller and more evenly spaced. Prices and reports are unchanged. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "8b120f41284cafbd4da4c511c3397493b7e5d99e0ac87a9769339100093fbaca"
+      "sha256": "8d78cef705edc9cd48ea9562ed486a069daf925eedf312095046ebacadce9951"
     }
   ]
 }

@@ -577,6 +577,61 @@ details.coset>.row{padding:12px 14px 14px}
   .tablebox table.cmp2 tr:hover td{background:none}
   .tablebox table.cmp2:not(.cards) tr>:first-child{position:static;background:none}
 }
+/* 6.2.5 (Ronald 2026-12-22): smaller letters and numbers, even spacing, help buttons in line, system picker */
+:root{--fs-xs:11px;--fs-sm:11.5px;--fs:12.5px;--fs-md:13px;--fs-lg:15px;--fs-xl:18px;--ctl-h:30px;--gap:10px}
+h2{font-size:var(--fs-lg);margin-bottom:10px}
+.steptitle{font-size:14px}
+.stephead{min-height:46px}
+.stepico{width:24px;height:24px}
+.stepbody{padding:12px 16px 14px}
+.panel{padding:14px 16px}
+.kpis{gap:8px}
+.kpi{padding:9px 12px}
+.kpi b{font-size:15.5px}
+.tile{padding:12px}
+.tile b{font-size:16px}
+.hero .big{font-size:clamp(26px,4.4vw,36px)}
+table{font-size:11.5px}
+th{font-size:10.5px}
+.btn{padding:0 14px}
+.banner{padding:9px 12px;font-size:var(--fs-sm)}
+.row{gap:8px 10px}
+.row.fill{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+/* help buttons sit in line where the note was, never floating at the far right on their own */
+.qhp{float:none;display:inline-block;margin:6px 8px 0 0;vertical-align:middle;line-height:1}
+.qhp+.qhp{margin-left:0}
+/* system picker */
+.syspick{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.syspick .lab{display:block;font:600 var(--fs-xs)/1.4 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--muted) 38%,var(--line));border-radius:var(--r-box);background:var(--surface);min-width:0;min-height:var(--ctl-h)}
+.seg b{font:650 var(--fs-md)/1.2 var(--f-head);color:var(--ink)}
+.seg small{font-size:var(--fs-xs);line-height:1.3;color:var(--muted)}
+.seg:hover{border-color:var(--muted)}
+.seg[aria-pressed=true]{border-color:var(--brand);background:var(--info-bg);box-shadow:inset 0 0 0 1px var(--brand)}
+.seg[aria-pressed=true] b{color:var(--brand)}
+.seg:focus-visible{box-shadow:var(--focus)}
+.hintline{margin:8px 0 0;font-size:var(--fs-sm);color:var(--muted)}
+@media (min-width:900px){.segs{max-width:760px}}
+/* Quick Estimate with one system: a compact two-column list (name, figure) instead of a page-wide table */
+.tablebox:has(>table.cmp2[style*="--n:1"]){max-width:720px}
+@media (max-width:560px){
+  .tablebox table.cmp2[style*="--n:1"]>tbody>tr{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+  .tablebox table.cmp2[style*="--n:1"]>tbody>tr:not(.bomhead)>td:first-child{grid-column:auto}
+}
+/* Off-grid house loads: tighter cells so the list stays a table on a PC instead of turning into tall cards */
+.tablebox:has(input[data-ol]) th,.tablebox:has(input[data-ol]) td{padding:4px 5px}
+/* Off-grid inside Savings: its parts sit in plain boxes inside the step */
+.stepbody .panel{box-shadow:none;border:1px solid var(--line);padding:12px 14px}
+.stepbody .two{gap:12px}
+@media (max-width:720px){
+  .dlrow b{flex:1 1 100%;margin:0}
+  .stepbody{padding:12px}
+  .panel{padding:12px}
+}
+@media (max-width:640px){input,select,textarea{font-size:14px}}
+@supports (-webkit-touch-callout:none){@media (max-width:640px){input,select,textarea{font-size:16px}}}
+@media (pointer:coarse){:root{--ctl-h:38px}.btn.sm{min-height:34px}.chip{min-height:32px}.seg{min-height:44px}}
 </style>
 <body>
 <div class="wrap">
@@ -638,7 +693,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='6.2.4';
+const APPV='6.2.5';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -1939,7 +1994,9 @@ function dayCtl(id){const v=Math.round(dayPct(S));return `<div class="field dayc
 function renderSavings(){
   const c=cur(),P=S;
   const bomRate=c.kwp>0?c.bom.grand/(c.kwp*1000):0;
-  return firstRun()+dashBlock(c,P)+stepBox(1,'Client Bills and Assessment','',`
+  const V=sysV(),G0=V==='grid'?gridCalc(S).c:null;
+  return firstRun()+(V==='hyb'?dashBlock(c,P):V==='grid'&&G0?dashBlock(G0,P):'')+stepBox(1,'Client Bills and Assessment',V?`<span class="pill info">${SYSV[V][0]}</span>`:'',`
+    ${sysPicker()}
     <div class="cols2">
     <div>
     <div class="row"><div class="field" style="flex:1 1 200px"><label for="client">Client / project name</label><input id="client" type="text" data-s="client" value="${esc(P.client)}" style="width:100%"></div><button class="btn ghost sm" data-act="saveClient">${cliIdx()>=0?'Update client':'Save client'}</button><button class="btn ghost sm" data-act="newClient" aria-live="polite">${armed('newClient')?'Tap again to clear':'New client'}</button></div>
@@ -1984,8 +2041,8 @@ function renderSavings(){
     </div></details>
     <p class="note"><b>Savings rule.</b> Your Excel: monthly savings = package kW × ${f1(P.exCap,0)}% × ${f1(P.exHrs,1)} sun hours × ₱${f1(P.exRate,2)}/kWh × ${P.days} days, never more than the bill${c.saveRule==='excel'?` (this setup: ${f1(c.saveKw,2)} kW → ${php(c.saveRaw)}${c.saveRaw>c.bill+0.5?', limited to the bill':''})`:''}. It is used for hybrid systems with a battery${P.savGrid==='excel'?' and for grid-tie':'; grid-tie keeps counting the night and cloudy hours it still buys from the grid'}. A battery too small to hold the night gives back the share it cannot hold${c.batRatio!=null&&c.batRatio<0.999?` (this battery holds ${f1(c.batRatio*100,0)}%)`:''}; see Bill with more batteries. Payback is the selling price divided by these savings.${P.savRule!=='model'&&c.saveModel!=null&&Math.abs(c.saveModel-c.saveMo)>1?` The day and night model would show ${php(c.saveModel)} a month.`:''}</p>
     <p class="note"><b>Daytime use share</b> is the part of the client\'s daily use that happens while the sun is up (about 9 am to 5 pm), set with the daytime use slider in step 1. Solar powers that part directly. A hybrid system stores the extra in its battery for the evening and night, and the grid covers whatever the battery cannot. A grid-tie system has no battery, so all night use comes from the grid. Typical: 25–35% if the house is empty in the day, 40% average, 50–60% if someone is home or works from home. Surplus power earns only the export credit above. Under net-metering the utility credits exported kWh at about its generation charge, not the full retail rate: the default ₱7/kWh is a starting point, so use the "Generation charge" per kWh printed on the client's bill. Enter 0 if the client will not apply for net-metering. <b>Peak sun hours</b> 4.5 × 80% efficiency = 3.6 kWh per kW of panels a day. Global Solar Atlas gives Metro Manila about 3.8 (from about 3.2 in December to 4.8 in April), so 4.5 keeps a margin for shade and dust; check the client's own spot at globalsolaratlas.info. <b>Inverter size</b>: panels are normally 10–30% bigger than the inverter, since they rarely reach full power in our heat (Deye allows up to 1.6×). Choose "Same kW" if the client wants more backup power. <b>Biggest loads at once</b>: for hybrid, the total kW of what will run together during a brownout (e.g. 2 aircons + fridge + lights); the inverter is never picked smaller than this. Fixed charges on the bill are not counted as saved. Battery round trip is counted at 90%.</p>
-`)+stepBox(2,'Hybrid Setup',`<span class="pill ${c.status}">${c.status==='ok'?'all checks pass':c.status==='warn'?'review warnings':'does not fit'}</span>`,`
-    <p class="note" style="margin-top:0">${c.hyb?'Solar panels, hybrid inverter and battery backup, as set in the System builder.':'The System builder currently has a grid-tied inverter, so this build has no battery. Tick "Use recommended parts" or pick a hybrid inverter for a hybrid setup.'} The grid-tie setup below is priced separately.</p>
+`)+(V==='hyb'?stepBox(2,'Hybrid Setup',`<span class="pill ${c.status}">${c.status==='ok'?'all checks pass':c.status==='warn'?'review warnings':'does not fit'}</span>`,`
+    <p class="note" style="margin-top:0">${c.hyb?'Solar panels, hybrid inverter and battery backup, as set in the System builder.':'The System builder currently has a grid-tied inverter, so this build has no battery. Tick "Use recommended parts" or pick a hybrid inverter for a hybrid setup.'}</p>
     <div class="kpis">
       <div class="kpi"><small>Average bill</small><b>${php(c.bill)}</b></div>
       <div class="kpi"><small>Monthly use</small><b>${f1(c.kwhMo,0)} kWh</b></div>
@@ -2007,15 +2064,11 @@ function renderSavings(){
     </div>
     ${batCompare(c,true)}
     ${harvestBlock(c)}
-    <div class="row" style="margin-top:12px;align-items:flex-end"><div class="field"><label for="subRate">Subcontractor labor (₱ per kWp)</label><input id="subRate" type="number" min="0" step="500" value="${P.subRate}" data-k="subRate"></div>
-      <p class="note" style="margin:0 0 6px;flex:1 1 260px">Included in your cost (see Quick Estimate): ${php(subOf(c))} for this ${f1(c.kwp,2)} kWp job${c.hyb?(S.subManHyb!=null?' (your manual price from Quick Estimate)':''):(S.subManGrid!=null?' (your manual price from Quick Estimate)':'')}. Market average in the PH is about ₱6,000–10,000 per kWp (crew, supervision, commissioning); enter 0 to leave it out. Not shown to the client.</p></div>
-    ${c.bom.unpriced.length?`<p class="banner warn" style="margin:12px 0 0">${c.bom.unpriced.length} main part${c.bom.unpriced.length>1?'s use':' uses'} an estimated or class price (${c.bom.unpriced.map(l=>esc(l.item.brand+' '+l.item.model)).join(', ')}). Enter the supplier's quote before this goes to a client.</p>`:'<p class="banner ok" style="margin:12px 0 0">All main parts use a listed or your own price.</p>'}${priceCaveats(c.bom)}
-    <p style="margin:12px 0 0"><button class="btn sm" data-act="goBuild">Adjust parts in System builder</button> </p>
-    
-    <div class="dlrow"><b>Client report</b><button class="btn" data-act="exportClientDocx">Word (.docx)</button><button class="btn" data-act="exportClientXlsx">Excel (.xlsx)</button><button class="btn ghost" data-act="exportClientHtml">Web page (print / PDF)</button>${(h=>h?`<a class="btn ghost" href="${esc(h)}" target="_blank" rel="noopener" data-email="1">Email summary</a>`:'')(emailHref(c))}</div>
-    <p class="note" style="margin:6px 0 0">The client report shows the system, savings, payback, total investment (the rule-of-thumb price above) and scope of work. It never includes unit prices, suppliers, the subcontractor fee, price warnings or anything internal. Word and Excel files open on phones and computers and can be printed or emailed as they are.</p>
-    <p class="note" style="margin:10px 0 0">Payback = selling price ÷ monthly savings, the same figure the client sees in the report. It ignores tariff increases, panel degradation and financing. Payback at your cost is in Quick Estimate.</p>
-`)+renderGridSection(c)+renderRuleOfThumb(c)+`<p class="row" style="margin:14px 0 0"><button class="btn ghost" data-tab="pkg">See the Low, Medium and High budget packages</button></p>`;
+    <p class="note" style="margin:10px 0 0"><b>Payback</b> = selling price ÷ monthly savings, the same figure the client sees in the report. It ignores tariff increases, panel degradation and financing. Payback at your cost is in Quick Estimate.</p>
+`):'')
+    +(V==='grid'?renderGridSection(c).replace('<span class="stepnum">3</span>','<span class="stepnum">2</span>'):'')
+    +(V==='off'?offStep():'')
+    +(V==='hyb'||V==='grid'?renderRuleOfThumb(c).replace('<span class="stepnum">4</span>','<span class="stepnum">3</span>')+`<p class="row" style="margin:14px 0 0"><button class="btn ghost" data-tab="pkg">See the Low, Medium and High budget packages</button></p>`:'');
 }
 /* Budget Packages tab (Ronald 2026-12-13: packages after the builder). Same step box as before, shown as this tab's only step. */
 function renderPkgTab(){return renderSavedPkgs()+renderPackages().replace('<span class="stepnum">5</span>','<span class="stepnum">1</span>')}
@@ -2046,8 +2099,10 @@ function renderRuleOfThumb(c){
   const add=(lab,x,rate)=>{if(!x||!x.kwp)return;
     const si=sellInfo(x),price=si.price,sub=subOf(x)*vf,withSub=x.bom.grand,noSub=withSub-sub;
     const rc=recPrice(x,si);cols.push({lab,x,rate:price/(sizeKw(x)*1000),si,price,sub,withSub,noSub,man:isMan(lab),pay:x.saveMo>0?price/x.saveMo:null,rc,rk:lab==='Hybrid'?'rateHyb':'rateGrid'})};
-  if(g) add('Grid-Tie',g,S.rateGrid);
-  if(c.hyb) add('Hybrid',c,S.rateHyb);
+  const V=sysV();
+  if(g&&(V!=='hyb'||!c.hyb)) add('Grid-Tie',g,S.rateGrid);
+  if(c.hyb&&V!=='grid') add('Hybrid',c,S.rateHyb);
+  const has=l=>!cols.length||cols.some(o=>o.lab===l);
   const m=v=>`<span style="color:var(--${v<0?'bad':'ok'})">${php(v)}</span>`;
   const row=(lab,f,cls='')=>`<tr class="${cls}"><td class="wrap" style="min-width:170px">${lab}</td>${cols.map(o=>`<td class="r num">${f(o)}</td>`).join('')}</tr>`;
   const head=t=>`<tr class="bomhead"><td colspan="${cols.length+1}">${t}</td></tr>`;
@@ -2073,8 +2128,8 @@ function renderRuleOfThumb(c){
   return stepBox(4,'Quick Estimate',mk?`<span class="pill info">cost + ${f1(S.pkMarkup,0)}% selling price</span>`:'<span class="pill info">your ₱/W selling price</span>',`
    ${mk?`<p class="note" style="margin-top:0">Selling price = your cost of parts, wiring and mounting + ${f1(S.pkMarkup,0)}%. You pay the subcontractor out of this price. When the client changes parts (extra battery, bigger inverter, other panels), the price of the recommended build or the package you used stays and only the cost of the change is added, so your profit stays the same. Set a markup % to earn extra on those changes. If a price would leave less than your minimum margin over parts, it is raised to that cost + minimum margin. This one selling price is used in Quick Estimate, the packages, the System builder and every client report.</p>`:`<p class="note" style="margin-top:0">Selling price = the Medium package price (Low = the system size in kW × your ₱ per watt, like your Excel, and Medium adds the extra cost of its parts), plus the cost difference of any parts the client changes (extra battery, bigger inverter, other panels), so your profit stays the same. Set a markup % to earn extra on those changes. The default ₱57/W hybrid and ₱31/W on-grid come from your Excel. You pay the subcontractor out of this price; it is never added to the client's price. If the ₱/W price would leave less than your minimum margin over parts (subcontractor not counted), the price is raised to that cost + minimum margin, and it never goes below your full cost with the subcontractor. This one selling price is used in Quick Estimate, the packages, the System builder and every client report. Below it, your cost is split into materials and the subcontractor, so you can see the margin with and without paying a subcontractor.</p>`}
    <div class="row"><div class="field"><label for="pkMethod4">Price to the client</label><select id="pkMethod4" data-s="pkMethod"><option value="rate" ${!mk?'selected':''}>Package kW × ₱ per watt (your Excel)</option><option value="markup" ${mk?'selected':''}>Cost + markup</option></select></div>
-   ${mk?`<div class="field"><label for="pkMarkup4">Markup on cost (%)</label><input id="pkMarkup4" type="number" min="0" step="1" value="${S.pkMarkup}" data-k="pkMarkup"></div>`:`<div class="field"><label for="rateGrid">Grid-Tie ₱ per watt</label><input id="rateGrid" type="number" min="0" step="0.5" value="${S.rateGrid}" data-k="rateGrid"></div>
-   <div class="field"><label for="rateHyb">Hybrid ₱ per watt</label><input id="rateHyb" type="number" min="0" step="0.5" value="${S.rateHyb}" data-k="rateHyb"></div>`}
+   ${mk?`<div class="field"><label for="pkMarkup4">Markup on cost (%)</label><input id="pkMarkup4" type="number" min="0" step="1" value="${S.pkMarkup}" data-k="pkMarkup"></div>`:`${has('Grid-Tie')?`<div class="field"><label for="rateGrid">Grid-Tie ₱ per watt</label><input id="rateGrid" type="number" min="0" step="0.5" value="${S.rateGrid}" data-k="rateGrid"></div>`:''}
+   ${has('Hybrid')?`<div class="field"><label for="rateHyb">Hybrid ₱ per watt</label><input id="rateHyb" type="number" min="0" step="0.5" value="${S.rateHyb}" data-k="rateHyb"></div>`:''}`}
    <div class="field"><label for="adjMk">Markup on changed parts (%)</label><input id="adjMk" type="number" min="0" step="5" value="${S.adjMarkup||0}" data-k="adjMarkup"></div>
    <div class="field"><label for="subRate4">Subcontractor ₱ per kWp</label><input id="subRate4" type="number" min="0" step="500" value="${S.subRate}" data-k="subRate"></div></div>
    <div class="row"><div class="field"><label for="tgtMargin">Target profit margin (% of price)</label><input id="tgtMargin" type="number" min="0" max="60" step="1" value="${S.tgtMargin}" data-k="tgtMargin"></div>
@@ -2088,12 +2143,35 @@ function renderRuleOfThumb(c){
    <div class="field"><label for="cbBond">1-year bond and repair fund (%)</label><input id="cbBond" type="number" min="0" max="15" step="0.5" value="${S.cbBond}" data-k="cbBond"></div></div>
    <p class="note" style="margin:4px 0 10px">Your margin (selling price minus cost) is split into these lines. The client report shows them with direct labor (the subcontractor price) and the total contract price, which stays your selling price; your equipment and materials cost is left off. The default shares follow DPWH rules for projects up to ₱5 million (D.O. 197 s.2016, kept in D.O. 30 s.2025): contractor's profit 10% and overhead, contingencies and miscellaneous 15% of direct cost, with mobilization at most 1%. The 1-year bond is taken out of the 15%, because DPWH counts the one-year warranty bond premium as overhead. It is set to 4% of direct cost: about 1% for the bond itself plus 3% kept for maintenance and repairs during the warranty, taken out of contractor's profit (7% instead of 10%). Contractors usually set aside 2–4% of job revenue for warranty work, and 3% of direct cost is about 2–3% of your price. When your margin is smaller than the shares add up to, every line shrinks in the same proportion; any margin above them shows as profit.</p>`:''}
    <p class="note" style="margin:4px 0 10px">PH subcontractor labor averages about ₱6,000–10,000 per kWp (crew, supervision, commissioning). Enter 0 if your own team installs.</p>
-   <div class="row"><div class="field"><label for="subManGrid">Grid-Tie subcontractor, whole price (₱)</label><input id="subManGrid" type="number" min="0" step="1000" inputmode="numeric" placeholder="auto: ${php(g?Math.round(g.kwp*S.subRate):0)}" value="${S.subManGrid==null?'':S.subManGrid}" data-k="subManGrid"></div>
-   <div class="field"><label for="subManHyb">Hybrid subcontractor, whole price (₱)</label><input id="subManHyb" type="number" min="0" step="1000" inputmode="numeric" placeholder="auto: ${php(c.hyb?Math.round(c.kwp*S.subRate):0)}" value="${S.subManHyb==null?'':S.subManHyb}" data-k="subManHyb"></div></div>
+   <div class="row">${has('Grid-Tie')?`<div class="field"><label for="subManGrid">Grid-Tie subcontractor, whole price (₱)</label><input id="subManGrid" type="number" min="0" step="1000" inputmode="numeric" placeholder="auto: ${php(g?Math.round(g.kwp*S.subRate):0)}" value="${S.subManGrid==null?'':S.subManGrid}" data-k="subManGrid"></div>`:''}
+   ${has('Hybrid')?`<div class="field"><label for="subManHyb">Hybrid subcontractor, whole price (₱)</label><input id="subManHyb" type="number" min="0" step="1000" inputmode="numeric" placeholder="auto: ${php(c.hyb?Math.round(c.kwp*S.subRate):0)}" value="${S.subManHyb==null?'':S.subManHyb}" data-k="subManHyb"></div>`:''}</div>
    <p class="note" style="margin:4px 0 10px">Type the subcontractor's quoted price for the whole project to replace the per-kWp estimate for that setup. Leave it empty to use the per-kWp rate. It counts in your total cost and comes out of your margin right away. It is never added to the client's price or shown to the client.</p>
    ${table}
    ${cols.some(o=>o.si.floored)?`<p class="banner warn" style="margin:10px 0 0">${cols.filter(o=>o.si.floored).map(o=>`${o.lab}: ${mk?'your price':`your ₱${f1(S[o.rk],1)}/W`} gives ${php(o.si.raw)}, which is below cost + ${f1(S.minMargin,0)}% margin, so the quote uses ${php(o.price)} (₱${f1(o.rate,1)}/W).`).join(' ')} ${mk?'Raise the markup':'Raise the ₱/W rate'} if you want a bigger margin.</p>`:''}
-   ${worst<0?`<p class="banner bad" style="margin:10px 0 0">${mk?'At this markup':'At these ₱/W rates'} you sell below your cost once the subcontractor is paid. ${mk?'Raise the markup':'Raise the ₱/W rate'} until the "With subcontractor" margin is positive.</p>`:''}`);
+   ${worst<0?`<p class="banner bad" style="margin:10px 0 0">${mk?'At this markup':'At these ₱/W rates'} you sell below your cost once the subcontractor is paid. ${mk?'Raise the markup':'Raise the ₱/W rate'} until the "With subcontractor" margin is positive.</p>`:''}
+   ${qeTail(c,g)}`);
+}
+/* 6.2.5 (Ronald 2026-12-22): the price check, Adjust parts and Client report buttons sit at the end of Quick Estimate */
+function qeTail(c,g){
+  const V=sysV(),x=V==='grid'&&g?g:c,n=x.bom.unpriced.length;
+  return `<h3 style="margin:18px 0 8px">Before this goes to the client</h3>
+   ${n?`<p class="banner warn" style="margin:0">${n} main part${n>1?'s use':' uses'} an estimated or class price (${x.bom.unpriced.map(l=>esc(l.item.brand+' '+l.item.model)).join(', ')}). Enter the supplier's quote before this goes to a client.</p>`:'<p class="banner ok" style="margin:0">All main parts use a listed or your own price.</p>'}${priceCaveats(x.bom)}
+   <p style="margin:10px 0 0"><button class="btn sm" data-act="goBuild">Adjust parts in System builder</button></p>
+   ${V==='grid'&&c.hyb?`<p class="banner info" style="margin:12px 0 0">The client report below follows the System builder build, which is a hybrid now. For a grid-tie report, pick an on-grid inverter in System builder.</p>`:''}
+   <div class="dlrow" style="margin-top:12px"><b>Client report</b><button class="btn" data-act="exportClientDocx">Word (.docx)</button><button class="btn" data-act="exportClientXlsx">Excel (.xlsx)</button><button class="btn ghost" data-act="exportClientHtml">Web page (print / PDF)</button>${(h=>h?`<a class="btn ghost" href="${esc(h)}" target="_blank" rel="noopener" data-email="1">Email summary</a>`:'')(emailHref(c))}</div>
+   <p class="note" style="margin:6px 0 0"><b>What the client sees.</b> The client report shows the system, savings, payback, total investment (the selling price above) and scope of work. It never includes unit prices, suppliers, the subcontractor fee, price warnings or anything internal. Word and Excel files open on phones and computers and can be printed or emailed as they are.</p>`;
+}
+/* 6.2.5: which system Savings shows (Hybrid, Grid-Tie or Off-Grid); nothing until one is picked */
+const SYSV={hyb:['Hybrid','with battery backup'],grid:['Grid-Tie','no battery'],off:['Off-Grid','no utility power']};
+const sysV=()=>SYSV[S.sysView]?S.sysView:'';
+function sysPicker(){
+  const V=sysV();
+  return `<div class="syspick"><span class="lab" id="sysLab">System to quote</span><div class="segs" role="group" aria-labelledby="sysLab">${Object.entries(SYSV).map(([k,[t,d]])=>`<button type="button" class="seg" data-sysview="${k}" aria-pressed="${V===k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${V?'':'<p class="hintline">Pick one to show its setup and the Quick Estimate. The others stay hidden until you pick them.</p>'}</div>`;
+}
+function offStep(){
+  if(!STEP_ICON.o) STEP_ICON.o=STEP_ICON['2'];
+  const h=renderOff().replace(/<h2>Step \d · /g,'<h2>');
+  return stepBox('o','Off-Grid Setup','',`<p class="note" style="margin-top:0">Same as the Off-grid tab. Its price and margin part is at the end.</p>${h}`).replace('<span class="stepnum">o</span>','<span class="stepnum">2</span>');
 }
 function renderGridSection(c){
   const G=gridCalc(S),g=G.c;
@@ -2117,7 +2195,6 @@ function renderGridSection(c){
       </div>
       ${harvestBlock(g)}
       <ul class="checks" style="margin-top:12px">${g.checks.filter(m=>m[0]!=='ok').map(m=>`<li><span class="pill ${m[0]}">${m[0]==='warn'?'CHECK':m[0]==='bad'?'FAIL':'NOTE'}</span><span>${esc(m[1])}</span></li>`).join('')||'<li><span class="pill ok">OK</span><span>String voltage, current and DC/AC ratio are within the inverter limits.</span></li>'}</ul>
-      ${g.bom.unpriced.length?`<p class="banner warn" style="margin:12px 0 0">${g.bom.unpriced.length} main part${g.bom.unpriced.length>1?'s use':' uses'} an estimated or class price (${g.bom.unpriced.map(l=>esc(l.item.brand+' '+l.item.model)).join(', ')}). Confirm with the supplier.</p>`:'<p class="banner ok" style="margin:12px 0 0">All main parts use a listed or your own price.</p>'}${priceCaveats(g.bom)}
       <p style="margin:12px 0 0"><button class="btn sm" data-act="exportBomGrid">Download grid-tied BOM (CSV)</button></p>
     </div>
 </div>
@@ -3417,10 +3494,10 @@ function renderAbout(){
 function firstRun(){
   if(lsGet('spv.seen',false)||S.quotes.length) return '';
   return `<section class="panel tips" aria-label="Quick start"><h2>Three steps to a client quote</h2>
-   <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
+   <ol class="steps"><li>Pick Hybrid, Grid-Tie or Off-Grid at the top of step 1, then type the client's last 3 electric bills.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of Quick Estimate.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-22e';
+const APPVER='2026-12-22f';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -3448,7 +3525,7 @@ function renderHelp(){
   return `<section class="panel"><h2>Quick start</h2>
    <ol class="steps"><li><b>Enter the client's last 3 electric bills</b> in Savings &amp; payback, step 1. The system is sized and priced right away.</li>
    <li><b>Check the recommended setup</b> in step 2. Change panels, inverter or battery in System builder if the client wants something else.</li>
-   <li><b>Download the client report</b> (Word, Excel or web page) at the end of step 2, then save the quote in System builder.</li></ol>
+   <li><b>Download the client report</b> (Word, Excel or web page) at the end of Quick Estimate, then save the quote in System builder.</li></ol>
    <p class="row"><button class="btn" data-tab="savings">Start with the bills</button><button class="btn ghost" data-act="showTips">Show the tips again</button></p></section>
   <section class="panel"><h2>Questions</h2>${faq.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>
   <div class="two"><section class="panel"><h2>Your data</h2>
@@ -3642,7 +3719,7 @@ function renderSavedPkgs(){
 }
 /* New client: clear what belongs to one client, keep the business settings */
 function newClientReset(){
-  Object.assign(S,{client:'',bills:['','','','',''],sizeKw:null,panQty:null,invQty:null,batQty:null,batKwh:null,lines:{},curNo:'',quoteName:'',budget:null,cliBudget:null,copied:false,peakKw:null,roofArea:null,invGrid:null,pkOv:{},cliPhone:'',cliEmail:'',cliAddr:'',cliNotes:'',cliId:''});
+  Object.assign(S,{client:'',bills:['','','','',''],sizeKw:null,panQty:null,invQty:null,batQty:null,batKwh:null,lines:{},curNo:'',quoteName:'',budget:null,cliBudget:null,copied:false,peakKw:null,roofArea:null,invGrid:null,pkOv:{},cliPhone:'',cliEmail:'',cliAddr:'',cliNotes:'',cliId:'',sysView:null});
   if(S.tariffHeld){S.tariffHeld=false;S.tariffAuto=true}if(S.tariffAuto)S.tariff=rateUse();
 }
 function newClient(){
@@ -3755,12 +3832,15 @@ function morph(from,to){
 }
 let rendering=false,pendingRender=false,RESETN=0;
 /* long grey notes become a small ? icon with the text in a popover, so the app stays clean */
+/* 6.2.5: titles for help notes that have no bold lead, so each help button says what it explains */
+const HINTT=[[/^Homes are usually/,'Power supply'],[/^Set how many panels/,'Manual quantities'],[/^Solar panels, hybrid inverter|^The System builder currently has a grid-tied/,'About this setup'],[/^Change the panel count/,'Panel count'],[/^Choose any part/,'Part choice'],[/^Parts come from the top PH brands/,'Recommended parts'],[/^Panel size is worked out/,'Roof space'],[/^Same build with more or fewer/,'More batteries'],[/^Price is the selling price/,'How this table works'],[/^Value counts every kWh/,'Solar harvest'],[/^class /,'Price basis'],[/whether VAT/,'VAT'],[/^Priced and sized on its own/,'About grid-tie'],[/^Selling price = /,'Selling price'],[/^Your margin \(selling price/,'Cost breakdown'],[/^PH subcontractor labor/,'Subcontractor rates'],[/^Type the subcontractor's quoted/,'Subcontractor quote'],[/^Enter what the client can spend/,'Client budget'],[/^Nothing added yet/,'Pumps and motors'],[/^Series count rounds down/,'String sizing'],[/^Needs [\d.]+ kW inverter/,'What it needs'],[/^Same bill of materials, wire and breaker/,'How the price works'],[/^Prices marked est/,'Price basis'],[/^Per HP:/,'Per HP'],[/^Soft-starter/,'Starting current'],[/^Backup need/,'Battery match'],[/^Enter a budget to see/,'Budget check'],[/^Quantities and prices recalculate/,'How this list works'],[/^Accessory prices come from/,'Accessory prices'],[/^Breaker, wire and conduit sizes/,'Wire and breaker sizes'],[/^Three ready-to-quote packages/,'About packages'],[/^Low = /,'Low, Medium, High'],[/^Upload a photo or screenshot/,'How copying works'],[/^Up to 3 images/,'Photo tips'],[/^No saved clients yet/,'Saving clients'],[/^"Fits" is checked/,'Fits'],[/^Use this when a supplier quotes/,'When to use this'],[/^Default unit prices for protection/,'Default prices'],[/^The page checks the feed/,'Price feed'],[/^Medians of verified listings/,'Market prices'],[/^None yet\. Open any part/,'Your prices'],[/^(Not included: )?Shopee, Lazada|^Not included: Lazada/,'Shops not read'],[/^Each listing is a real/,'About listings'],[/^Price per panel|^Grouped by /,'How to read this']];
 function hintify(root){
   root.querySelectorAll('p.note').forEach(p=>{
     if(p.closest('.qh,.qpop')||p.querySelector('button,input,select,a,textarea')) return;
     if((p.textContent||'').trim().length<80) return;
     const body=p.innerHTML;p.className='qhp';
-    const lead=/^\s*<b>([^<]{2,40})<\/b>/.exec(body),lt=lead?lead[1].replace(/[.:\s]+$/,''):'';
+    const lead=/^\s*<b>([^<]{2,40})<\/b>/.exec(body);let lt=lead?lead[1].replace(/[.:\s]+$/,''):'';
+    if(!lt){const tx=(p.textContent||'').trim();for(const [r,t] of HINTT) if(r.test(tx)){lt=t;break}}
     p.innerHTML='<span class="qh"><button type="button" class="qbtn'+(lt?' lbl':'')+'" aria-label="'+(lt?'More about '+lt:'More info')+'" aria-haspopup="true">'+(lt||'?')+'</button><span class="qpop" role="tooltip">'+body+'</span></span>';
   });
 }
@@ -4173,6 +4253,8 @@ function dupQuote(i){const q=S.quotes[i];if(!q)return;const now=new Date(),no=ne
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const m=document.querySelector('#tabs details.moretab[open]');if(m&&!m.contains(e.target))m.removeAttribute('open')},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('#tabs details.moretab[open]');if(m){m.removeAttribute('open');m.querySelector('summary').focus()}}});
+/* 6.2.5: Savings system picker */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sysview]');if(!t)return;if(S.sysView!==t.dataset.sysview){S.sysView=t.dataset.sysview;save();render()}});
 /* Savings step 1: remember whether the Company settings group is open, so a redraw keeps it as the user left it */
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='coSet'){S.coSetOpen=e.target.open;save()}},true);
 document.addEventListener('click',e=>{
