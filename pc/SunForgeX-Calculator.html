@@ -620,7 +620,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='6.2';
+const APPV='6.2.1';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -800,7 +800,7 @@ function fit0(inv,pan,N,tmin){
   else R.msgs.push(['ok',`Voltage: ${best.S} in series = ${f1(best.S*vocC,0)} V cold Voc (limit ${inv.maxPvV} V), ${f1(best.S*pan.vmp,0)} V Vmp (MPPT ${inv.mpptMin}–${inv.mpptMax} V).`]);
   R.msgs.push(['ok',`Current: ${pan.isc} A Isc / ${pan.imp} A Imp fits ${n} MPPT${n>1?'s':''} (up to ${cap.join(' + ')} string${totalCap>1?'s':''} each).`]);
   if(best.panels<N) R.msgs.push(['warn',`This inverter can carry only ${best.panels} of the ${N} panels assigned to it.`]);
-  if(R.dcac>1.001&&inv.maxPvW) R.msgs.push(['warn',`Panels are ${f1(best.panels*pan.w/1000,2)} kW on a ${f1(inv.acW/1000,1)} kW inverter. Your Excel suggests ${Math.floor(inv.acW/pan.w+1e-9)} of these panels per inverter (rated AC watts ÷ panel watts, rounded down). Up to ${f1(inv.maxPvW/1000,1)} kW (datasheet max PV input) still works but can run the inverter hot${inv.type!=='ongrid'?'; on a hybrid the battery takes part of the extra midday power':''}.`]);
+  if(inv.acW&&best.panels>Math.ceil(inv.acW/pan.w-1e-9)&&inv.maxPvW) R.msgs.push(['warn',`Panels are ${f1(best.panels*pan.w/1000,2)} kW on a ${f1(inv.acW/1000,1)} kW inverter. The recommended count is ${Math.ceil(inv.acW/pan.w-1e-9)} of these panels per inverter (rated AC watts ÷ panel watts, rounded up, so the panels are at least the inverter size). Up to ${f1(inv.maxPvW/1000,1)} kW (datasheet max PV input) still works but can run the inverter hot${inv.type!=='ongrid'?'; on a hybrid the battery takes part of the extra midday power':''}.`]);
   if(R.dcac>1.5) R.msgs.push(['warn',`DC/AC ratio ${f1(R.dcac,2)} is above 1.5; expect clipping at midday.`]);
   else if(R.dcac&&R.dcac<0.8) R.msgs.push(['warn',`DC/AC ratio ${f1(R.dcac,2)} is low; the inverter is oversized for this array.`]);
   else if(R.dcac) R.msgs.push(['ok',`DC/AC ratio ${f1(R.dcac,2)} (1.0–1.4 is typical).`]);
@@ -1104,10 +1104,10 @@ function calc(P){
       if(PKR()&&DCT()<=1.05&&inv.acW&&R.targetKw>0&&F&&F.ok&&invUnder(inv.acW,k,R.targetKw)){const kn=Math.ceil(R.targetKw*999/inv.acW-1e-9);   // 5.7: never smaller than the system
         if(kn>k&&kn<=12){const per=ceilN(R.N/kn),f=fit(inv,pan,per,P.tmin);if(f.ok&&f.panels>=per){k=kn;F=f}}}
     }
-    if(DCT()<=1.05&&!(P.panQty>0)&&inv.acW&&pan.w&&F&&F.ok&&k>0){   // 6.0: Excel rule (HYBRID & ONGRID F79 "MY SUGGESTION"): each inverter gets ROUNDDOWN(rated AC W / panel W) panels
-      const per=Math.floor(inv.acW/pan.w+1e-9);R.xlRec=per*k;
+    if(DCT()<=1.05&&!(P.panQty>0)&&inv.acW&&pan.w&&F&&F.ok&&k>0){   // 6.2b: each inverter gets ROUNDUP(rated AC W / panel W) panels, so the panels are at least the system size (Ronald 2026-12-22 option 2)
+      const per=Math.ceil(inv.acW/pan.w-1e-9);R.xlRec=per*k;
       if(per>=1&&F.panels!==per){
-        for(let n=per;n>=Math.max(1,per-8);n--){const f=fit(inv,pan,n,P.tmin);if(f.ok&&f.panels<=per){F=f;R.N=f.panels*k;R.xlCap=1;break}}
+        {let bf=null;for(let n=per;n>=Math.max(1,per-8);n--){const f=fit(inv,pan,n,P.tmin);if(f.ok&&f.panels<=per&&(!bf||f.panels>bf.panels))bf=f;if(bf&&bf.panels===per)break}if(bf){F=bf;R.N=bf.panels*k;R.xlCap=1}}
       }
     }
   } else {k=k||1;F=fit(inv,pan,R.N,P.tmin)}
@@ -1783,7 +1783,7 @@ function recBlock(c){
    <p class="note" style="margin:4px 0 0">Choose any part from the full catalog; the cost, savings and payback below update at once, and the System builder uses the same parts.</p>
    ${S.recParts?`<div class="row" style="margin-top:8px;align-items:flex-end"><div class="field"><label for="recPh">Inverter phase</label><select id="recPh" data-recphase="1"><option value="1P" ${S.recPhase!=='3P'?'selected':''}>Single-phase</option><option value="3P" ${S.recPhase==='3P'?'selected':''}>Three-phase</option></select></div>
    </div>
-   <p class="note" style="margin:6px 0 0">Parts come from the top PH brands (panels: Jinko, Longi, Trina, JA Solar, Canadian Solar, AIKO…; inverters: Solis, Deye, Sungrow, Huawei, GoodWe, Growatt…; batteries: Pylontech, Deye, Sungrow, Huawei, BYD, Dyness, Pytes, CST…). Array size = the SunForgeX package for the average bill, same table as your Excel (below ₱8,000: 6 kW, below ₱10,000: 8 kW, below ₱12,000: 10 kW, below ₱15,000: 12 kW …). Panel = listed price, least overshoot on your array, fewest panels. Inverter = hybrid whose units together are at least the system size (panels follow your Excel: each inverter gets its rated AC watts ÷ panel watts, rounded down; the datasheet max PV input is only the ceiling for a count you set yourself), fewest units, listed price first. Battery = compatible with the inverter and sized to your night use (never far above it, so the quote stays profitable); a big 300 Ah / 15 kWh+ unit is used when the need is large enough. Pick any part yourself and this switches off.</p>`:''}</div>`;
+   <p class="note" style="margin:6px 0 0">Parts come from the top PH brands (panels: Jinko, Longi, Trina, JA Solar, Canadian Solar, AIKO…; inverters: Solis, Deye, Sungrow, Huawei, GoodWe, Growatt…; batteries: Pylontech, Deye, Sungrow, Huawei, BYD, Dyness, Pytes, CST…). Array size = the SunForgeX package for the average bill, same table as your Excel (below ₱8,000: 6 kW, below ₱10,000: 8 kW, below ₱12,000: 10 kW, below ₱15,000: 12 kW …). Panel = listed price, least overshoot on your array, fewest panels. Inverter = hybrid whose units together are at least the system size (each inverter gets its rated AC watts ÷ panel watts, rounded up, so the panels are at least the system size; string voltage, MPPT current and the datasheet max PV input still cap it), fewest units, listed price first. Battery = compatible with the inverter and sized to your night use (never far above it, so the quote stays profitable); a big 300 Ah / 15 kWh+ unit is used when the need is large enough. Pick any part yourself and this switches off.</p>`:''}</div>`;
 }
 function qtyBlock(c){
   const panAuto=c.pan&&c.pan.w?Math.max(1,ceilN(c.targetKw*1000/c.pan.w)):'';
@@ -1803,7 +1803,7 @@ function panelArea(pan){
 function roofBlock(c){
   if(!c.pan||!c.pan.w) return '';
   const a=panelArea(c.pan),add=1+(S.roofAdd||0)/100;
-  const nRec=c.targetKw>0?Math.max(1,ceilN(c.targetKw*1000/c.pan.w)):0;
+  const nRec=c.inv&&c.inv.acW&&c.pan.w?Math.max(1,Math.ceil(c.inv.acW/c.pan.w-1e-9))*(c.k||1):(c.targetKw>0?Math.max(1,ceilN(c.targetKw*1000/c.pan.w)):0);   // 6.2b: same count as the build
   const k=n=>f1(n*c.pan.w/1000,2);
   return `<h3 style="margin-top:16px">Panels and roof space</h3>
     <div class="kpis">
@@ -3394,7 +3394,7 @@ function firstRun(){
    <ol class="steps"><li>Type the client's last 3 electric bills below.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of step 2.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-22a';
+const APPVER='2026-12-22b';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap

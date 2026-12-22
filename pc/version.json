@@ -1,11 +1,11 @@
 {
-  "version": "6.2",
-  "notes": "New look in SunForgeX orange, one row of tabs on phones and company settings tucked into Savings. Inverters now add up to the Excel system size (up to 6 inverters, otherwise the next size up), and Deye inverters use the limits from Deye's datasheets. Your quotes stay.",
+  "version": "6.2.1",
+  "notes": "New: every inverter gets enough panels to at least reach its size (6 kW gets 10 x 620 W panels), and the recommended panels and roof space figures match. Also in 6.2: new orange look, one row of tabs on phones, inverters that add up to the Excel system size. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "78602a5e53504ec47c79fbeac7f5d3c0175a83004feb8542260ada60d39c153d"
+      "sha256": "80d73a289b7c46f2176cfb7a38b65e4eaf3fd349be8e48aa2090052d37fcb7c5"
     }
   ]
 }
