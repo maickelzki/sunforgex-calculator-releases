@@ -1,6 +1,6 @@
 """Updates rates.json with Meralco's current electricity rate for a typical household (200 kWh a month).
 
-Run daily by .github/workflows/update-rate.yml. The SunForgeX Calculator reads rates.json when it opens.
+Run daily by .github/workflows/update-rate.yml. The SFX Calculator reads rates.json when it opens.
 Source 1: Meralco's monthly rate advisory (https://www.meralco.com.ph/media/advisories).
 Source 2: Meralco's "Residential bills at typical consumption levels" PDF for the month.
 The file is only rewritten when the month or the rate changes. A rate outside P5-P40 per kWh, or a jump of
@@ -9,7 +9,7 @@ more than 30% from the last one, is refused so a misread page never reaches the 
 import datetime, html, json, re, subprocess, sys, tempfile, urllib.request
 
 BASE = 'https://www.meralco.com.ph'
-UA = 'Mozilla/5.0 (X11; Linux x86_64) SunForgeX-rate-check/1.0'
+UA = 'Mozilla/5.0 (X11; Linux x86_64) SFX-rate-check/1.0'
 MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
           'september', 'october', 'november', 'december']
 

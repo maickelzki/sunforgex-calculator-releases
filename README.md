@@ -1,6 +1,7 @@
-# SunForgeX Calculator for Android
+# SFX Calculator for Android
 
-Download the latest app: **[SunForgeX-Calculator.apk](apk/SunForgeX-Calculator.apk?raw=1)** (version listed in `version.json`).
+Download the latest app: **[Android app (APK)](apk/SunForgeX-Calculator.apk?raw=1)** (version listed in `version.json`).
+Up to version 8.1 the app shows its earlier name.
 
 ## Install
 1. Open the APK on the phone. If Android asks, allow "Install unknown apps".
@@ -14,10 +15,11 @@ When the phone is online, the app checks `version.json` here on start. If a newe
 **Update available**; tap **Download update**, then open the downloaded file to install over the old app.
 Saved settings are kept.
 
-## Publishing a new version (for SunForgeX)
+## Publishing a new version
 - Build with `notes/apk/build_apk.py` using a higher version name and code.
-- Sign with the SunForgeX release key (kept privately by SunForgeX, never in this repository). A different key makes phones refuse the update.
+- Sign with the release key (kept privately, never in this repository). A different key makes phones refuse the update.
 - Replace `apk/SunForgeX-Calculator.apk`, then raise `version` and edit `notes` in `version.json` (the notes appear in the app's update prompt). Commit both together.
+- Keep the file names in `apk/` and `pc/` and the download addresses in both `version.json` files as they are: installed apps look for exactly these.
 - This repository must be **public** so phones can read it without a login.
 
 ## PC version (Windows)
