@@ -1,11 +1,11 @@
 {
-  "version": "7.0.0",
-  "notes": "New 7.0: your client's house, shop or factory in 3D with the quote's own panels, inverter and batteries. Drag the sun through a typical day, test a brownout, watch 25 years of savings, and tap Show the client for a full-screen presentation. Savings is now three steps: Bills, System, Price. Prices, sizing and reports are the same as 6.2.8. Your quotes stay.",
+  "version": "7.1.0",
+  "notes": "New 7.1: hybrid savings follow day and night use. When the panels carry the day and the battery carries the night, the bill after solar shows zero, with a short note on weather and fixed charges. Prices, sizing and grid-tie are the same as 7.0. A battery too small for the night still shows the bill that is left. Your Excel rule is still in Company settings. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "a2d8946f2ab7f3a2805e72e75f06bd7f9605e7ec8bf19ec59f86f205c2846579"
+      "sha256": "cd81b50ca47745ea6fff116d6bf1421c5746d82d430fc64fcae601c784e4bded"
     }
   ]
 }
