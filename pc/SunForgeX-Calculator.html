@@ -613,6 +613,7 @@ th{font-size:10.5px}
 .seg:focus-visible{box-shadow:var(--focus)}
 .hintline{margin:8px 0 0;font-size:var(--fs-sm);color:var(--muted)}
 @media (min-width:900px){.segs{max-width:760px}}
+.segs.segs2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
 /* Quick Estimate with one system: a compact two-column list (name, figure) instead of a page-wide table */
 .tablebox:has(>table.cmp2[style*="--n:1"]){max-width:720px}
 @media (max-width:560px){
@@ -735,7 +736,7 @@ if(!(lsGet('spv.state',{}).cbV>=1)){S.cbBond=4;S.cbProfit=7;S.cbV=1}   // Ronald
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='6.2.7';
+const APPV='6.2.8';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV;vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -1704,7 +1705,8 @@ function renderPackages(){
   const open=!(S.fold&&S.fold[5]);
   if(!open) return stepBox(5,'Budget Packages (Low · Medium · High)','',`<p class="note">Open this step to build three packages.</p>`);
   const K=packages(),mk=S.pkMethod==='markup';
-  const all=[...(K.hyb||[]),...(K.grid||[])].filter(p=>p&&p.ok);
+  const SV=sysV(),showH=SV!=='grid',showG=SV!=='hyb';   // 6.2.8: follow the system picked in Savings step 1
+  const all=[...(showH&&K.hyb||[]),...(showG&&K.grid||[])].filter(p=>p&&p.ok);
   const below=all.filter(p=>p.price<p.cost);
   const block=(kind,title,list,why)=>list?`<h3 style="margin:18px 0 6px">${title}</h3>
     ${pkTable(kind,list)}
@@ -1717,9 +1719,10 @@ function renderPackages(){
    </div>
    <p class="note" style="margin:6px 0 0">${(K.hyb||[]).concat(K.grid||[]).some(p=>p&&p.floored)?`<span class="pill warn">min. margin</span> Some package prices were raised to parts cost + ${f1(S.minMargin,0)}% margin. `:''}${mk?`Each package price = its parts cost × ${f1(1+(+S.pkMarkup||0)/100,2)} (you pay the subcontractor out of it), and each level is at least 5% above the one below.`:`Low = ${f1(K.target,1)} kW × your ₱/W from Quick Estimate (₱${f1(S.rateHyb,1)}/W hybrid, ₱${f1(S.rateGrid,1)}/W on-grid), like your Excel. Medium adds the extra cost of its parts on top of Low, and High on top of Medium, so each level costs more than the one below (at least 5% more). You pay the subcontractor out of the price; it is never added on top. A package that would leave less than your ${f1(S.minMargin,0)}% minimum margin over parts is raised to parts cost + that margin.`}</p>
    ${below.length?`<p class="banner bad" style="margin:10px 0 0">${below.length} package${below.length>1?'s sell':' sells'} below your cost once the subcontractor is paid. ${mk?'Raise the markup.':'Raise the ₱/W rate in Quick Estimate, or switch to “Cost + markup”.'}</p>`:''}
-   <div class="syspick" style="margin-top:14px"><span class="lab" id="pkLab">Budget to show</span><div class="segs" role="group" aria-labelledby="pkLab">${PK.map(d=>`<button type="button" class="seg" data-pkview="${d.id}" aria-pressed="${pkV()===d.id}"><b>${d.name.replace(' budget','')}</b><small>${{low:'cheapest dependable parts',mid:'the recommended build',high:'premium brands'}[d.id]}</small></button>`).join('')}</div></div>
-   ${block('hyb','Hybrid setup (with battery)',K.hyb,'No hybrid inverter in the catalog fits this size and phase.')}
-   ${block('grid','Grid-Tie setup (no battery)',K.grid,'No on-grid inverter in the catalog fits this size and phase.')}
+   <div class="syspick" style="margin-top:14px"><span class="lab" id="pkSysLab">System</span><div class="segs segs2" role="group" aria-labelledby="pkSysLab">${['hyb','grid'].map(k=>`<button type="button" class="seg" data-sysview="${k}" aria-pressed="${SV===k}"><b>${SYSV[k][0]}</b><small>${SYSV[k][1]}</small></button>`).join('')}</div><p class="hintline">${SV==='hyb'||SV==='grid'?'Same choice as Savings step 1. Only these packages show.':SV==='off'?'Off-Grid is picked in Savings step 1, and it has its own price part there. Pick Hybrid or Grid-Tie to show only those packages.':'Pick Hybrid or Grid-Tie to show only those packages. It is the same choice as Savings step 1.'}</p></div>
+   <div class="syspick"><span class="lab" id="pkLab">Budget to show</span><div class="segs" role="group" aria-labelledby="pkLab">${PK.map(d=>`<button type="button" class="seg" data-pkview="${d.id}" aria-pressed="${pkV()===d.id}"><b>${d.name.replace(' budget','')}</b><small>${{low:'cheapest dependable parts',mid:'the recommended build',high:'premium brands'}[d.id]}</small></button>`).join('')}</div></div>
+   ${showH?block('hyb','Hybrid setup (with battery)',K.hyb,'No hybrid inverter in the catalog fits this size and phase.'):''}
+   ${showG?block('grid','Grid-Tie setup (no battery)',K.grid,'No on-grid inverter in the catalog fits this size and phase.'):''}
    ${K.notes.length?`<ul class="checks" style="margin-top:12px">${K.notes.map(t=>`<li><span class="pill warn">NOTE</span><span>${esc(t)}</span></li>`).join('')}</ul>`:''}
    <h3 style="margin:18px 0 6px">How the packages are chosen</h3>
    <ul class="note" style="margin:0;padding-left:18px;line-height:1.55">
@@ -3560,7 +3563,7 @@ function firstRun(){
    <ol class="steps"><li>Pick Hybrid, Grid-Tie or Off-Grid at the top of step 1, then type the client's last 3 electric bills.</li><li>Check the recommended system in step 2.</li><li>Download the client report at the end of Quick Estimate.</li></ol>
    <p class="row" style="margin:10px 0 0"><button class="btn" data-act="seen">Got it</button><button class="btn ghost" data-tab="about">More help</button></p></section>`;
 }
-const APPVER='2026-12-22h';
+const APPVER='2026-12-22i';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
