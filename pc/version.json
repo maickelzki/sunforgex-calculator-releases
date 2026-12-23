@@ -1,11 +1,11 @@
 {
-  "version": "6.2.8",
-  "notes": "Fix: Packages now shows only the Hybrid or only the Grid-Tie packages, following the system you pick in Savings step 1 (the same choice is at the top of Packages). Also in 6.2.7: pick Low, Medium or High and report one budget or all 3. Prices are unchanged. Your quotes stay.",
+  "version": "7.0.0",
+  "notes": "New 7.0: your client's house, shop or factory in 3D with the quote's own panels, inverter and batteries. Drag the sun through a typical day, test a brownout, watch 25 years of savings, and tap Show the client for a full-screen presentation. Savings is now three steps: Bills, System, Price. Prices, sizing and reports are the same as 6.2.8. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "ed42468540dfeca5f43a6c1305edd1e576a23b63bc8e2b1d073e0703039bd198"
+      "sha256": "a2d8946f2ab7f3a2805e72e75f06bd7f9605e7ec8bf19ec59f86f205c2846579"
     }
   ]
 }
