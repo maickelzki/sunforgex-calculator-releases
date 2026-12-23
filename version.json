@@ -1,5 +1,5 @@
 {
-  "version": "7.0.0",
-  "notes": "New 7.0: your client's house, shop or factory in 3D with the quote's own panels, inverter and batteries. Drag the sun through a typical day, test a brownout, watch 25 years of savings, and tap Show the client for a full-screen presentation. Savings is now three steps: Bills, System, Price. Prices, sizing and reports are the same as 6.2.8. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "7.1.0",
+  "notes": "New 7.1: hybrid savings follow day and night use. When the panels carry the day and the battery carries the night, the bill after solar shows zero, with a short note on weather and fixed charges. Prices, sizing and grid-tie are the same as 7.0. A battery too small for the night still shows the bill that is left. Your Excel rule is still in Company settings. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
