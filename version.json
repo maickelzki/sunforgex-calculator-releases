@@ -1,5 +1,5 @@
 {
-  "version": "6.2.8",
-  "notes": "New: Packages shows only the Hybrid or only the Grid-Tie packages, following the system picked in Savings step 1, with the same choice at the top of Packages. Also in 6.2.7: pick Low, Medium or High on Packages, and the client report can hold just that budget or all 3 options. Since 6.0: a new look in SunForgeX orange; \"Bill with more batteries\" with up and down arrows; one large inverter when one is big enough; client reports show \"(VAT Excluded)\" on every total. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "7.0.0",
+  "notes": "New 7.0: your client's house, shop or factory in 3D with the quote's own panels, inverter and batteries. Drag the sun through a typical day, test a brownout, watch 25 years of savings, and tap Show the client for a full-screen presentation. Savings is now three steps: Bills, System, Price. Prices, sizing and reports are the same as 6.2.8. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
