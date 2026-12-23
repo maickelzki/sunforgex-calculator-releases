@@ -1,11 +1,11 @@
 {
-  "version": "7.4.0",
-  "notes": "New 7.4: the Catalog is easy to read on a phone. Every inverter, panel, battery and accessory shows as a clear card with model, price, main specs and Use, and Details opens the rest. A PC keeps the full table. Shop names and prices no longer break mid-word. Prices, sizing and reports are the same as 7.1. Your quotes stay.",
+  "version": "8.1.0",
+  "notes": "New 8.1: a 3D installation trainer to practice wiring panels, inverter and batteries (training only), your client's roof design, a reader for electric bill photos, and new tools for clients, follow-ups and jobs. Pages move and click, with on and off switches in Settings. The Packages battery picker shows every battery brand. Many panel and inverter figures are corrected from the makers' datasheets, and parts nobody can confirm show a warning. 3-phase grid-tie quotes now use Deye inverters, so some prices change by up to 3.4%. The file is bigger, about 12 MB. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "10b5a15a31313452a081b41721cbca522e5b8ad39c3252b512cfeec1b2fc6558"
+      "sha256": "a5077cecfcaf82cb7121c5fda0c4f7ab9de6281e534efdb7933052acd2b54ec2"
     }
   ]
 }
