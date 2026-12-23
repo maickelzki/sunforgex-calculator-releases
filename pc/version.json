@@ -1,11 +1,11 @@
 {
-  "version": "7.1.0",
-  "notes": "New 7.1: hybrid savings follow day and night use. When the panels carry the day and the battery carries the night, the bill after solar shows zero, with a short note on weather and fixed charges. Prices, sizing and grid-tie are the same as 7.0. A battery too small for the night still shows the bill that is left. Your Excel rule is still in Company settings. Your quotes stay.",
+  "version": "7.4.0",
+  "notes": "New 7.4: the Catalog is easy to read on a phone. Every inverter, panel, battery and accessory shows as a clear card with model, price, main specs and Use, and Details opens the rest. A PC keeps the full table. Shop names and prices no longer break mid-word. Prices, sizing and reports are the same as 7.1. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "cd81b50ca47745ea6fff116d6bf1421c5746d82d430fc64fcae601c784e4bded"
+      "sha256": "10b5a15a31313452a081b41721cbca522e5b8ad39c3252b512cfeec1b2fc6558"
     }
   ]
 }
