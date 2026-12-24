@@ -1,11 +1,16 @@
 {
-  "version": "8.1.0",
-  "notes": "New 8.1: a 3D installation trainer to practice wiring panels, inverter and batteries (training only), your client's roof design, a reader for electric bill photos, and new tools for clients, follow-ups and jobs. Pages move and click, with on and off switches in Settings. The Packages battery picker shows every battery brand. Many panel and inverter figures are corrected from the makers' datasheets, and parts nobody can confirm show a warning. 3-phase grid-tie quotes now use Deye inverters, so some prices change by up to 3.4%. The file is bigger, about 12 MB. Your quotes stay.",
+  "version": "8.2.0",
+  "notes": "New 8.2: the calculator is now called SFX Calculator. Every hybrid package now uses a battery that can connect to its inverter, and packages that need more than two batteries use the Dyness 16 kWh, so many hybrid prices change for monthly bills from PHP 40,000, most of them lower. Saved quotes made from a package keep their price; if another saved quote changes, both prices show when you open it. Reports and forms show no business name, logo or contacts until the new ones are added. Your folder and shortcut keep their old name. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "a5077cecfcaf82cb7121c5fda0c4f7ab9de6281e534efdb7933052acd2b54ec2"
+      "sha256": "d70fa032841f2c9b546c78ead0266410ca812fd1c2dea2350ad195ef12e186eb"
+    },
+    {
+      "name": "SunForgeX-Updater.ps1",
+      "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Updater.ps1",
+      "sha256": "f5f757ffc1952eceb8230288139f76d8e0781ce8487be8e9ea0d7deffd0c6a35"
     }
   ]
 }
