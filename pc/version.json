@@ -1,11 +1,11 @@
 {
-  "version": "8.3.0",
-  "notes": "New 8.3: choose which of your costs the client sees. Profit, mobilization, overhead, miscellaneous and labor each have a show or hide button above the Client report buttons, in Savings and in Packages. All five start hidden, and your choice is saved with each quote. Prices and sizing are the same as 8.2. Your quotes stay.",
+  "version": "8.4.0",
+  "notes": "New 8.4: Builder now suggests enough batteries for the night, 5 PM to 9 AM. Under the battery picker it shows how many of the battery you picked the client needs, with a note on how it is worked out, and a box for the client's own meter readings at 5 PM and 9 AM. It is a suggestion: package battery counts and prices are the same as 8.3. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "5796a16578899fc0b67ca71ae792f64a2564f30fd8aea2716c466ae302956286"
+      "sha256": "794a2c7a3b7cf4f332cf55edf1158355076af2b42e63199321e3a1854fd17f16"
     },
     {
       "name": "SunForgeX-Updater.ps1",

@@ -643,6 +643,7 @@ th{font-size:10.5px}
 .bfig b{display:block;font:650 15px/1.25 var(--f-head);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .bfig.hi b{color:var(--brand)}
 .bnote{margin:0;font-size:var(--fs-sm)}
+.nbm{display:grid;gap:8px;align-items:end}@media (min-width:640px){.nbm{grid-template-columns:240px 1fr}.nbm .bnote{padding-bottom:10px}}
 .buse{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 @media (max-width:560px){.bfigs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bfig{padding:7px 8px}.bfig b{font-size:14px}}
 @media (max-width:340px){.bfigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1160,7 +1161,7 @@ tr:hover td{background:color-mix(in srgb,var(--fill) 7%,var(--surface))}
 @media (max-width:380px){.catcards>.catt>tbody>tr>td.k-price{max-width:104px}}
 @media (max-width:350px){.catflt select{font-size:14.5px!important}}
 /* builder figures: a price stays in one piece on narrow phones */
-@media (max-width:400px){.bfigs{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}.bfig{padding:7px 6px}.bfig b{font-size:13.5px;overflow-wrap:normal}}
+@media (max-width:480px){.bfigs{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}.bfig{padding:7px 6px}.bfig b{font-size:13.5px;overflow-wrap:normal}}
 /* large phone text: the Present button gives way instead of pushing the page sideways */
 @media (max-width:560px){header.bar .show7{min-width:44px;flex:0 1 auto;overflow:hidden}.show7 svg{flex:none}.show7 span{min-width:0;overflow:hidden;text-overflow:clip}}
 /* ---- 8.0 extra tools ---- */
@@ -5397,7 +5398,7 @@ savMove(lsGet('spv.state',null));
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='8.3.0';
+const APPV='8.4.0';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV.replace(/\.0$/,'');vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -7281,7 +7282,7 @@ function batCompare(c,inSavings){
     :r.unfilled&&r.extra?`<span class="pill warn">check</span> The panels fill only about ${f1(X.fill,1)} kWh on a sunny day. Add panels to charge it all.`
     :r.extra?(X.fill<X.night?'':'No lower bill. ')+'The extra only adds backup time in a brownout.'
     :r.short>0.5?`About ${f1(r.short,0)} kWh a month still bought after dark.`
-    :r.need?'<span class="pill ok">best value</span> Smallest bank that carries the night.':'';
+    :r.need?(z=>z&&r.n<z.n?`<span class="pill warn">check</span> After battery losses this covers ${pctDn(z.cov(r.n))}% of the night. ${z.n} cover all of it.`:'<span class="pill ok">best value</span> Smallest bank that carries the night.')(nightBat(c)):'';
   const n=Math.max(0,Math.min(BATMAX,BATV==null?X.curQ:BATV));
   const r=X.rows.find(x=>x.n===n)||memoS('batRow'+n,()=>{const k=RESETN,v=batRowOf(c,n,X.curQ,X.needQ,X.u,X.use);RESETN=k;return v});
   const lim=X.fill<X.night?`the ${f1(X.fill,1)} kWh of spare solar the panels make on a sunny day (the home uses ${f1(X.night,1)} kWh after the sun sets, so add panels for more)`:`the ${f1(X.night,1)} kWh the home uses after the sun sets`;
@@ -7300,6 +7301,36 @@ function batCompare(c,inSavings){
    </div>
    <p class="note" style="margin:6px 0 0">Price is the selling price${inSavings?'':' (base package price plus the cost of the change)'}. ${S.savRule==='model'?'Each battery carries more of the night until the night is covered; the rest is still bought from the grid.':'Bill after solar follows your Excel savings rule once the battery carries the night; a smaller battery gives back the share it cannot hold.'} Backup = hours the battery alone runs the home at its average use. ${S.batQty!=null?'You set the battery count by hand; "Back to auto" under Manual quantities returns to the recommended count.':''}</p></div>`;
 }
+/* 8.4 (Ronald 2026-12-24): how many of this battery carry the client from 5 PM to 9 AM. Night use = the bill's daily kWh x the share outside 9 AM to 5 PM (the slider, or his meter reading).
+   NLOSS 0.9 = the same 10% the savings use. HTW Berlin 2026: battery to house power 96.2% on average, 91.2% to 97.8%; the rest is room for the inverter's own use, which Deye does not print.
+   It only suggests: the automatic count, the packages and the prices do not follow it until he taps Use. */
+const NLOSS=0.9;
+function nightBat(c){
+  if(!c||!c.hyb||!c.bat||!c.bq||!(c.bq.usable>0)||!(c.kwhDay>0))return null;
+  const night=c.kwhDay*(1-c.dayShare/100),u=c.bq.usable,need=night/NLOSS,n=need>0.05?Math.max(1,ceilN(need/u)):0,cov=k=>night>0?Math.min(1,k*u/need):1;
+  const pr=S.pr/100,day=c.kwhDay-night,D=SUN[sunCity()],low=D?MON.filter((m,i)=>Math.max(0,c.kwp*D.n[i]*pr-day)*NLOSS<night-1e-6):[];
+  return {night,need,u,n,cov,low,all:Math.max(0,c.kwp*c.P.psh*pr-day)*NLOSS>=night-1e-6,spare:n?n*u/need-1:0,age:n?need/(n*u):0,cur:c.bq.qty};
+}
+const pctDn=x=>Math.min(x<1?99:100,Math.floor(x*100+1e-6));   // never shows 100% for a night that is not covered
+function nightBox(c){
+  const x=nightBat(c);if(!x)return '';
+  const b=c.bat,ds=c.dayShare,nk=S.px&&S.px.nk>0&&Math.abs(S.px.nk-x.night)<0.05?S.px.nk:null,bs=k=>k===1?'1 battery':k+' batteries',covers=k=>k===1?'covers':'cover';
+  const less=x.n>1&&x.n-1!==x.cur?`${x.n-1} ${covers(x.n-1)} ${pctDn(x.cov(x.n-1))}% of the night. `:'',inUse=x.cur===x.n?'':x.cur?`In use now: ${x.cur}, which ${covers(x.cur)} ${x.cur<x.n?pctDn(x.cov(x.cur))+'% of':'all of'} the night.`:'No battery is in use now.';
+  const r=x.n&&x.n!==x.cur?memoS('nightRow',()=>{const k=RESETN,v=batRowOf(c,x.n,x.cur,x.n,x.u,0);RESETN=k;return v}):null,p0=sellPrice(c),up=r?r.price-p0:0;
+  const fig=(l,v,s)=>`<div class="bfig"><small>${l}</small><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  const lim=x.all?x.low.length?`In ${x.low.length>3?`${x.low.length} months of the year`:x.low.join(', ').replace(/, ([^,]*)$/,' and $1')} the panels may not fill them every day, so the grid carries part of the night.`:'':'These panels do not make enough spare power to fill them on an average day. Add panels, or the grid carries the rest.';
+  return `<div class="bcmp nbat" style="margin-top:14px"><h3 style="margin:0 0 6px">Batteries for the night, 5&nbsp;PM to 9&nbsp;AM</h3>
+   <div class="bstep">
+    <div class="bctl" style="flex-wrap:wrap"><div class="bnum" role="status"><b>${x.n}</b><small>× ${esc(b.brand)} ${f1(b.kwh,b.kwh%1?2:0)} kWh<br>${f1(x.n*x.u,1)} kWh usable${x.n?`, ${Math.floor(x.spare*100+1e-6)}% to spare`:''}</small></div>${x.n===x.cur?'<span class="pill ok">in use</span>':x.n&&!(r&&r.bad)?`<button class="btn sm" data-act="batN" data-n="${x.n}">Use ${bs(x.n)}</button>`:''}</div>
+    <div class="bfigs">${fig('Night use',f1(x.night,1)+' kWh',nk!=null?'from the meter':f1(100-ds,0)+'% of the day')}${fig('To store',f1(x.need,1)+' kWh','with losses')}${r?fig(`Price with ${x.n}`,php(r.price),`${up<0?'−':'+'}${php(Math.abs(up))}`):''}</div>
+    ${less||inUse?`<p class="bnote">${less}${inUse}</p>`:''}
+    ${lim?`<p class="bnote"><span class="pill warn">check</span> ${lim}</p>`:''}
+    ${r&&r.bad?`<p class="bnote"><span class="pill bad">does not fit</span> ${esc(r.bad)}</p>`:''}
+    <div class="nbm"><div class="field"><label for="nbNight">Night use from the meter, kWh</label><input id="nbNight" type="number" min="0" step="0.1" inputmode="decimal" placeholder="estimate ${f1(x.night,1)}" value="${nk??''}"></div>
+    <p class="bnote">${nk!=null?'Counted from the meter reading. Read a few nights, hot ones too, and type the highest.':'<b>Estimate.</b> For the real count, read the client’s meter at 5 PM and again at 9 AM, then type the difference.'}</p></div>
+   </div>
+   <p class="note" style="margin:6px 0 0"><b>How the count works.</b> The bill comes to ${f1(c.kwhDay,1)} kWh a day, and ${f1(100-ds,0)}% of it is between 5 PM and 9 AM: ${f1(x.night,1)} kWh. About 10% is lost turning battery power into house power and running the inverter, so the batteries must hold ${f1(x.need,1)} kWh. Each one gives ${f1(x.u,1)} kWh${b.dod?` (${f1(b.dod,0)}% of its size)`:' (90% of its size, because the catalog has no figure from the maker)'}, rounded up to whole batteries. The slider sets the night share until you type a reading. One home that Meralco measured used about 70% at night, so ask when the aircon runs. ${x.n?`Batteries weaken with age: these still carry the night until they are down to ${Math.ceil(x.age*100-1e-6)}% of their size. `:''}After dark, rainy days they may not be full.</p></div>`;
+}
 function batSuggest(c){
   if(!c.hyb) return '';
   const cs=c.batCands||batCandidates(c.inv,S,c.kwhDay);
@@ -7308,7 +7339,7 @@ function batSuggest(c){
   const ah=b=>b.ah?` · ${b.ah} Ah`:'';
   const row=(o,i)=>`<tr><td class="wrap">${esc(o.b.brand+' '+o.b.model)}</td><td class="r num">${o.qty} × ${o.b.kwh} kWh${ah(o.b)}</td><td class="r num">${f1(o.usable,1)}</td><td class="r num">${o.cost===Infinity?'no price':php(o.cost)}</td><td>${o.key===cur?'<span class="pill ok">in use</span>':`<button class="btn sm ghost" data-act="useBat" data-k="${esc(o.key)}">Use</button>`}</td></tr>`;
   const need=c.bq.target;
-  return `<div style="margin-top:14px"><label class="note"><input type="checkbox" id="batAuto" ${S.batAuto!==false?'checked':''}> Auto-pick battery for system size (bigger kWh / Ah units when the system is big)</label>
+  return nightBox(c)+`<div style="margin-top:14px"><label class="note"><input type="checkbox" id="batAuto" ${S.batAuto!==false?'checked':''}> Auto-pick battery for system size (bigger kWh / Ah units when the system is big)</label>
    <br><label class="note"><input type="checkbox" id="batBig" ${S.batBig!==false?'checked':''}> Prefer 300 Ah / 15 kWh or larger batteries (one big unit instead of several small ones)</label>
    <p class="note" style="margin:6px 0">Backup need ${f1(need,1)} kWh usable (${S.batKwh!=null?'your entry':batBasis(S)}). Best matches, compatible with ${esc(c.inv.brand+' '+c.inv.model)}, parts with a listed price first, then cheapest; builds needing more than ${MAXU} units rank below larger-capacity batteries:</p>
    <div class="tablebox" style="max-height:none"><table><thead><tr><th class="wrap">Battery</th><th class="r">Units</th><th class="r">Usable kWh</th><th class="r">Cost</th><th></th></tr></thead><tbody>${top.map(row).join('')}</tbody></table></div></div>`;
@@ -8150,7 +8181,7 @@ function renderAbout(){
 }
 
 /* ============================ HELP, YOUR DATA, SETTINGS ============================ */
-const APPVER='2026-12-24e';
+const APPVER='2026-12-24f';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -8371,6 +8402,7 @@ function renderSavedPkgs(){
 }
 /* New client: clear what belongs to one client, keep the business settings */
 function newClientReset(){
+  if(S.px&&S.px.nk!=null)S.dayShare=DEF.dayShare;   // 8.4: a meter reading belongs to one client
   Object.assign(S,{client:'',bills:['','','','',''],sizeKw:null,panQty:null,invQty:null,batQty:null,batKwh:null,lines:{},curNo:'',quoteName:'',budget:null,cliBudget:null,copied:false,peakKw:null,roofArea:null,invGrid:null,pkOv:{},cliPhone:'',cliEmail:'',cliAddr:'',cliNotes:'',cliId:'',sysView:null,px:{},batKeep:null});
   if(S.tariffHeld){S.tariffHeld=false;S.tariffAuto=true}if(S.tariffAuto)S.tariff=rateUse();
 }
@@ -9119,6 +9151,11 @@ function handleField(t){
   if(t.id==='siteType'){S.siteType=t.value;setSitePhase(t.value==='res'?'1P':'3P');render();return}
   if(d.recphase){setSitePhase(t.value);render();return}
   if(t.id==='batBig'){S.batBig=t.checked;render();return}
+  if(t.id==='nbNight'){const v=num(t.value),k=cur().kwhDay;S.px=S.px||{};
+    if(v==null||!(v>0)){if(S.px.nk!=null){delete S.px.nk;S.dayShare=DEF.dayShare;toast('Back to the estimate')}}
+    else if(!(k>0)||v>k+1e-9){toast(k>0?`That is more than the bill’s ${f1(k,1)} kWh a day. Check the reading or the bills first.`:'Type the bill first')}
+    else{S.px.nk=v;S.dayShare=100*(1-v/k);toast('Day and night use set from the meter')}
+    render();return}
   if(t.id==='cbOn'){S.cbOn=t.checked;render();return}
   if(t.id&&t.id.startsWith('showAll_')){S.showAll=t.checked;render();return}
   if(t.id==='showChecks'){S.showChecks=t.checked;render();return}
