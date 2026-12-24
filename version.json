@@ -1,5 +1,5 @@
 {
-  "version": "8.1.0",
-  "notes": "New 8.1: a 3D installation trainer to practice wiring panels, inverter and batteries (training only), your client's roof design, a reader for electric bill photos, and new tools for clients, follow-ups and jobs. Pages move and click, with on and off switches in Settings. The Packages battery picker shows every battery brand. Many panel and inverter figures are corrected from the makers' datasheets, and parts nobody can confirm show a warning. 3-phase grid-tie quotes now use Deye inverters, so some prices change by up to 3.4%. The app is bigger, about 8 MB. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "8.2.0",
+  "notes": "New 8.2: the calculator is now called SFX Calculator. Every hybrid package now uses a battery that can connect to its inverter, and packages that need more than two batteries use the Dyness 16 kWh, so many hybrid prices change for monthly bills from PHP 40,000, most of them lower. Saved quotes made from a package keep their price; if another saved quote changes, both prices show when you open it. Reports and forms show no business name, logo or contacts until the new ones are added. The app shows its new name and icon, and new exports go to Downloads/SFX Calculator. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
