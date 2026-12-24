@@ -1,5 +1,5 @@
 {
-  "version": "8.2.0",
-  "notes": "New 8.2: the calculator is now called SFX Calculator. Every hybrid package now uses a battery that can connect to its inverter, and packages that need more than two batteries use the Dyness 16 kWh, so many hybrid prices change for monthly bills from PHP 40,000, most of them lower. Saved quotes made from a package keep their price; if another saved quote changes, both prices show when you open it. Reports and forms show no business name, logo or contacts until the new ones are added. The app shows its new name and icon, and new exports go to Downloads/SFX Calculator. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "8.4.0",
+  "notes": "New 8.4: Builder now suggests enough batteries for the night, 5 PM to 9 AM. Under the battery picker it shows how many of the battery you picked the client needs, with a note on how it is worked out, and a box for the client's own meter readings at 5 PM and 9 AM. It is a suggestion: package battery counts and prices are the same as 8.3. It also brings 8.3: profit, mobilization, overhead, miscellaneous and labor each have a show or hide button above the Client report buttons. All five start hidden, and your choice is saved with each quote. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
