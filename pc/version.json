@@ -1,11 +1,11 @@
 {
-  "version": "8.2.0",
-  "notes": "New 8.2: the calculator is now called SFX Calculator. Every hybrid package now uses a battery that can connect to its inverter, and packages that need more than two batteries use the Dyness 16 kWh, so many hybrid prices change for monthly bills from PHP 40,000, most of them lower. Saved quotes made from a package keep their price; if another saved quote changes, both prices show when you open it. Reports and forms show no business name, logo or contacts until the new ones are added. Your folder and shortcut keep their old name. Your quotes stay.",
+  "version": "8.3.0",
+  "notes": "New 8.3: choose which of your costs the client sees. Profit, mobilization, overhead, miscellaneous and labor each have a show or hide button above the Client report buttons, in Savings and in Packages. All five start hidden, and your choice is saved with each quote. Prices and sizing are the same as 8.2. Your quotes stay.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "d70fa032841f2c9b546c78ead0266410ca812fd1c2dea2350ad195ef12e186eb"
+      "sha256": "5796a16578899fc0b67ca71ae792f64a2564f30fd8aea2716c466ae302956286"
     },
     {
       "name": "SunForgeX-Updater.ps1",
