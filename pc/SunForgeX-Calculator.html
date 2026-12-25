@@ -1354,6 +1354,7 @@ textarea,.field>textarea{field-sizing:content;resize:none;overflow:hidden;min-he
 .cbp{margin:14px 0 0}.cbp>b{display:block;font-size:var(--fs);margin:0 0 8px}
 .cbs{isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cbs .seg{padding:8px 10px}.cbs .seg em{font-style:normal;font-size:12px;font-weight:650;color:var(--muted)}.cbs .seg[aria-pressed=true] em{color:var(--brand)}
 .cbp .hintline{margin:8px 0 0}
+.cbs.sls{grid-template-columns:repeat(3,minmax(0,1fr))}.cbs.sls .seg{grid-column:auto}
 .scb{margin:12px 0 0;max-width:34em}.scb li{padding:5px 0;font-size:14px}
 .cbp{container-type:inline-size}
 @container (max-width:560px){.cbs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.cbs .seg{grid-column:span 2;padding:7px 8px}.cbs .seg:nth-child(n+4){grid-column:span 3}.cbs .seg b{font-size:13.5px}}
@@ -5471,7 +5472,7 @@ savMove(lsGet('spv.state',null));
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='8.8.0';
+const APPV='9.0.0';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV.replace(/\.0$/,'');vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -5853,8 +5854,12 @@ function evP(P){
 const homeDay=c=>c.ev?c.ev.home:c.kwhDay;
 /* the meter reading for the night (8.4) is the home's: with the car already in the bill, its night charging is taken off the reading */
 function evNight(){const v=S.px&&S.px.nk,c=evP(S),r=c.evIn?c.evR:null;if(!(v>0)||!r)return;const h=Math.max(0,v-(r.inb?r.n+r.g:0));if(r.home>0)S.dayShare=100*(1-Math.min(1,h/r.home))}
-/* a battery's most power out, only where the maker prints it: Dyness PowerBrick 16 kWh datasheet, 200 A = 10.24 kW (7.17 kW recommended) */
-const batKwMax=b=>b&&/dyness/i.test(b.brand||'')&&b.kwh>=15&&b.kwh<17?10.24:0;
+/* 8.9 (Ronald 2026-12-25 "Yes, prepare it"): what one battery may give, only where the maker prints it. Every battery power and current figure of the app comes from here.
+   Dyness PowerBrick 16 kWh (Max, SC, Plus, 314 Ah), datasheets and manuals V4.0 (Nov 2026): 200 A nonstop in and out = 10.24 kW, 140 A recommended, 300 A for 2 minutes only. Units in parallel add up: the
+   manual reads the unit count from the inverter's limit divided by one unit's limit. Its matching table: one battery up to a 10 kW inverter, two for 15 kW. Other batteries keep the older 1C rule. */
+const batLim=b=>b&&/dyness/i.test(b.brand||'')&&b.kwh>=15&&b.kwh<17?{a:200,rec:140,v:b.v||51.2}:null;
+/* kW at the sockets: battery volts x amps, less the 5% lost in the inverter that Checks and Brownout always took off. 9.7 kW for one 16 kWh; 0 = no maker's figure on file */
+const batKwOut=(b,q)=>{const m=batLim(b);return m?m.a*m.v*0.95/1000*(q||0):0};
 const dayPct=P=>Math.min(100,Math.max(0,P&&P.dayShare!=null&&P.dayShare!==''?+P.dayShare:40));
 const batShare=P=>P&&P.evIn?P.evBs:P&&P.batRule==='night'?1-dayPct(P)/100:0.4;
 const batBasis=P=>P&&P.evIn?`night use with the car, ${Math.round(100*P.evBs)}% of daily use`:P&&P.batRule==='night'?`night use, ${Math.round(100-dayPct(P))}% of daily use`:'40% of daily use';
@@ -6135,7 +6140,14 @@ function calc(P){P=evP(P);const gk=P.evGk||0;   // 8.8: gk = the car's kWh a day
   if(R.hyb&&bat&&R.bq.qty>0&&bat.v&&bat.v<=60&&!/lead|gel|agm|vrla/i.test(bat.chem||'')){
     const ahU=bat.ah||(bat.kwh?bat.kwh*1000/bat.v:0),bankAh=ahU*R.bq.qty,kk2=R.k||1;
     const disA=(inv.maxDisA||(inv.acW?inv.acW/(bat.v*0.95):0))*kk2,chgA=(inv.maxChgA||0)*kk2;
-    if(bankAh>0&&disA>0){
+    const mk=batLim(bat);
+    if(mk){
+      const q=R.bq.qty,kb=batKwOut(bat,q),ki=(inv.acW||(inv.maxDisA||0)*mk.v*0.95)*kk2/1000,qn=Math.ceil(ki*0.95/batKwOut(bat,1)-1e-9),nm=`${q} × ${f1(bat.kwh,0)} kWh`,iv=`the inverter${kk2>1?'s':''}`;
+      /* 95%: Dyness itself pairs one battery (9.7 kW) with a 10 kW inverter */
+      if(ki>0&&kb<ki*0.95) chk.push(['warn',`Battery current: Dyness allows ${mk.a} A from each battery, so ${nm} give${q>1?'':'s'} up to ${f1(kb,1)} kW in a brownout, less than the ${f1(ki,1)} kW of ${iv}. Fine while the client runs less than ${f1(kb,1)} kW at once. ${qn} batteries would match ${iv}.`]);
+      else if(ki>0) chk.push(['ok',`Battery current: ${nm} give${q>1?'':'s'} up to ${f1(kb,1)} kW (${mk.a} A each, Dyness datasheet), enough for the ${f1(ki,1)} kW of ${iv}.`]);
+      if(chgA>mk.rec*q+1e-9) chk.push(['mute',`Battery charging: set the max charge current to ${f1(mk.rec*q,0)} A or less${kk2>1?' for all inverters together':''} (Dyness recommends ${mk.rec} A for each battery and allows ${mk.a} A).`]);
+    }else if(bankAh>0&&disA>0){
       if(disA>bankAh*1.0+1e-9) chk.push(['warn',`Battery current: at full power the inverter${kk2>1?'s':''} can draw about ${f1(disA,0)} A, but ${R.bq.qty} × ${f1(ahU,0)} Ah (${f1(bankAh,0)} Ah) supplies about ${f1(bankAh,0)} A continuous (1C, typical LiFePO4). Backup power is limited to about ${f1(bankAh*bat.v*0.95/1000,1)} kW. Add batteries or confirm the battery's max discharge current.`]);
       else chk.push(['ok',`Battery current: ${f1(bankAh,0)} Ah bank covers the inverter's ${f1(disA,0)} A at full power (1C).`]);
       if(chgA>bankAh*0.5+1e-9) chk.push(['mute',`Battery charging: set the inverter's max charge current to ${f1(Math.floor(bankAh*0.5),0)} A or less (0.5C for ${f1(bankAh,0)} Ah), or the battery's own limit if lower.`]);
@@ -6162,7 +6174,7 @@ function calc(P){P=evP(P);const gk=P.evGk||0;   // 8.8: gk = the car's kWh a day
   if(R.kwhMo>0&&R.genMo>R.kwhMo*1.3&&PKR()&&Math.abs(R.targetKw-R.pkgKw)<1e-9&&PKG.some(x=>R.bill<x[0])) chk.push(['mute',`Sized by your bill table: the array makes about ${f1(R.genMo/R.kwhMo*100,0)}% of the home's monthly use.`]);
   else if(R.kwhMo>0&&R.genMo>R.kwhMo*1.3) chk.push(['warn',`Oversized array: it makes about ${f1(R.genMo/R.kwhMo*100,0)}% of the home's monthly use. Check that the extra solar is wanted.`]);
   if(R.exported>R.genMo*0.05&&P.exportRate>0&&P.exportRate>=P.tariff*0.8) chk.push(['mute',`Export credit of ₱${f1(P.exportRate,1)}/kWh is close to your ₱${f1(P.tariff,1)} retail rate. Utilities often pay exports at a lower rate; confirm with your utility.`]);
-  if(R.hyb&&R.inv&&+P.peakKw>0){const ik=(R.inv.acW||0)*(R.k||1)/1000;chk.push(ik<+P.peakKw?['warn',`Backup load: the inverter${(R.k||1)>1?'s':''} give${(R.k||1)>1?'':'s'} ${f1(ik,1)} kW but the client runs up to ${f1(+P.peakKw,1)} kW at once. Choose a bigger inverter or fewer backup loads.`]:['ok',`Backup load: ${f1(ik,1)} kW inverter for up to ${f1(+P.peakKw,1)} kW of loads at once.`])}
+  if(R.hyb&&R.inv&&+P.peakKw>0){const ik=(R.inv.acW||0)*(R.k||1)/1000,bk=bat?batKwOut(bat,R.bq.qty):0;chk.push(bk>0&&bk<ik&&ik>=+P.peakKw?(bk<+P.peakKw?['warn',`Backup load: the ${R.bq.qty>1?'batteries give':'battery gives'} ${f1(bk,1)} kW but the client runs up to ${f1(+P.peakKw,1)} kW at once. Add a battery or choose fewer backup loads.`]:['ok',`Backup load: ${f1(bk,1)} kW from the ${R.bq.qty>1?'batteries':'battery'} for up to ${f1(+P.peakKw,1)} kW of loads at once.`]):ik<+P.peakKw?['warn',`Backup load: the inverter${(R.k||1)>1?'s':''} give${(R.k||1)>1?'':'s'} ${f1(ik,1)} kW but the client runs up to ${f1(+P.peakKw,1)} kW at once. Choose a bigger inverter or fewer backup loads.`]:['ok',`Backup load: ${f1(ik,1)} kW inverter for up to ${f1(+P.peakKw,1)} kW of loads at once.`])}
   R.checks=chk;R.status=worst(chk.filter(c=>c[0]!=='mute'));
   return R;
 }
@@ -6575,7 +6587,7 @@ function renderPackages(){
   const block=(kind,title,list,why)=>list?`${showH&&showG?`<h3 style="margin:18px 0 6px">${title}</h3>`:''}
     ${pkTable(kind,list)}
     ${(q=>q?cbPick(q.price,q.c.bom,pkR()==='all'):'')(list.find(q=>q&&q.ok&&q.id===pkV()))}
-    <div class="dlrow"><b>Client report</b><span class="pkrep" role="group" aria-label="What the client report holds">${[['one',`Only ${PK.find(d=>d.id===pkV()).name}`],['all','All 3 options']].map(([v,l])=>`<button type="button" class="seg" data-pkrep="${v}" aria-pressed="${pkR()===v}"><b>${l}</b></button>`).join('')}</span><button class="btn" data-act="optDocx" data-kind="${kind}">Word (.docx)</button><button class="btn ghost" data-act="optXlsx" data-kind="${kind}">Excel (.xlsx)</button><button class="btn ghost" data-act="optHtml" data-kind="${kind}">Web page (print / PDF)</button>${vidRow()}</div>`:`<h3 style="margin:18px 0 6px">${title}</h3><p class="note">${why}</p>`;
+    <div class="dlrow"><b>Client report</b><span class="pkrep" role="group" aria-label="What the client report holds">${[['one',`Only ${PK.find(d=>d.id===pkV()).name}`],['all','All 3 options']].map(([v,l])=>`<button type="button" class="seg" data-pkrep="${v}" aria-pressed="${pkR()===v}"><b>${l}</b></button>`).join('')}</span><button class="btn" data-act="optDocx" data-kind="${kind}">Word (.docx)</button><button class="btn ghost" data-act="optXlsx" data-kind="${kind}">Excel (.xlsx)</button><button class="btn ghost" data-act="optHtml" data-kind="${kind}">Web page (print / PDF)</button>${vidRow()}</div><p class="hintline">Package reports list only the main equipment. Breakers, wiring and mounting are one line.</p>`:`<h3 style="margin:18px 0 6px">${title}</h3><p class="note">${why}</p>`;
   return stepBox(5,'Budget packages',`<span class="pill info">${f1(K.target,1)} kW system</span>`,`
    <div class="syspick"><span class="lab" id="pkSysLab" hidden>System</span><div class="segs segs2" role="group" aria-labelledby="pkSysLab">${['hyb','grid'].map(k=>`<button type="button" class="seg" data-sysview="${k}" aria-pressed="${SV===k}"><b>${SYSV[k][0]}</b><small>${SYSV[k][1]}</small></button>`).join('')}</div><p class="hintline">${SV==='hyb'||SV==='grid'?'':SV==='off'?'Off-Grid is picked in Savings step 1, and it has its own price part there. Pick Hybrid or Grid-Tie to show only those packages.':'Pick Hybrid or Grid-Tie to show only those packages. It is the same choice as Savings step 1.'}</p></div>
    ${pkPick(K,SV)}${(q=>q?evLine(q.c):'')(all[0])}
@@ -6921,8 +6933,9 @@ function qeTail(c,g){
    <p style="margin:10px 0 0"><button class="btn ghost sm" data-act="goBuild">Adjust parts in System builder</button></p>
    ${V==='grid'&&c.hyb?`<p class="banner info" style="margin:12px 0 0">The client report below follows the System builder build, which is a hybrid now. For a grid-tie report, pick an on-grid inverter in System builder.</p>`:''}
    ${cbPick(sellPrice(c),c.bom)}
+   ${slPick(slOf(S.px),slNames(c.bom.lines))}
    <div class="dlrow" style="margin-top:12px"><b>Client report</b><button class="btn" data-act="exportClientDocx">Word (.docx)</button><button class="btn ghost" data-act="exportClientXlsx">Excel (.xlsx)</button><button class="btn ghost" data-act="exportClientHtml">Web page (print / PDF)</button>${vidRow()}${(h=>h?`<a class="btn ghost" href="${esc(h)}" target="_blank" rel="noopener" data-email="1">Email summary</a>`:'')(emailHref(c))}</div>
-   <p class="note" style="margin:6px 0 0"><b>What the client sees.</b> The client report shows the system, savings, payback, total investment (the selling price above) and scope of work. ${cbSet().length?`You also show ${cbNames(cbSet())}. It`:'It'} never includes unit prices, suppliers, ${cbSet().some(d=>d[0]==='l')?'':'the subcontractor fee, '}price warnings or anything ${cbSet().length?'else ':''}internal. Word and Excel files open on phones and computers and can be printed or emailed as they are.</p>`;
+   <p class="note" style="margin:6px 0 0"><b>What the client sees.</b> The client report shows the system, savings, payback, total investment (the selling price above) and scope of work${(m=>m==='n'?', with only the group names of the accessories':m==='q'?', without the quantities of the accessories':'')(slOf(S.px))}. Panels, inverter and battery are always in full, and your own parts list never changes. ${cbSet().length?`You also show ${cbNames(cbSet())}. It`:'It'} never includes unit prices, suppliers, ${cbSet().some(d=>d[0]==='l')?'':'the subcontractor fee, '}price warnings or anything ${cbSet().length?'else ':''}internal. Word and Excel files open on phones and computers and can be printed or emailed as they are.</p>`;
 }
 /* 6.2.5: which system Savings shows (Hybrid, Grid-Tie or Off-Grid); nothing until one is picked */
 const SYSV={hyb:['Hybrid','with battery backup'],grid:['Grid-Tie','no battery'],off:['Off-Grid','no utility power']};
@@ -8307,7 +8320,7 @@ function renderAbout(){
 }
 
 /* ============================ HELP, YOUR DATA, SETTINGS ============================ */
-const APPVER='2026-12-25e';
+const APPVER='2026-12-25g';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -8461,7 +8474,7 @@ function openClient(id){
   const c=(S.clients||[]).find(x=>x.id===id);if(!c)return;
   newClientReset();cliFill(c);
   if(Array.isArray(c.bills)){const b=c.bills.slice(0,5);while(b.length<5)b.push('');S.bills=b}
-  if(c.ev&&typeof c.ev==='object')S.px={ev:structuredClone(c.ev)};S.cliBudget=c.cliBudget??null;autoRec();toast('Opened '+c.name);setTab('savings');
+  if(c.ev&&typeof c.ev==='object')S.px={...S.px,ev:structuredClone(c.ev)};S.cliBudget=c.cliBudget??null;autoRec();toast('Opened '+c.name);setTab('savings');
 }
 const cliKey=n=>String(n||'').trim().toLowerCase();
 function cliAvg(c){const b=(c.bills||[]).map(Number).filter(x=>x>0);return b.length?b.reduce((a,x)=>a+x,0)/b.length:0}
@@ -8509,7 +8522,7 @@ function savePkg(kind,i){
 function openPkg(id,use){
   const r=(S.savedPkgs||[]).find(x=>x.id===id);if(!r)return;
   newClientReset();autoRec();
-  const sn=r.snap||{};if(sn.ev&&typeof sn.ev==='object')S.px={ev:structuredClone(sn.ev)};if(Array.isArray(sn.bills)){const b=sn.bills.slice(0,5);while(b.length<5)b.push('');S.bills=b}
+  const sn=r.snap||{};if(sn.ev&&typeof sn.ev==='object')S.px={...S.px,ev:structuredClone(sn.ev)};if(Array.isArray(sn.bills)){const b=sn.bills.slice(0,5);while(b.length<5)b.push('');S.bills=b}
   ['cliBudget','peakKw','recPhase','siteType','dcacTarget','roofArea'].forEach(k=>{if(k in sn&&!(k==='dcacTarget'&&+sn[k]>1.05&&+S.dcacTarget<=1.05))S[k]=sn[k]});   // 5.9: never brings back a smaller inverter
   if(r.client){const c=(S.clients||[]).find(x=>cliKey(x.name)===cliKey(r.client));if(c)cliFill(c);else S.client=r.client}
   S.sizeKw=r.kw;S.copied=false;S.pkOv={};if(r.ov&&Object.keys(r.ov).length)S.pkOv[r.kind]={[r.tier]:structuredClone(r.ov)};
@@ -8529,7 +8542,7 @@ function renderSavedPkgs(){
 /* New client: clear what belongs to one client, keep the business settings */
 function newClientReset(){
   if(S.px&&S.px.nk!=null)S.dayShare=DEF.dayShare;   // 8.4: a meter reading belongs to one client
-  Object.assign(S,{client:'',bills:['','','','',''],sizeKw:null,panQty:null,invQty:null,batQty:null,batKwh:null,lines:{},curNo:'',quoteName:'',budget:null,cliBudget:null,copied:false,peakKw:null,roofArea:null,invGrid:null,pkOv:{},cliPhone:'',cliEmail:'',cliAddr:'',cliNotes:'',cliId:'',sysView:null,px:{},batKeep:null});
+  Object.assign(S,{client:'',bills:['','','','',''],sizeKw:null,panQty:null,invQty:null,batQty:null,batKwh:null,lines:{},curNo:'',quoteName:'',budget:null,cliBudget:null,copied:false,peakKw:null,roofArea:null,invGrid:null,pkOv:{},cliPhone:'',cliEmail:'',cliAddr:'',cliNotes:'',cliId:'',sysView:null,px:slOf(PX)?{sl:slOf(PX)}:{},batKeep:null});
   if(S.tariffHeld){S.tariffHeld=false;S.tariffAuto=true}if(S.tariffAuto)S.tariff=rateUse();
 }
 function newClient(){
@@ -8589,6 +8602,8 @@ function checkFix(m){
   if(/Voltage: .*below|Voltage: .*above/.test(t)) return 'Choose a battery whose voltage is inside the inverter\'s battery range, or another inverter.';
   if(/not published/.test(t)) return 'Ask the seller to confirm the voltage range before buying.';
   if(/Lead-acid/.test(t)) return 'Set the charge voltages by hand on the inverter, or choose a lithium battery.';
+  if(/^Battery current: Dyness/.test(t)) return 'Tell the client how much can run at once in a brownout, or add batteries.';
+  if(/^Backup load: the batter/.test(t)) return 'Add a battery, or leave the biggest appliance out of the backup.';
   if(/^Battery current/.test(t)) return 'Add batteries (or pick a bigger one) so the bank can supply the inverter\'s full-power current, or confirm the battery\'s max discharge current on its datasheet.';
   if(/^Phase/.test(t)) return 'Pick an inverter that matches the site\'s phase (Recommended phase setting), or change the site phase if it is wrong.';
   if(/^Parallel/.test(t)) return 'Use one larger inverter, or a brand whose datasheet confirms parallel operation with a shared battery.';
@@ -8673,7 +8688,7 @@ function fitTables(root){
 }
 function qhPlace(qh){
   const b=qh.querySelector('.qbtn'),pop=qh.querySelector('.qpop');if(!b||!pop) return;
-  const r=b.getBoundingClientRect(),w=Math.min(340,innerWidth-32);
+  const r=b.getBoundingClientRect(),w=Math.min(Math.max(340,pop.offsetWidth),innerWidth-32);
   let left=Math.max(16,Math.min(r.left,innerWidth-w-16)),top=r.bottom+6;
   pop.style.left=left+'px';pop.style.top=top+'px';
   const h=pop.offsetHeight;if(top+h>innerHeight-8&&r.top>h+14) pop.style.top=(r.top-h-6)+'px';
@@ -8777,7 +8792,7 @@ function rpBlocks(D,o){
       for(let a=0;a<all.length;a+=CH){const L=all.slice(a,a+CH),tot=L.length+new Set(L.map(x=>x.g)).size*1.3;let cut=L.length,best=1e9;
         for(let i=1;i<L.length;i++){const l=i+new Set(L.slice(0,i).map(x=>x.g)).size*1.3,r=tot-l+(L[i].i?1.3:0),d=Math.abs(l-r)+(L[i].i?L[i].n>10?.5:4:0);if(d<best){best=d;cut=i}}
         const col=Q=>{const o=[];Q.forEach(q=>{let g=o[o.length-1];if(!g||g.k!==q.g)o.push(g={k:q.g,sec:q.g+(q.i?' (continued)':''),items:[]});g.items.push(q.x)});return o};
-        B.push({t:'scope',h:'Scope of supply and installation'+(a?' (continued)':''),g:L.length>5?[col(L.slice(0,cut)),col(L.slice(cut))]:[col(L)],brk:a?0:1})}}
+        B.push({t:'scope',h:'Scope of supply and installation'+(a?' (continued)':''),g:L.length>5||D.sl&&L.length>3?[col(L.slice(0,cut)),col(L.slice(cut))]:[col(L)],brk:a?0:1})}}
   }
   if(!warr)warranty();
   B.push(o.pick?{t:'pick',h:o.pick.h}:{t:'sign'},{t:'notes'});
@@ -8793,7 +8808,7 @@ function rpRows(b,D,f,s,o){
   const stack=(...F)=>{const st=F.map(([a,b,fn])=>{const k=out;out=[];fn();const r=out;out=k;return {a,b,r,h:rpSum(r)}});out.push({h:Math.max(...st.map(x=>x.h))+1,c:[],st})};   // columns that each keep their own line heights (web page and Word)
   const top=(L,R)=>{const w=H/100*W,x=frac(L,w),y=frac(R,w);if(!xl)return stack([0,H,()=>L.forEach(r=>row(kv(r,0,H,x)))],[100-H,100,()=>R.forEach(r=>row(kv(r,100-H,H,y)))]);for(let i=0;i<Math.max(L.length,R.length);i++)row([...kv(L[i],0,H,x),...kv(R[i],100-H,H,y)])};
   const sub=(cs)=>row(cs.map(([a,b,v])=>({a,b,v:v.toUpperCase(),z:f*.78,bold:1,k:'B85208'})),{pv:1.2,top:2+1.6*s,sub:1});
-  const qw=w=>w<40?.25:.18,item=(d,a,w)=>d?[{a,b:a+w-(xl?w*.3:w*qw(w)),v:d[0],line:'g'},...(o.fmt==='xlsx'?[{a:a+w*.7,b:a+w*.83,v:String(d[2]),num:{n:d[2],fmt:'n'},line:'g',al:'r'},{a:a+w*.83,b:a+w,v:d[3],line:'g'}]:[{a:a+w*(1-qw(w)),b:a+w,v:d[1],line:'g',al:'r'}])]:[];
+  const qw=w=>w<40?.25:.18,item=(d,a,w)=>d?d[1]===''?[{a,b:a+w,v:d[0],line:'g'}]:[{a,b:a+w-(xl||d[2]==null?w*.3:w*qw(w)),v:d[0],line:'g'},...(o.fmt==='xlsx'||d[2]==null?d[2]==null?[{a:a+w*.7,b:a+w,v:d[1],line:'g',al:'r'}]:[{a:a+w*.7,b:a+w*.83,v:String(d[2]),num:{n:d[2],fmt:'n'},line:'g',al:'r'},{a:a+w*.83,b:a+w,v:d[3],line:'g'}]:[{a:a+w*(1-qw(w)),b:a+w,v:d[1],line:'g',al:'r'}])]:[];
   if(b.t==='pair'){head(b.L.h,b.R.h);
     if(b.R.items&&!xl){const x=frac(b.L.rows,H/100*W);stack([0,H,()=>b.L.rows.forEach(r=>row(kv(r,0,H,x)))],[100-H,100,()=>{sub([[100-H,100,b.R.sub]]);b.R.items.forEach(d=>row(item(d,100-H,H)))}])}
     else if(b.R.items){const L=b.L.rows,x=frac(L,H/100*W),R=[null,...b.R.items];for(let i=0;i<Math.max(L.length,R.length);i++)row([...kv(L[i],0,H,x),...(i?item(R[i],100-H,H):[{a:100-H,b:100,v:b.R.sub.toUpperCase(),z:f*.78,bold:1,k:'B85208'}])])}
@@ -8852,7 +8867,7 @@ function clientReportRaw(D0,pick){
   const two=(a,b)=>`<div class="two"><div>${a}</div><div>${b}</div></div>`,h2=t=>`<h2>${esc(t)}</h2>`;
   /* label widths as in the plan */
   const fx=(R0,side)=>{const R=R0.flatMap(r=>r.st?r.st.flatMap(x=>x.r):[r]);for(const r of R)if(!r.head&&!r.sub&&r.c.length){const L=r.c.filter(e=>side==='R'?e.a>=50:side==='L'?e.b<=50:true);if(L.length===2&&L[1].al==='r')return (L[0].b-L[0].a)/(L[1].b-L[0].a)}return .44};
-  const its=(L,n)=>`<table class="sc">${cg(...(n>2?[75,25]:[82,18]))}${L.map(d=>`<tr><td>${esc(d[0])}</td><td class="r">${esc(d[1])}</td></tr>`).join('')}</table>`,grp=(g,n)=>g.map(q=>`<h3>${esc(q.sec)}</h3>${its(q.items,n)}`).join('');
+  const its=(L,n)=>`<table class="sc">${cg(...(L[0]&&L[0][2]==null?[70,30]:n>2?[75,25]:[82,18]))}${L.map(d=>d[1]===''?`<tr><td colspan="2">${esc(d[0])}</td></tr>`:`<tr><td>${esc(d[0])}</td><td class="r">${esc(d[1])}</td></tr>`).join('')}</table>`,grp=(g,n)=>g.map(q=>`<h3>${esc(q.sec)}</h3>${its(q.items,n)}`).join('');
   const bar=s=>s.h==='What you save'&&!D.noBar?`<div class="bar"><i style="width:${Math.min(100,c.coverage)}%"></i></div>`:'';
   const draw=(b,R)=>{
     if(b.t==='head')return `<div class="biz${lg||BIZ_TOP.length?'':' no'}">${lg?`<img src="data:image/jpeg;base64,${LOGO_B64}" alt="${esc([BIZ.name,BIZ.tag].filter(Boolean).join(' - '))}" width="${LOGO_W}" height="${LOGO_H}">`:''}${BIZ_TOP.length?`<p${lg?' class="by"':''}>${BIZ_TOP.map(esc).join(lg?'<br>':' &nbsp;·&nbsp; ')}</p>`:''}</div>
@@ -8997,6 +9012,23 @@ function cbPick(price,bom,all){
   return `<div class="cbp"><b id="cbpL">Costs the client sees</b><div class="cbs" role="group" aria-labelledby="cbpL">${CBL.map(d=>{const v=K.includes(d[0]);return `<button type="button" class="seg" data-xa="cb" data-k="${d[0]}" aria-pressed="${v}"><b>${d[1]}</b><small>${php(x[d[3]])}</small><em>${v?x[d[3]]>0?'Shown':'No line':'Hidden'}</em></button>`}).join('')}</div>
    <p class="hintline" role="status">${say}${zero.length?` ${cbNames(zero).replace(/^./,c=>c.toUpperCase())} ${zero.length>1?'are':'is'} ₱0 now, so ${zero.length>1?'they get':'it gets'} no line.`:''}${all&&L.length?' Each option lists its own amounts.':''}</p></div>`;
 }
+/* 9.0 (Ronald 2026-12-25: "only the main equipment is the detailed and the rest are Protection, Mounting Kit, Wire & Conduit only"): how much of the accessories the client sees.
+   '' = full list as before, 'q' = item and size but no count or length, 'n' = group names only. Panels, inverter and battery always stay in full.
+   Kept in S.px.sl (saved with the quote; quotes saved before 9.0 have none, so they open with the full list) and PX.add.sl for a battery add-on. PX.sl = his last choice, which a new client starts with.
+   slScope() takes the detail out of the report's data, before any file is made, so nothing hidden is left in a file. */
+const SLM=[['','Full list','size and count'],['q','No quantities','item and size'],['n','Short list','group names only']];
+const slOf=o=>o&&(o.sl==='q'||o.sl==='n')?o.sl:'';
+function slScope(G,m){
+  if(!m)return G;const main=g=>g.sec==='Main equipment'||g.sec==='Labor';
+  if(m==='q')return G.map(g=>main(g)?g:{sec:g.sec,items:g.items.map(d=>[String(d[0]).replace(/,\s*[\d.,]+\s*m run\b/g,''),'',null,''])});
+  const L=G.filter(g=>!main(g));return [...G.filter(g=>g.sec==='Main equipment'),...(L.length?[{sec:'Also included',items:L.map(g=>[g.sec,'Included',null,''])}]:[]),...G.filter(g=>g.sec==='Labor')];
+}
+const slNames=L=>[...new Set(L.filter(l=>l.qty>0&&l.total>0&&l.id!=='sub'&&!l.pk).map(l=>l.sec))];
+function slPick(m,names,add){
+  const say=m==='n'?`The client sees the ${add?'battery and inverter':'panels, inverter and battery'} in full, then only ${names.length?names.slice(0,-1).join(', ')+(names.length>1?' and ':'')+names[names.length-1]:'the group names'}.`:m==='q'?'The client sees each accessory and its size, but not how many or how long.':'The client sees every accessory with its size and count.';
+  return `<div class="cbp"><b id="slpL">Accessories the client sees</b><div class="cbs sls" role="group" aria-labelledby="slpL">${SLM.map(([k,t,d])=>`<button type="button" class="seg" data-xa="sl" data-k="${k}"${add?' data-add="1"':''} aria-pressed="${m===k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+   <p class="hintline" role="status">${say}${m?' New clients start with this choice.':''}</p></div>`;
+}
 const CP_LABEL='Total contract price (VAT Excluded), includes all equipment and materials';
 const cpRow=price=>[CP_LABEL,php(price),{n:Math.round(price||0),fmt:'php'}];
 /* 7.1: the note beside a hybrid's bill after solar, wherever a client reads it */
@@ -9037,8 +9069,8 @@ function clientData0(){
         const r=[];if(P.curNo)r.push(['Quote number',P.curNo]);if(until)r.push(['Valid until',until+` (${vd} days)`]);if((P.payTerms||'').trim())r.push(['Payment terms',P.payTerms.trim()]);
         return r.length?[{h:'Quote details and terms',rows:r}]:[]})()
     ],
-    scope:Object.keys(grp).map(sec=>({sec,items:grp[sec].map(l=>[sec==='Main equipment'?cPart(l):scopeDesc(l.acc?l.desc.split(' — ')[0]:l.desc),`${f1(l.qty,0)} ${l.um}`,l.qty,l.um])})),
-    warranty:WARRANTY_SEC(hybrid),   // accessories: name and quantity only, no brand
+    scope:slScope(Object.keys(grp).map(sec=>({sec,items:grp[sec].map(l=>[sec==='Main equipment'?cPart(l):scopeDesc(l.acc?l.desc.split(' — ')[0]:l.desc),`${f1(l.qty,0)} ${l.um}`,l.qty,l.um])})),slOf(P.px)),
+    sl:slOf(P.px),warranty:WARRANTY_SEC(hybrid),   // accessories: name and quantity only, no brand; 9.0: less when he picks so
     notes:validNote(P)+`Figures are estimates based on your recent electric bills and typical solar production for the Philippines (${f1(P.psh,1)} peak sun hours per day, ${f1(P.pr,0)}% system efficiency). Savings assume about ${f1(c.dayShare,0)}% of your use happens in the daytime; the rest is supplied by ${hybrid?'the battery and then the grid':'the grid'}. Savings are counted at your current electricity rate of ₱${f1(P.tariff,2)} per kWh${P.exportRate>0?` and assume net-metering credit of ₱${f1(P.exportRate,2)} per kWh for power sent to the grid, subject to approval by your distribution utility`:''}. ${billNoteR(c)}Actual savings depend on weather, your usage and electricity rates. Payback ignores rate changes, panel aging and financing. Final design and pricing are subject to a site inspection, and installation is subject to approval by a licensed electrical engineer and your distribution utility.`
   };
 }
@@ -9689,8 +9721,10 @@ function sim24(x){
   }else{const e=norm(shp,dayL-gen);D=G.map((v,i)=>v+e[i])}
   const dir=D.map((v,i)=>Math.min(v,G[i])),dk=dir.reduce((a,b)=>a+b,0);if(dk>0)for(let i=0;i<n;i++)dir[i]*=direct/dk;
   const load=D.map((v,i)=>v+N[i]),sur=G.map((v,i)=>Math.max(0,v-dir[i])),rem=load.map((v,i)=>Math.max(0,v-dir[i]));
-  let inn=x.out/.9,out=x.out;const chg=sur.map(v=>{const a=Math.min(v,inn);inn-=a;return a}),dis=Array(n).fill(0),s0=Math.round(17/dt);
-  for(let k=0;k<n&&out>1e-12;k++){const i=(s0+k)%n,a=Math.min(EG?Math.max(0,rem[i]-EG[i]):rem[i],out);dis[i]=a;out-=a}
+  let inn=x.out/.9,out=x.out;const bo=x.bo?x.bo*dt:Infinity,bi=x.bi?x.bi*dt:Infinity,chg=sur.map(v=>{const a=Math.min(v,inn,bi);inn-=a;return a}),dis=Array(n).fill(0),s0=Math.round(17/dt);
+  for(let k=0;k<n&&out>1e-12;k++){const i=(s0+k)%n,a=Math.min(EG?Math.max(0,rem[i]-EG[i]):rem[i],out,bo);dis[i]=a;out-=a}
+  if(out>1e-9)for(let k=0;k<n&&out>1e-12;k++){const i=(s0+k)%n,a=Math.min((EG?Math.max(0,rem[i]-EG[i]):rem[i])-dis[i],out);dis[i]+=a;out-=a}
+  if(inn>1e-9)for(let i=0;i<n&&inn>1e-12;i++){const a=Math.min(sur[i]-chg[i],inn);chg[i]+=a;inn-=a}
   const exp=sur.map((v,i)=>v-chg[i]),imp=rem.map((v,i)=>v-dis[i]);
   let s=0,mn=0;const soc=[];for(let i=0;i<n;i++){s+=chg[i]*.9-dis[i];soc.push(s);mn=Math.min(mn,s)}
   const full=x.cap>0&&exp.reduce((a,b)=>a+b,0)>1e-6,mx=Math.max(...soc,0);   // power left over means the battery reached 100%; otherwise it starts the day empty
@@ -9702,7 +9736,7 @@ const simAt=(S1,h)=>{const n=QN,p=((h/24*n-.5)%n+n)%n,i=Math.floor(p),j=(i+1)%n,
 const savedBy=(S1,h)=>{let a=0,b=0;for(let i=0;i<QN;i++){const v=S1.dir[i]+S1.dis[i];b+=v;const t=(i+1)*24/QN;if(t<=h)a+=v;else if(t-24/QN<h)a+=v*(h-(t-24/QN))/(24/QN)}return b>0?a/b:0};
 
 /* ---- what the stage shows right now: the build on screen, never a number of its own ---- */
-function simOf(c){const d=S.days||30;return sim24({gen:c.genMo/d,use:c.kwhDay||0,ds:(c.dayShare??dayPct(S))/100,out:(c.battOut||0)/d,cap:c.battCap||0,...(c.ev?{ev:c.ev}:{})})}
+function simOf(c){const d=S.days||30;return sim24({gen:c.genMo/d,use:c.kwhDay||0,ds:(c.dayShare??dayPct(S))/100,out:(c.battOut||0)/d,cap:c.battCap||0,...(c.ev?{ev:c.ev}:{}),...(c.hyb&&c.bq&&batLim(c.bat)?{bo:batKwOut(c.bat,c.bq.qty),bi:batKwOut(c.bat,c.bq.qty)/.95}:{})})}
 function batPreview(c){   // the count on the battery arrows, before "Use"
   if(!c||!c.hyb||!c.bat||BATV==null||BATV===c.bq.qty)return c;
   return memoS('batPrev'+BATV,()=>{const k=RESETN;try{const d=calc(Object.assign({},S,{batQty:BATV,lines:structuredClone(S.lines||{})}));RESETN=k;return d}catch(e){RESETN=k;return c}});
@@ -10188,8 +10222,8 @@ function evRec(c){
   const W=evUniq(L.map(x=>{const w=evWire(x);return `${w.b} A ${w.p}breaker, ${w.w} wire`}));
   out.push(['Its own circuit',`${evList(W)}, a 30 mA Type A RCD and its own ground wire, straight from the main panel.${L.some(x=>x.k.a===10)?' The outlet is for the car only.':''}`]);
   out.push(hyb?['Where to connect it','On the grid side of the inverter, not on the backup side. In a brownout the car waits and the battery is kept for the home. With the inverter’s CT at the meter, solar and the battery still feed it.']:['Where to connect it','To the main panel. In a brownout the car waits, like the rest of the home.']);
-  if(hyb&&kwInv>0){const left=inv-kwInv,pk=+S.peakKw||0,bm=batKwMax(c.bat)*c.bq.qty,low=left<Math.max(pk,.05)||(bm&&kwN>bm-.05);
-    out.push(['Inverter and battery',`Charging takes ${f1(kwInv,1)} of the inverter’s ${f1(inv,1)} kW${left>0?`, so ${f1(left,1)} kW is left for the home`:''}.${pk>left+.01?` The client runs up to ${f1(pk,1)} kW at once, so the grid carries the rest. Lower the charging current, or charge when the aircons are off.`:''}${bm&&kwN>0?` ${c.bq.qty===1?'The battery gives':`The ${c.bq.qty} batteries give`} ${f1(bm,2)} kW at most.`:''}`,low?'warn':''])}
+  if(hyb&&kwInv>0){const left=inv-kwInv,pk=+S.peakKw||0,bm=batKwOut(c.bat,c.bq.qty),low=left<Math.max(pk,.05)||(bm&&kwN>bm-.05);
+    out.push(['Inverter and battery',`Charging takes ${f1(kwInv,1)} of the inverter’s ${f1(inv,1)} kW${left>0?`, so ${f1(left,1)} kW is left for the home`:''}.${pk>left+.01?` The client runs up to ${f1(pk,1)} kW at once, so the grid carries the rest. Lower the charging current, or charge when the aircons are off.`:''}${bm&&kwN>0?` ${c.bq.qty===1?'The battery gives':`The ${c.bq.qty} batteries give`} ${f1(bm,1)} kW at most.`:''}`,low?'warn':''])}
   {const p3=S.recPhase==='3P',A=L.filter(x=>x.w==='day').reduce((a,x)=>a+x.a,0),B=L.filter(x=>x.w!=='day').reduce((a,x)=>a+x.a,0),a=Math.max(A,B),mb=+(S.px.ev.mb||0);
     out.push(['Main breaker',mb>0?(mb-a*1.25<mb*.4?`Charging takes ${f1(a,0)} A for hours, too much for a ${f1(mb,0)} A main breaker with the home’s aircons on. Lower the current, use a charger that slows down by itself (load control), or ask the utility for a bigger service.`:`Charging takes ${f1(a,0)} A of the ${f1(mb,0)} A main breaker${p3?' on each phase':''}. ${f1(Math.floor(mb*.8-a),0)} A is left for the home at the same time.`):`Charging takes ${f1(a,0)} A for hours. Type the client’s main breaker below to check it.`,mb>0&&mb-a*1.25<mb*.4?'warn':''])}
   return out;
@@ -10256,7 +10290,7 @@ function evReport(D,c){
     ...L.map((x,k)=>[many?`Car ${k+1}`:'Car',`${x.name}, about ${f1(x.km,0)} km a day (${f1(x.kwh,1)} kWh)${many?`: ${x.a} A (${f1(x.kw,1)} kW) for about ${evH(x.hrs)}`:''}`]),
     ['Best time to charge',W.join('; ')],
     ...(many?[]:[['Charger setting',`${L[0].a} A (${f1(L[0].kw,1)} kW), about ${evH(L[0].hrs)} a day`]]),
-    ['Safe wiring',`its own ${evList(evUniq(L.map(x=>evWire(x).b+' A')))} breaker, ground-fault protection (RCD) and ground wire`],
+    ['Safe wiring',`its own ${slOf(S.px)==='n'?'':evList(evUniq(L.map(x=>evWire(x).b+' A')))+' '}breaker, ground-fault protection (RCD) and ground wire`],
     ['In a brownout',hyb?'the car waits, so the battery is kept for your home':'the car waits until the power returns'],
     ['EV charger and its wiring',cost>0?`${php(cost)}, separate from the total investment`:'not included, quoted separately']]};
   let j=A.findIndex(s=>s.h==='Investment'||s.total);A.splice(j<0?A.length:j,0,sec);
@@ -10421,14 +10455,14 @@ const boItems=()=>{const x=S.px&&S.px.bo||{},it=x.it||{};return BOL.map(b=>{cons
 function boCalc(c){
   const x=S.px&&S.px.bo||{},full=Math.min(100,Math.max(5,x.full??100)),L=boItems().filter(b=>b.on&&b.q>0),kwh=c.bq.qty*c.bq.usable*full/100*.95;   // 5% lost between battery and sockets
   const avg=L.reduce((a,b)=>a+b.q*b.w*b.d/100,0)/1000,run=L.reduce((a,b)=>a+b.q*b.w,0)/1000,b=c.bat,inv=(c.inv.acW||0)*(c.k||1)/1000;
-  const ah=b&&(b.ah||(b.v?b.kwh*1000/b.v:0))||0,bkw=b&&b.v&&b.v<=60&&ah?ah*c.bq.qty*b.v*.95/1000:Infinity,lim=Math.min(inv,bkw);   // same 1C battery limit as the Checks
+  const ah=b&&(b.ah||(b.v?b.kwh*1000/b.v:0))||0,bkw=batKwOut(b,c.bq.qty)||(b&&b.v&&b.v<=60&&ah?ah*c.bq.qty*b.v*.95/1000:Infinity),lim=Math.min(inv,bkw);   // same battery limit as the Checks
   let st=null;for(const m of L)if(m.sx>1){const s=m.w/(m.pf||.8)*m.sx/1000,need=run-m.w/1000+s;if(!st||need>st.need)st={m,need}}
   const sx=+S.off.invSurge||2,pk=inv*sx,day=avg*24,sun=c.genMo/(S.days||30);
   return {L,full,kwh,avg,run,inv,lim,bkw,st,pk,sx,hrs:avg>0?kwh/avg:0,day,sun,over:run>lim+1e-9,stBad:!!st&&st.need>pk+1e-9,on:sun*.9>=day&&day>0};
 }
 function boBody(c){
   const r=boCalc(c),A=boItems(),x=S.px.bo||{},ed=!!(UI.x&&UI.x.boEd);
-  const why=r.over?xMsg('bad',`Too much at once: these need ${f1(r.run,1)} kW together, but this system gives ${f1(r.lim,1)} kW${r.bkw<r.inv?' (the battery is the limit)':''}. Turn something off or use a bigger ${r.bkw<r.inv?'battery':'inverter'}.`)
+  const why=r.over?xMsg('bad',`Too much at once: these need ${f1(r.run,1)} kW together, but this system gives ${f1(r.lim,1)} kW${r.bkw<r.inv?' (the battery is the limit)':''}. Turn something off or ${r.bkw<r.inv&&batLim(c.bat)?'add a battery':`use a bigger ${r.bkw<r.inv?'battery':'inverter'}`}.`)
     :r.stBad?xMsg('warn',`The ${esc(r.st.m.n.toLowerCase())} may trip the inverter when it starts. It needs about ${f1(r.st.need,1)} kW for a few seconds; the inverter can give about ${f1(r.pk,1)} kW. Add a soft starter, or start it alone.`):'';
   return `<div class="xhead"><div class="xbig"><small>${r.full<100?`Battery at ${r.full}%`:'A full battery'} runs these for about</small><b>${r.L.length?hTxt(r.hrs):'0 hours'}</b><span>${f1(r.avg*1000,0)} W on average, ${f1(r.run,1)} kW if all run at once</span></div></div>
    ${why}
@@ -10961,6 +10995,8 @@ document.addEventListener('pointermove',e=>{if(!SG.down||e.target.id!=='sigC')re
 for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>{SG.down=false});
 document.addEventListener('input',e=>{if(e.target.id==='sigN')SG.name=e.target.value});
 const sigClear=()=>{const c=stEl('sigC');if(c){c.getContext('2d').clearRect(0,0,c.width,c.height);c.parentNode.classList.remove('ink')}SG.ink=0;SG.len=0};
+XA.sl=t=>{const k=slOf({sl:t.dataset.k}),set=o=>{if(k)o.sl=k;else delete o.sl};S.px=S.px||{};
+  if(t.dataset.add)set(PX.add);else{set(S.px);if(!PX.add.kwp&&!PX.add.bill)set(PX.add)}set(PX);xPut()};
 XA.cb=t=>{S.px=S.px||{};const o=S.px.cb&&typeof S.px.cb==='object'?S.px.cb:{};if(S.cbOn===false){S.cbOn=true;for(const k in o)delete o[k]}
   const k=t.dataset.k;if(o[k]===true)delete o[k];else o[k]=true;if(Object.keys(o).length)S.px.cb=o;else delete S.px.cb;xPut()};
 Object.assign(XA,{
@@ -11053,12 +11089,13 @@ function renderAddon(){
    ${xRow(xf('adL','Your labor price, ₱','add:lab',a.lab,{t:'n',ph:'type it'}),xf('adG','Profit, % of price','add:mg',a.mg??S.tgtMargin,{t:'n',max:60}))}
    ${r.price!=null?xFacts([xFig('Price to the client',php(r.price),'VAT excluded','hi'),xFig('Parts',php(r.parts),r.est?`${r.est} estimated`:''),xFig('Labor',php(r.lab)),xFig('Profit',php(r.price-r.parts-r.lab))]):`<p class="hintline">Parts cost ${php(r.parts)}. Type your labor price to get the client’s price.</p>`}
    ${fold7('adl','Parts list',`${r.L.length} items`,`<ul class="xparts">${r.L.map(l=>`<li><span>${esc(l.desc)}</span><b>${f1(l.qty,0)} ${esc(l.um)}</b></li>`).join('')}</ul>`)}
-   <div class="row">${['docx','xlsx','html'].map((f,i)=>xBtn('adR',['Word (.docx)','Excel (.xlsx)','Web page'][i],{g:i?1:0,d:{f},dis:r.price==null})).join('')}${xBtn('adSv','Save',{dis:r.price==null})}${xTwo('adNew','adNew','Start over','Tap again to clear')}</div></section>`}
+   ${slPick(slOf(a),[...new Set(r.L.filter(l=>!l.pk).map(l=>l.sec))],1)}
+   <div class="row" style="margin-top:12px">${['docx','xlsx','html'].map((f,i)=>xBtn('adR',['Word (.docx)','Excel (.xlsx)','Web page'][i],{g:i?1:0,d:{f},dis:r.price==null})).join('')}${xBtn('adSv','Save',{dis:r.price==null})}${xTwo('adNew','adNew','Start over','Tap again to clear')}</div></section>`}
    ${PX.adds.length?`<section class="panel xpg"><h2>Saved add-on quotes</h2><div class="xlist">${PX.adds.map((x,i)=>`<div class="xli2 r"><span><b>${esc(x.name||'No name')}</b><small>${dTxt(x.d)}, ${php(x.price)}</small></span>${xBtn('adO','Open',{d:{i}})}${xTwo('adx'+i,'adX','Delete','Delete?',{i})}</div>`).join('')}</div></section>`:''}
    ${xNote('How this is worked out',`The bill they pay now already has solar in it, so the home’s real use is worked back from it with the panels at ${f1(S.psh,1)} sun hours and ${f1(S.pr,0)}%. The battery then takes only the spare solar, less 10% lost, never more than it holds or the night needs. Real savings differ with weather, panel age and shade; ask for the inverter app’s monthly kWh when you can.`)}`;
 }
 Object.assign(XA,{
-  adQ(t){const r=adCalc();PX.add.q=Math.max(1,Math.min(32,r.qty+(+t.dataset.d)));xPut()},adNew(){xArm('adNew',()=>{PX.add={};xPut()})},
+  adQ(t){const r=adCalc();PX.add.q=Math.max(1,Math.min(32,r.qty+(+t.dataset.d)));xPut()},adNew(){xArm('adNew',()=>{PX.add=slOf(PX)?{sl:slOf(PX)}:{};xPut()})},
   adSv(){const r=adCalc();PX.adds.unshift({d:ymd(),name:PX.add.name||'',price:r.price,a:structuredClone(PX.add)});PX.adds=PX.adds.slice(0,100);toast('Add-on quote saved');xPut()},adO(t){PX.add=structuredClone(PX.adds[+t.dataset.i].a);xPut();window.scrollTo(0,0)},adX(t){xArm('adx'+t.dataset.i,()=>{PX.adds.splice(+t.dataset.i,1);xPut()})},
   adR(t){const r=adCalc(),a=PX.add,D=adReport(r),n=fname('Battery add-on'+(a.name?' - '+a.name:'')),f=t.dataset.f;try{saveFile(n+'.'+f,f==='docx'?clientDocx(D):f==='xlsx'?clientXlsx(D):clientReport(D))}catch(e){console.error(e);toast('Could not build the file')}}
 });
@@ -11070,7 +11107,8 @@ function adReport(r){
     {h:'What we add',rows:[...(r.swap?[['Hybrid inverter',`${cBrand(r.inv)} (${f1(r.inv.acW/1000,1)} kW)`]]:[]),['Battery',`${r.qty} × ${cBrand(r.bat)} (${f1(r.bat.kwh,2)} kWh each, ${f1(r.qty*r.bat.kwh,1)} kWh total)`]]},
     {h:'What you get',rows:[['Bill with the battery',php(r.b1.bill),N(r.b1.bill)],['Savings per month',php(r.save),N(r.save)],['When the power goes out',`a full battery runs the home for about ${hTxt(r.hrs)} at its average use`]]},
     {h:'Investment',total:true,rows:[['Total investment (VAT Excluded)',php(r.price),N(r.price)],['Payback period',r.pay?`${f1(r.pay/12,1)} years`:'—']]}],
-   scope:[{sec:'Equipment and materials',items:r.L.map(l=>[l.pk?cPart(l):scopeDesc(l.acc?l.desc.split(' — ')[0]:l.desc),`${f1(l.qty,0)} ${l.um}`,l.qty,l.um])},{sec:'Labor',items:[['Installation, settings and testing','1 lot',1,'lot']]}],
+   sl:slOf(a),scope:[...(m=>{const it=l=>[l.pk?cPart(l):scopeDesc(l.acc?l.desc.split(' — ')[0]:l.desc),`${f1(l.qty,0)} ${l.um}`,l.qty,l.um];if(!m)return [{sec:'Equipment and materials',items:r.L.map(it)}];
+     return slScope([...new Set(r.L.map(l=>l.sec))].map(sec=>({sec,items:r.L.filter(l=>l.sec===sec).map(it)})),m)})(slOf(a)),{sec:'Labor',items:[['Installation, settings and testing','1 lot',1,'lot']]}],
    warranty:Object.assign({},W,{rows:W.rows.filter(x=>x[0]!=='Solar panels'&&(r.swap||x[0]!=='Inverter')).map(x=>x[0]==='Manufacturer warranty'?[x[0],r.swap?'For the inverter, battery and other components':'For the battery and other components']:x)}),
    notes:(S.validDays>0?`This quotation is valid for ${Math.round(S.validDays)} days from the date above. `:'')+`Figures are estimates worked out from your present bill and solar size, at ₱${f1(+a.t||S.tariff,2)} per kWh and about ${f1(a.ds??50,0)}% of use in the daytime. Weather and your utility’s fixed charges can make the bill after the battery higher. Actual savings depend on weather, usage and rates. Final design and pricing are subject to a site inspection of your present panels, inverter and wiring.`};
 }

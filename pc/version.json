@@ -1,11 +1,11 @@
 {
-  "version": "8.8.0",
-  "notes": "New 8.8: tick Client has an EV in a quote and the panels, inverter and battery are sized for the charging too, with a recommended setup note for the client. Video (MP4), beside the Client report buttons, makes a short video of that client's own system to save and send. The installation trainer shows electricity moving in the wires. The client report now fits 2 pages, 3 when every extra is switched on. Supplier prices are updated, and more hybrid packages use one 16 kWh battery, so some package prices change. If the price of a saved quote changes, the app shows both prices when you open it.",
+  "version": "9.0.0",
+  "notes": "New 9.0: choose how much of the accessories the client sees, under Accessories the client sees, just above the Client report buttons: the full list, no quantities, or a short list with only Protection, Mounting kit and Wire & conduit. Panels, inverter and battery always stay in full. The 16 kWh Dyness battery now counts with the power its maker allows, about 9.7 kW each in a brownout, so more hybrid quotes say review warnings. Prices and parts do not change.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "f5bef31d1af057f2a5a0d9ae9f53e58d13b84503aa5b17a645e02bcc79d7bdfe"
+      "sha256": "d729c8db4e83a1b7a1483a0237d1d8dd49cbbbf6768653120d28c256877c6e33"
     },
     {
       "name": "SunForgeX-Updater.ps1",
