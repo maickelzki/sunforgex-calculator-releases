@@ -1,5 +1,5 @@
 {
-  "version": "8.4.0",
-  "notes": "New 8.4: Builder now suggests enough batteries for the night, 5 PM to 9 AM. Under the battery picker it shows how many of the battery you picked the client needs, with a note on how it is worked out, and a box for the client's own meter readings at 5 PM and 9 AM. It is a suggestion: package battery counts and prices are the same as 8.3. It also brings 8.3: profit, mobilization, overhead, miscellaneous and labor each have a show or hide button above the Client report buttons. All five start hidden, and your choice is saved with each quote. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "8.6.0",
+  "notes": "New 8.6: a 3D guide to the full solar installation. Pick one of 28 topics, from safety and MC4 plugs to series, parallel, inverter, battery, protection and commissioning, and watch it step by step, with the sources. It is under More, then 3D guide. In the installation trainer, Finish this step for me now takes a wrong cable off and shows what it changed, and the CT clamp arrow follows each inverter maker's manual. The guide is training, not a licence. Prices and sizing are the same as 8.4. Your quotes stay. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
