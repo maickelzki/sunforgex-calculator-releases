@@ -1,11 +1,11 @@
 {
-  "version": "8.6.0",
-  "notes": "New 8.6: a 3D guide to the full solar installation. Pick one of 28 topics, from safety and MC4 plugs to series, parallel, inverter, battery, protection and commissioning, and watch it step by step, with the sources. Open it with the Guide tab at the top. In the installation trainer, Finish this step for me now takes a wrong cable off and shows what it changed, and the CT clamp arrow follows each inverter maker's manual. The guide is training, not a licence. Prices and sizing are the same as 8.4. Your quotes stay.",
+  "version": "8.8.0",
+  "notes": "New 8.8: tick Client has an EV in a quote and the panels, inverter and battery are sized for the charging too, with a recommended setup note for the client. Video (MP4), beside the Client report buttons, makes a short video of that client's own system to save and send. The installation trainer shows electricity moving in the wires. The client report now fits 2 pages, 3 when every extra is switched on. Supplier prices are updated, and more hybrid packages use one 16 kWh battery, so some package prices change. If the price of a saved quote changes, the app shows both prices when you open it.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "1cba0687e0916d8212b91c9a7fc1cd34dac87c69c77343f58360bf228f923add"
+      "sha256": "f5bef31d1af057f2a5a0d9ae9f53e58d13b84503aa5b17a645e02bcc79d7bdfe"
     },
     {
       "name": "SunForgeX-Updater.ps1",
