@@ -1,11 +1,11 @@
 {
-  "version": "9.0.0",
-  "notes": "New 9.0: choose how much of the accessories the client sees, under Accessories the client sees, just above the Client report buttons: the full list, no quantities, or a short list with only Protection, Mounting kit and Wire & conduit. Panels, inverter and battery always stay in full. The 16 kWh Dyness battery now counts with the power its maker allows, about 9.7 kW each in a brownout, so more hybrid quotes say review warnings. Prices and parts do not change.",
+  "version": "9.1.0",
+  "notes": "New 9.1: a Down payment box under the selling price shows what the materials cost you and what to ask for. It starts at 75% and fills in the payment terms on the client report. The 3D presentation and video show only the total. Prices and parts do not change.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "d729c8db4e83a1b7a1483a0237d1d8dd49cbbbf6768653120d28c256877c6e33"
+      "sha256": "c2df7fce42851b4c2618286d8bd608809da6d64155125bc4b3ebdcd303704128"
     },
     {
       "name": "SunForgeX-Updater.ps1",

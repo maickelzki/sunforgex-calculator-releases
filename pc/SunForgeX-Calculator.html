@@ -1009,7 +1009,7 @@ tr:hover td{background:color-mix(in srgb,var(--fill) 7%,var(--surface))}
 .showpn{min-height:0;padding:18px 20px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;max-width:900px;width:100%;margin:0 auto}
 .showtx{flex:0 1 auto;min-height:0;overflow:auto}.showft{margin-top:auto}
 .showtx h2{font:750 clamp(21px,3vw,32px)/1.15 var(--f-head);font-stretch:110%;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
-.sbig{font:850 clamp(44px,7.4vw,78px)/1 var(--f-head);font-stretch:118%;letter-spacing:-.04em;margin:2px 0 8px;color:var(--brand)}
+.sfit{container-type:inline-size;--sz:clamp(44px,7.4vw,78px)}.sfit .sbig{white-space:nowrap;font-size:min(var(--sz),calc(100cqi/(var(--n)*.73)))}.sbig{font:850 clamp(44px,7.4vw,78px)/1 var(--f-head);font-stretch:118%;letter-spacing:-.04em;margin:2px 0 8px;color:var(--brand)}
 .ssub{font-size:clamp(15.5px,1.8vw,19px);line-height:1.45;margin:0;max-width:38em}
 .sbars{display:grid;gap:8px;margin-top:12px}.sbars div{position:relative}.sbars i{display:block;height:30px;border-radius:6px;background:var(--c2)}.sbars .hi i{background:var(--fill)}.sbars span{position:absolute;left:10px;top:5px;font-weight:650;color:var(--ink)}.sbars div:not(.hi) span{color:#141938}
 .slist{list-style:none;margin:0;padding:0}.slist li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line);font-size:15.5px}.slist li:first-child{border-top:0}.slist span{color:var(--muted);text-align:right;flex:none;max-width:42%}
@@ -1020,7 +1020,7 @@ tr:hover td{background:color-mix(in srgb,var(--fill) 7%,var(--surface))}
 .show .ribbox{margin:0;padding:0;border-radius:0}.show .ribmode,.show .ribsee{display:none}.show .ribbox{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px}.show .ribtop{grid-column:2;grid-row:1;margin:0;align-self:end}.show .rib,.show .ribax{grid-column:1}.show .ribkey{grid-column:1/-1}
 .show .rib{height:76px;margin-top:14px;grid-row:1}
 @media (min-width:1000px){.show{grid-template-rows:none;grid-template-columns:minmax(0,1.35fr) minmax(420px,1fr)}.showpn{justify-content:center;padding:40px 48px}.showtx{min-height:300px;display:flex;flex-direction:column;justify-content:center}.showft{margin-top:20px}}
-@media (orientation:landscape) and (max-height:560px){.show{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.showpn{overflow:auto}.showtx{min-height:0}.sbig{font-size:40px}}
+@media (orientation:landscape) and (max-height:560px){.show{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.showpn{overflow:auto}.showtx{min-height:0}.sbig{font-size:40px}.sfit{--sz:40px}}
 @media (prefers-reduced-motion:reduce){.bar7 .bt i,.pbar i{transition:none}}
 @media print{.stage,.ribbox,.figs,.rail,.subnav{display:none!important}}
 
@@ -1355,6 +1355,13 @@ textarea,.field>textarea{field-sizing:content;resize:none;overflow:hidden;min-he
 .cbs{isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cbs .seg{padding:8px 10px}.cbs .seg em{font-style:normal;font-size:12px;font-weight:650;color:var(--muted)}.cbs .seg[aria-pressed=true] em{color:var(--brand)}
 .cbp .hintline{margin:8px 0 0}
 .cbs.sls{grid-template-columns:repeat(3,minmax(0,1fr))}.cbs.sls .seg{grid-column:auto}
+.dpb{margin:16px 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;container-type:inline-size}.dpb h3{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.dpr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(92px,auto);gap:0 12px;align-items:baseline;margin:0 0 9px}.dpr span{font-size:14px}.dpr b{font:700 17px/1.25 var(--f-head)}.dpr em{font:650 15px/1.25 var(--f-head);font-style:normal;text-align:right}.dpr i{grid-column:1/-1;display:block;height:12px;margin-top:4px;border-radius:6px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}.dpr u{display:block;height:100%;border-radius:6px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.dpr.m1 u{background:var(--c2)}.dpr.m2 u{background:var(--solar)}.dpr.m4 b,.dpr.m4 em{color:var(--muted)}
+.dps{margin:10px 0 0;padding:9px 12px;border-radius:11px;font-size:13.5px;line-height:1.4}.dps.ok{background:color-mix(in srgb,var(--ok) 12%,var(--surface))}.dps.bad{background:color-mix(in srgb,var(--bad) 12%,var(--surface))}.dps.ok b{color:var(--ok)}.dps.bad b{color:var(--bad)}
+.dpc{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:12px 0 0}.dpc .field{flex:0 0 auto}.dpk{display:flex;flex-wrap:wrap;gap:8px}.dpb .btn{min-height:44px}.dpb .nudge button{min-height:44px}.dpb .nudge button:disabled{opacity:.4;cursor:default}
+.dpb>.hintline:last-child{margin-bottom:0}
+@media (prefers-reduced-motion:reduce){.dpr u{transition:none}}
 .scb{margin:12px 0 0;max-width:34em}.scb li{padding:5px 0;font-size:14px}
 .cbp{container-type:inline-size}
 @container (max-width:560px){.cbs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.cbs .seg{grid-column:span 2;padding:7px 8px}.cbs .seg:nth-child(n+4){grid-column:span 3}.cbs .seg b{font-size:13.5px}}
@@ -5472,7 +5479,7 @@ savMove(lsGet('spv.state',null));
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='9.0.0';
+const APPV='9.1.0';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV.replace(/\.0$/,'');vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -6887,7 +6894,7 @@ function renderRuleOfThumb(c){
     ${head('Your margin')}
     ${row('Without subcontractor',o=>m(o.price-o.noSub))}
     ${row('<b>With subcontractor</b>',o=>`<b>${m(o.price-o.withSub)}</b>`)}
-    ${S.cbOn!==false?head(cbSet().length?`Cost breakdown (the client sees ${cbNames(cbSet())})`:'Cost breakdown (internal, not on the client report)')+row("Contractor's profit shown",o=>{const x=costSplit(o.price,o.x.bom);return `${php(x.profit)}<br><span class="note">${f1(o.price>0?x.profit/o.price*100:0,1)}% of price</span>`})+row('Overhead, mobilization and 1-year bond',o=>{const x=costSplit(o.price,o.x.bom);return php(x.oh+x.mob+x.bond)}):''}
+    ${S.cbOn!==false?head(cbSet().length?`Cost breakdown (the client report shows ${cbNames(cbSet())})`:'Cost breakdown (internal, not on the client report)')+row("Contractor's profit shown",o=>{const x=costSplit(o.price,o.x.bom);return `${php(x.profit)}<br><span class="note">${f1(o.price>0?x.profit/o.price*100:0,1)}% of price</span>`})+row('Overhead, mobilization and 1-year bond',o=>{const x=costSplit(o.price,o.x.bom);return php(x.oh+x.mob+x.bond)}):''}
     ${head('Payback for the client')}
     ${row('At your selling price',o=>o.pay?`${f1(o.pay/12,1)} yr`:'—')}
     ${row('At your cost (with subcontractor)',o=>o.x.payMo?`${f1(o.x.payMo/12,1)} yr`:'—')}
@@ -6895,6 +6902,7 @@ function renderRuleOfThumb(c){
   const worst=cols.length?Math.min(...cols.map(o=>o.price-o.withSub)):0;
   return stepBox(4,'Price',mk?`<span class="pill info">cost + ${f1(S.pkMarkup,0)}%</span>`:'<span class="pill info">kW × your ₱ per watt</span>',`
    ${cols.length?priceHero(cols,mk):'<p class="note" style="margin:0 0 12px">No setup to price yet. Enter the client bills first.</p>'}
+   ${cols.length?dpBox(cols[cols.length-1].x):''}
    <div class="row"><div class="field"><label for="pkMethod4">Price to the client</label><select id="pkMethod4" data-s="pkMethod"><option value="rate" ${!mk?'selected':''}>Package kW × ₱ per watt (your Excel)</option><option value="markup" ${mk?'selected':''}>Cost + markup</option></select></div>
    ${mk?`<div class="field"><label for="pkMarkup4">Markup on cost (%)</label><input id="pkMarkup4" type="number" min="0" step="1" value="${S.pkMarkup}" data-k="pkMarkup"></div>`:`${has('Grid-Tie')?`<div class="field"><label for="rateGrid">Grid-Tie ₱ per watt</label><input class="yellow" id="rateGrid" type="number" min="0" step="0.5" value="${S.rateGrid}" data-k="rateGrid"></div>`:''}
    ${has('Hybrid')?`<div class="field"><label for="rateHyb">Hybrid ₱ per watt</label><input class="yellow" id="rateHyb" type="number" min="0" step="0.5" value="${S.rateHyb}" data-k="rateHyb"></div>`:''}`}</div>
@@ -6910,13 +6918,13 @@ function renderRuleOfThumb(c){
    <div class="row"><div class="field"><label for="tgtMargin">Target profit margin (% of price)</label><input id="tgtMargin" type="number" min="0" max="60" step="1" value="${S.tgtMargin}" data-k="tgtMargin"></div>
    <div class="field"><label for="minMargin">Minimum margin over parts, before paying the subcontractor (% of price)</label><input id="minMargin" type="number" min="0" max="60" step="1" value="${S.minMargin??DEF.minMargin}" data-k="minMargin"></div>
    <div class="field"><label for="maxPay">Longest payback the client will accept (years)</label><input id="maxPay" type="number" min="1" max="15" step="0.5" value="${S.maxPay}" data-k="maxPay"></div></div>
-   <div class="row" style="margin-top:6px"><label class="note"><input type="checkbox" id="cbOn" ${S.cbOn!==false?'checked':''}> <b>Use the cost breakdown</b> (client reports then end with the total contract price; pick which costs the client sees above the Client report buttons)</label></div>
+   <div class="row" style="margin-top:6px"><label class="note"><input type="checkbox" id="cbOn" ${S.cbOn!==false?'checked':''}> <b>Use the cost breakdown</b> (client reports then end with the total contract price; pick which costs the report shows above the Client report buttons)</label></div>
    ${S.cbOn!==false?`<div class="row"><div class="field"><label for="cbProfit">Contractor's profit (% of direct cost)</label><input id="cbProfit" type="number" min="0" max="50" step="0.5" value="${S.cbProfit}" data-k="cbProfit"></div>
    <div class="field"><label for="cbOh">Overhead and miscellaneous, together (%)</label><input id="cbOh" type="number" min="0" max="50" step="0.5" value="${S.cbOh}" data-k="cbOh"></div>
    <div class="field"><label for="cbMisc">Miscellaneous, out of that (%)</label><input id="cbMisc" type="number" min="0" max="50" step="0.5" value="${S.cbMisc}" data-k="cbMisc"></div>
    <div class="field"><label for="cbMob">Mobilization / demobilization (%)</label><input id="cbMob" type="number" min="0" max="10" step="0.5" value="${S.cbMob}" data-k="cbMob"></div>
    <div class="field"><label for="cbBond">1-year bond and repair fund (%)</label><input id="cbBond" type="number" min="0" max="15" step="0.5" value="${S.cbBond}" data-k="cbBond"></div></div>
-   <p class="note" style="margin:4px 0 10px">Your margin (selling price minus cost) is split into these lines. The client sees a line only when you switch it on above the Client report buttons. The total contract price stays your selling price. Your equipment and materials cost and the bond never get a line. The default shares follow DPWH rules for projects up to ₱5 million (D.O. 197 s.2016, kept in D.O. 30 s.2025): contractor's profit 10% and overhead, contingencies and miscellaneous 15% of direct cost, with mobilization at most 1%. The 1-year bond is taken out of the 15%, because DPWH counts the one-year warranty bond premium as overhead. Miscellaneous is 1%, the top of the 0.5% to 1% range in DPWH D.O. 29 s.2011, and the rest of the 14% is overhead. It is set to 4% of direct cost: about 1% for the bond itself plus 3% kept for maintenance and repairs during the warranty, taken out of contractor's profit (7% instead of 10%). Contractors usually set aside 2–4% of job revenue for warranty work, and 3% of direct cost is about 2–3% of your price. When your margin is smaller than the shares add up to, every line shrinks in the same proportion; any margin above them shows as profit.</p>`:''}
+   <p class="note" style="margin:4px 0 10px">Your margin (selling price minus cost) is split into these lines. The client report shows a line only when you switch it on above the Client report buttons. The 3D presentation and the video never show these lines. The total contract price stays your selling price. Your equipment and materials cost and the bond never get a line. The default shares follow DPWH rules for projects up to ₱5 million (D.O. 197 s.2016, kept in D.O. 30 s.2025): contractor's profit 10% and overhead, contingencies and miscellaneous 15% of direct cost, with mobilization at most 1%. The 1-year bond is taken out of the 15%, because DPWH counts the one-year warranty bond premium as overhead. Miscellaneous is 1%, the top of the 0.5% to 1% range in DPWH D.O. 29 s.2011, and the rest of the 14% is overhead. It is set to 4% of direct cost: about 1% for the bond itself plus 3% kept for maintenance and repairs during the warranty, taken out of contractor's profit (7% instead of 10%). Contractors usually set aside 2–4% of job revenue for warranty work, and 3% of direct cost is about 2–3% of your price. When your margin is smaller than the shares add up to, every line shrinks in the same proportion; any margin above them shows as profit.</p>`:''}
    <p class="note" style="margin:4px 0 10px">PH subcontractor labor averages about ₱6,000–10,000 per kWp (crew, supervision, commissioning). Enter 0 if your own team installs.</p>
    <div class="row">${has('Grid-Tie')?`<div class="field"><label for="subManGrid">Grid-Tie subcontractor, whole price (₱)</label><input id="subManGrid" type="number" min="0" step="1000" inputmode="numeric" placeholder="auto: ${php(g?Math.round(g.kwp*S.subRate):0)}" value="${S.subManGrid==null?'':S.subManGrid}" data-k="subManGrid"></div>`:''}
    ${has('Hybrid')?`<div class="field"><label for="subManHyb">Hybrid subcontractor, whole price (₱)</label><input id="subManHyb" type="number" min="0" step="1000" inputmode="numeric" placeholder="auto: ${php(c.hyb?Math.round(c.kwp*S.subRate):0)}" value="${S.subManHyb==null?'':S.subManHyb}" data-k="subManHyb"></div>`:''}</div>
@@ -6935,7 +6943,7 @@ function qeTail(c,g){
    ${cbPick(sellPrice(c),c.bom)}
    ${slPick(slOf(S.px),slNames(c.bom.lines))}
    <div class="dlrow" style="margin-top:12px"><b>Client report</b><button class="btn" data-act="exportClientDocx">Word (.docx)</button><button class="btn ghost" data-act="exportClientXlsx">Excel (.xlsx)</button><button class="btn ghost" data-act="exportClientHtml">Web page (print / PDF)</button>${vidRow()}${(h=>h?`<a class="btn ghost" href="${esc(h)}" target="_blank" rel="noopener" data-email="1">Email summary</a>`:'')(emailHref(c))}</div>
-   <p class="note" style="margin:6px 0 0"><b>What the client sees.</b> The client report shows the system, savings, payback, total investment (the selling price above) and scope of work${(m=>m==='n'?', with only the group names of the accessories':m==='q'?', without the quantities of the accessories':'')(slOf(S.px))}. Panels, inverter and battery are always in full, and your own parts list never changes. ${cbSet().length?`You also show ${cbNames(cbSet())}. It`:'It'} never includes unit prices, suppliers, ${cbSet().some(d=>d[0]==='l')?'':'the subcontractor fee, '}price warnings or anything ${cbSet().length?'else ':''}internal. Word and Excel files open on phones and computers and can be printed or emailed as they are.</p>`;
+   <p class="note" style="margin:6px 0 0"><b>What the client sees.</b> The client report shows the system, savings, payback, total investment (the selling price above) and scope of work${(m=>m==='n'?', with only the group names of the accessories':m==='q'?', without the quantities of the accessories':'')(slOf(S.px))}. Panels, inverter and battery are always in full, and your own parts list never changes. ${(t=>t?'It has your payment terms, but never what the materials cost you. ':'')(payTermsOf())}${cbSet().length?`You also show ${cbNames(cbSet())}. It`:'It'} never includes unit prices, suppliers, ${cbSet().some(d=>d[0]==='l')?'':'the subcontractor fee, '}price warnings or anything ${cbSet().length?'else ':''}internal. Word and Excel files open on phones and computers and can be printed or emailed as they are.</p>`;
 }
 /* 6.2.5: which system Savings shows (Hybrid, Grid-Tie or Off-Grid); nothing until one is picked */
 const SYSV={hyb:['Hybrid','with battery backup'],grid:['Grid-Tie','no battery'],off:['Off-Grid','no utility power']};
@@ -7567,7 +7575,7 @@ function renderBuild(){
   </section>
   <section class="panel"><h2>Quotes</h2>
     <div class="row"><div class="field" style="flex:1 1 220px"><label for="qn">Quote name</label><input id="qn" type="text" data-s="quoteName" value="${esc(P.quoteName)}" placeholder="${esc(P.client||'e.g. Reyes 5.8 kWp hybrid')}" style="width:100%"></div><button class="btn sm" data-act="saveQuote">Save quote</button></div>
-    <div class="row" style="margin-top:10px"><div class="field" style="flex:1 1 260px"><label for="qpt">Payment terms (shown on the client report)</label><input id="qpt" type="text" data-s="payTerms" value="${esc(P.payTerms)}" placeholder="e.g. your down payment and progress billing schedule" style="width:100%"></div>
+    <div class="row" style="margin-top:10px"><div class="field" style="flex:1 1 260px"><label for="qpt">Payment terms (shown on the client report)</label><textarea id="qpt" rows="2" data-xf="dpt:x" data-xt="s" placeholder="none on the report" style="width:100%;display:block">${esc(payTermsOf())}</textarea><small class="xsubt">${dpOf().own?'Your own words. They stay for every quote until you change them.':'Set by the down payment in Savings, Price. Type here to use your own words for every quote.'}</small></div>
       <div class="field" style="flex:1 1 260px"><label for="qw">Warranty (shown on the client report)</label><input id="qw" type="text" data-s="warranty" value="${esc(P.warranty)}" placeholder="e.g. panel, inverter, battery and workmanship years" style="width:100%"></div>
       <div class="field" style="flex:0 1 120px"><label for="qv">Valid for (days)</label><input id="qv" type="number" min="0" step="1" value="${P.validDays}" data-k="validDays"></div></div>
     ${P.quotes.length?`<div class="tablebox" style="margin-top:12px;max-height:none"><table><thead><tr><th>No.</th><th>Name</th><th>Status</th><th>Saved</th><th class="r">Array</th><th class="r">Total</th><th class="r">Payback</th><th></th></tr></thead><tbody>${P.quotes.map((q,i)=>`<tr><td class="num">${esc(q.no||'—')}</td><td class="wrap"><b>${esc(q.name)}</b>${q.from?` <span class="note">from ${esc(q.from)}</span>`:''}</td><td><select data-qstat="${i}" aria-label="Quote status">${QSTAT.map(x=>`<option value="${x}" ${(q.status||'draft')===x?'selected':''}>${x}</option>`).join('')}</select> ${duePill(q)}</td><td>${esc(q.date)}</td><td class="r num">${f1(q.kwp,2)} kWp</td><td class="r num">${php(q.total)}</td><td class="r num">${q.pay?f1(q.pay/12,1)+' yr':'—'}</td><td>${wonBtn(q)}<button class="btn ghost sm" data-act="loadQuote" data-i="${i}">Load</button> <button class="btn ghost sm" data-act="dupQuote" data-i="${i}" title="Copy as a new draft to revise">Duplicate</button> <button class="btn danger sm" data-act="delQuote" data-i="${i}">${armed('delQuote'+i)?'Tap again to delete':'Delete'}</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note" style="margin:10px 0 0">No saved quotes yet. Quotes are stored in this browser.</p>'}
@@ -8320,7 +8328,7 @@ function renderAbout(){
 }
 
 /* ============================ HELP, YOUR DATA, SETTINGS ============================ */
-const APPVER='2026-12-25g';
+const APPVER='2026-12-25h';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -8945,7 +8953,7 @@ const floorOf=c=>{const k=matOf(c),m=Math.min(60,Math.max(0,+S.minMargin||0)),g=
 const withFloor=(raw,c)=>{const fl=floorOf(c);return raw<fl?{price:fl,raw,floored:true}:{price:raw,raw,floored:false}};
 const batKeepKey=()=>JSON.stringify([S.bills,S.sizeKw,S.recPhase,S.dayShare,S.batRule,...(evKey()?[evKey()]:[])]);
 /* called after a saved quote is put back into S: marks one saved before 8.2 */
-function batKeepLoad(snap){S.batKeep=!snap||!('batKeep' in snap)?batKeepKey():snap.batKeep||null}
+function batKeepLoad(snap){dpLoad();S.batKeep=!snap||!('batKeep' in snap)?batKeepKey():snap.batKeep||null}
 /* what to say when a quote from before 8.2 opens with another price or with a battery that does not fit */
 function batKeepSay(q){
   if(!q||!q.snap)return '';const c=('view' in q?q.view==='grid'&&gridCalc(S).c:xView())||cur(),p=sellPrice(c);
@@ -8997,7 +9005,7 @@ function costSplit(price,bom){
   return {mat,lab,mob,bond,oh,misc,ovh:oh-misc,profit:P-mat-lab-mob-bond-oh,total:P,cost,margin:G};
 }
 /* 8.3 (Ronald 2026-12-24): he picks, quote by quote, which of his five costs the client sees. All hidden until he taps one, and hidden again for a new client.
-   Kept in S.px.cb, so it is saved with the quote. One list feeds every client output: report (web page, Word, Excel), packages and options, quote file, presentation, email.
+   Kept in S.px.cb, so it is saved with the quote. One list feeds every client output: report (web page, Word, Excel), packages and options, quote file, email. Not the 3D presentation or the video: those show the total only (9.1).
    Only the lines he shows are written into a file. The rest is said in words, without its figure: a client can still subtract, and the panel tells him so. */
 const CBL=[['p','Profit',"Contractor's profit",'profit'],['m','Mobilization','Mobilization / demobilization','mob'],['o','Overhead','Overhead','ovh'],['x','Misc.','Miscellaneous expenses','misc'],['l','Labor','Direct labor','lab']];
 const cbSet=()=>{const o=S.px&&S.px.cb;return S.cbOn!==false&&o&&typeof o==='object'?CBL.filter(d=>o[d[0]]===true):[]};
@@ -9008,8 +9016,8 @@ const cbRows=(price,bom)=>{const r=cbLines(price,bom);return r.length?[...r,[CB_
 function cbPick(price,bom,all){
   if(!(price>0)||!bom)return '';
   const x=costSplit(price,bom),on=cbSet(),K=on.map(d=>d[0]),L=on.filter(d=>x[d[3]]>0),zero=on.filter(d=>!(x[d[3]]>0)),rest=price-L.reduce((a,d)=>a+x[d[3]],0);
-  const say=!L.length?'The client sees only the total price.':`The client sees ${cbNames(L)}, then the total. The other ${php(rest)} gets no line, but a client can work it out by subtracting.${L.length===5?' With all five on, that is about what the parts cost you.':''}${K.includes('l')&&x.lab>0?' Labor is what you pay the subcontractor.':''}`;
-  return `<div class="cbp"><b id="cbpL">Costs the client sees</b><div class="cbs" role="group" aria-labelledby="cbpL">${CBL.map(d=>{const v=K.includes(d[0]);return `<button type="button" class="seg" data-xa="cb" data-k="${d[0]}" aria-pressed="${v}"><b>${d[1]}</b><small>${php(x[d[3]])}</small><em>${v?x[d[3]]>0?'Shown':'No line':'Hidden'}</em></button>`}).join('')}</div>
+  const say=!L.length?'The client report shows only the total price.':`The client report shows ${cbNames(L)}, then the total. The 3D presentation and the video show only the total. The other ${php(rest)} gets no line, but a client can work it out by subtracting.${L.length===5?' With all five on, that is about what the parts cost you.':''}${K.includes('l')&&x.lab>0?' Labor is what you pay the subcontractor.':''}`;
+  return `<div class="cbp"><b id="cbpL">Costs on the client report</b><div class="cbs" role="group" aria-labelledby="cbpL">${CBL.map(d=>{const v=K.includes(d[0]);return `<button type="button" class="seg" data-xa="cb" data-k="${d[0]}" aria-pressed="${v}"><b>${d[1]}</b><small>${php(x[d[3]])}</small><em>${v?x[d[3]]>0?'Shown':'No line':'Hidden'}</em></button>`}).join('')}</div>
    <p class="hintline" role="status">${say}${zero.length?` ${cbNames(zero).replace(/^./,c=>c.toUpperCase())} ${zero.length>1?'are':'is'} ₱0 now, so ${zero.length>1?'they get':'it gets'} no line.`:''}${all&&L.length?' Each option lists its own amounts.':''}</p></div>`;
 }
 /* 9.0 (Ronald 2026-12-25: "only the main equipment is the detailed and the rest are Protection, Mounting Kit, Wire & Conduit only"): how much of the accessories the client sees.
@@ -9028,6 +9036,40 @@ function slPick(m,names,add){
   const say=m==='n'?`The client sees the ${add?'battery and inverter':'panels, inverter and battery'} in full, then only ${names.length?names.slice(0,-1).join(', ')+(names.length>1?' and ':'')+names[names.length-1]:'the group names'}.`:m==='q'?'The client sees each accessory and its size, but not how many or how long.':'The client sees every accessory with its size and count.';
   return `<div class="cbp"><b id="slpL">Accessories the client sees</b><div class="cbs sls" role="group" aria-labelledby="slpL">${SLM.map(([k,t,d])=>`<button type="button" class="seg" data-xa="sl" data-k="${k}"${add?' data-add="1"':''} aria-pressed="${m===k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
    <p class="hintline" role="status">${say}${m?' New clients start with this choice.':''}</p></div>`;
+}
+/* 9.1 (Ronald 2026-12-25: "make it 75% downpayment and 25% on delivery of materials and commissioning", "add an option where the material cost is the % of the total selling cost. so i could see how much i could ask for downpayment. make it possible for me to adjust it too"):
+   the down payment is a % of the selling price and writes the client's payment terms by itself, so the two always agree.
+   S.px.dp = {p: %, show} is saved with the quote; no p = his usual % (PX.dp, else 75). show: false = not on the report, 'old' = a quote saved before 9.1, whose report stays as it was.
+   Words he types himself in S.payTerms win over it. The material cost (matOf) is only drawn on his own screen and is never handed to a report. */
+const DP0=75;
+const dpP=v=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&isFinite(+v)&&+v>=0&&+v<=100?Math.round(+v*10)/10:null;
+const dpRest=p=>Math.round((100-p)*10)/10;
+const dpText=p=>[p>0?`${p}% down payment`:'',p<100?`${dpRest(p)}% on delivery of materials and commissioning`:''].filter(Boolean).join(', ');
+/* the same terms typed by hand count as the automatic ones: returns their % */
+function dpRead(t){const m=/^(\d{1,3}(?:\.\d)?)\s*%\s*down\s?payment\s*[,;]?\s*(?:and\s+)?(\d{1,3}(?:\.\d)?)\s*%\s*(?:up)?on\s+delivery\s+of\s+(?:the\s+)?materials\s*(?:and|&)\s*commissioning\s*\.?$/i.exec(String(t||'').trim());return m&&Math.abs(+m[1]+ +m[2]-100)<.01?dpP(m[1]):null}
+const dpRaw=()=>{const o=S.px&&S.px.dp;return o&&typeof o==='object'?o:{}};
+const dpStd=()=>dpP(PX.dp)??DP0;
+function dpOf(){const o=dpRaw(),typed=String(S.payTerms||'').trim(),t=dpRead(typed),own=typed&&t==null?typed:'';
+  return {p:dpP(o.p)??t??dpStd(),own,on:!own&&(o.show==='old'?t!=null:o.show!==false),old:o.show==='old',t}}
+/* the monthly payment example has its own down payment: when both are on a report, the terms say which is which */
+const dpInst=c=>{const x=S.px&&S.px.inst;return !dpOf().own&&xOn('inst')&&!!(x&&x.show)&&!!instCalc(c,x.k==='bank'?'bank':'own')};
+const payTermsOf=()=>{const d=dpOf();return d.own||(d.on?dpText(d.p):'')};
+/* a saved quote opened again (or worked on without loading it): one from before 9.1 keeps the report it had */
+function dpLoad(){if(!S.px||typeof S.px!=='object')S.px={};if(!S.px.dp||typeof S.px.dp!=='object')S.px.dp={show:'old'}}
+function dpSet(p){const d=dpOf(),o={...dpRaw()};if(p==null)delete o.p;else o.p=p;if(o.show==='old'&&d.on)delete o.show;S.px=S.px||{};S.px.dp=o}
+function dpSum(price,mat,p){const P=Math.round(price),M=Math.round(mat),down=Math.round(P*p/100);let need=5;while(need<100&&Math.round(P*need/100)<M)need+=5;return {P,M,p,down,bal:P-down,left:down-M,mp:P>0?M/P*100:0,need}}
+function dpBox(c){
+  const price=sellPrice(c),mat=matOf(c);if(!(price>0)||!(mat>0))return '';
+  const d=dpOf(),r=dpSum(price,mat,d.p),sub=Math.round(subOf(c)*(c.bom.vat>0?1.12:1)),lab=c.bom.lines.some(l=>l.id==='lab'&&l.total>0),est=c.bom.unpriced.length,w=v=>Math.min(100,Math.max(0,v)).toFixed(2)+'%',ok=r.left>=0;
+  const row=(k,l,pc,v,bar)=>`<div class="dpr ${k}"><span>${l}</span><b>${f1(pc,1)}%</b><em>${php(v)}</em>${bar?`<i><u style="width:${w(pc)}"></u></i>`:''}</div>`;
+  return `<div class="dpb" role="group" aria-labelledby="dpL"><h3 id="dpL">Down payment <span class="pill mute">material cost: only you see this</span></h3>
+   ${row('m1','Materials cost you',r.mp,r.M,1)}${row('m2','Down payment',r.p,r.down,1)}${row('m4','Balance',dpRest(r.p),r.bal)}
+   <p class="dps ${ok?'ok':'bad'}" role="status">${ok?`<b>The down payment covers the materials.</b> ${r.left>0?`${php(r.left)} is left over${sub>0?`, toward the subcontractor’s ${php(sub)}`:''}.`:'Nothing is left over.'}`:`<b>The down payment is ${php(-r.left)} short of the materials.</b> ${r.need}% would cover them.`}</p>
+   <div class="dpc"><div class="field"><label for="dpP">Down payment, % of the price</label><div class="nudge"><button type="button" data-xa="dpN" data-d="-1" aria-label="5% less"${r.p<=0?' disabled':''}>−</button><input class="yellow" id="dpP" type="number" min="0" max="100" step="any" inputmode="decimal" value="${r.p}" data-xf="px:dp.p" data-xt="n"><button type="button" data-xa="dpN" data-d="1" aria-label="5% more"${r.p>=100?' disabled':''}>+</button></div></div>
+    <div class="dpk">${r.need!==r.p?`<button type="button" class="btn ${ok?'ghost ':''}sm" data-xa="dpC" data-v="${r.need}">Just cover the materials: ${r.need}%</button>`:''}${r.p!==(d.t??dpStd())?`<button type="button" class="btn ghost sm" data-xa="dpU">Start every new client at ${r.p}%</button>`:''}</div></div>
+   ${d.own?`<p class="hintline">The client report shows the payment terms you typed: “${esc(d.own)}”.</p><p class="row" style="margin:6px 0 0"><button type="button" class="btn ghost sm" data-xa="dpA">Use ${r.p}% and ${dpRest(r.p)}% instead</button></p>`
+     :xf('dpS','Payment terms on the client report','px:dp.show',d.on,{t:'b',sub:(d.on?'':d.old?'Off, because this quote was saved without them. It would say: ':'Off. It would say: ')+esc(dpText(r.p))})}
+   <p class="hintline">Materials are the panels, inverter${c.hyb&&c.bq&&c.bq.qty>0?', battery':''}, protection, mounting and wiring at your part prices, ${c.bom.vat>0?'with 12% VAT':'with no VAT added'}${lab?', plus the labor and permits you typed':''}. The subcontractor is not in it.${est?` ${est===1?'One main part has':est+' main parts have'} an estimated price.`:''}</p></div>`;
 }
 const CP_LABEL='Total contract price (VAT Excluded), includes all equipment and materials';
 const cpRow=price=>[CP_LABEL,php(price),{n:Math.round(price||0),fmt:'php'}];
@@ -9066,7 +9108,7 @@ function clientData0(){
       {h:'What you save',rows:[['Solar coverage',`about ${f1(c.coverage,0)}% of your monthly use (${f1(c.consumed,0)} of ${f1(c.kwhMo,0)} kWh)`],['Still from the grid',`about ${f1(c.imported,0)} kWh per month${hybrid?' (evening and night use beyond the battery)':' (evening and night, when the sun is down)'}`,N(c.imported,'kwh')],...(credit?[['Net-metering credit (part of your savings)',`about ${php(credit)} a month for ${f1(c.exported,0)} kWh sent to the grid`]]:[]),['Savings per month',php(c.saveMo),N(c.saveMo,'php')],['Savings per year',php(c.saveYr),N(c.saveYr,'php')],[BAFTER(c),php(c.newBill),N(c.newBill,'php')]]},
       {h:'Investment',total:true,rows:[['Total investment (VAT Excluded)',php(CP),N(CP,'php')],['Payback period',payC?`${f1(payC/12,1)} years (about ${f1(payC,0)} months)`:'—'],...cbRows(CP,c.bom),...(S.cbOn!==false&&CP>0?[cpRow(CP)]:[])]},
       ...(()=>{const vd=Math.max(0,Math.round(+P.validDays||0)),until=vd?new Date(qBase.getTime()+vd*864e5).toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}):'';
-        const r=[];if(P.curNo)r.push(['Quote number',P.curNo]);if(until)r.push(['Valid until',until+` (${vd} days)`]);if((P.payTerms||'').trim())r.push(['Payment terms',P.payTerms.trim()]);
+        const r=[];if(P.curNo)r.push(['Quote number',P.curNo]);if(until)r.push(['Valid until',until+` (${vd} days)`]);const pt=payTermsOf();if(pt)r.push([dpInst(c)?'Payment terms, if not paying monthly':'Payment terms',pt]);
         return r.length?[{h:'Quote details and terms',rows:r}]:[]})()
     ],
     scope:slScope(Object.keys(grp).map(sec=>({sec,items:grp[sec].map(l=>[sec==='Main equipment'?cPart(l):scopeDesc(l.acc?l.desc.split(' — ')[0]:l.desc),`${f1(l.qty,0)} ${l.um}`,l.qty,l.um])})),slOf(P.px)),
@@ -9215,6 +9257,7 @@ function nextQuoteNo(){const d=new Date(),ymd=String(d.getFullYear()).slice(2)+S
 function saveQuote(){
   const c=cur();const name=(S.quoteName||S.client||'').trim();
   if(!name){toast('Give the quote a name first');return}
+  S.px={...S.px,dp:{...dpRaw(),p:dpOf().p}};
   const snap={};QKEYS.forEach(k=>snap[k]=structuredClone(S[k]));snap.lines=structuredClone(S.lines);
   const now=new Date(),no=nextQuoteNo();
   S.quotes.unshift({no,status:'draft',iso:now.toISOString(),valid:Math.max(0,Math.round(+S.validDays||0)),name,date:now.toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}),kwp:c.kwp,total:c.bom.grand,pay:c.payMo,price:sellPrice(xView()||c),view:sysV(),snap});
@@ -10051,7 +10094,7 @@ function pkTable(kind,list){
    ${rfPk(c)}
    ${factRow([['Harvest a month',f1(c.genMo,0)+' kWh',php(c.genMo*S.tariff)+' at ₱'+f1(S.tariff,2)],['Saved a month',php(c.saveMo)],['Bill with solar',php(c.newBill),f1(c.imported,0)+' kWh from the grid'],['Breakers and wiring',esc(PK_ACC_LABEL[p.acc].replace(/ \(.*/,''))]])}
    <div class="row" style="margin-top:12px;align-items:center">${pkPill(p)}<span style="flex:1"></span><button class="btn" data-act="usePkg" data-kind="${kind}" data-i="${i}">Use in builder</button><button class="btn ghost" data-act="savePkg" data-kind="${kind}" data-i="${i}">Save</button>${mine?`<button class="btn ghost" data-act="pkReset" data-kind="${kind}" data-t="${p.id}">Back to auto</button>`:''}</div>
-   ${fold7('pkint','Your numbers',`margin ${php(p.margin)}`,`<p class="hintline" style="margin:0 0 8px">Internal. Never in the client report.</p>${factRow([['Your cost',php(p.cost),'materials, labor and subcontractor'+(S.vat?', incl. VAT':'')],['Margin',m(p.margin),p.price>0?f1(p.margin/p.price*100,0)+'% of price':''],['Part prices',`<span class="pill ${b.est||b.cls?'warn':'ok'}">${b.est||b.cls?'confirm quotes':'all listed'}</span>`,pkBasisTxt(b)]])}`)}
+   ${fold7('pkint','Your numbers',`margin ${php(p.margin)}`,`<p class="hintline" style="margin:0 0 8px">Internal. Never in the client report.</p>${factRow([['Your cost',php(p.cost),'materials, labor and subcontractor'+(S.vat?', incl. VAT':'')],['Margin',m(p.margin),p.price>0?f1(p.margin/p.price*100,0)+'% of price':''],...(r=>r?[['Materials',php(r.M),f1(r.mp,1)+'% of price'],[`Down payment ${r.p}%`,php(r.down),r.left>=0?php(r.left)+' over the materials':`<span style="color:var(--bad)">${php(-r.left)} short of the materials</span>`]]:[])(p.price>0&&p.mat>0?dpSum(p.price,p.mat,dpOf().p):null),['Part prices',`<span class="pill ${b.est||b.cls?'warn':'ok'}">${b.est||b.cls?'confirm quotes':'all listed'}</span>`,pkBasisTxt(b)]])}`)}
   </div>`;
 }
 
@@ -10106,7 +10149,7 @@ function showGo(d){
   const v=SHW.v,L=slides(v),i=SHW.i=Math.max(0,Math.min(L.length-1,SHW.i+d)),x=L[i];playStop();
   Object.assign(TM,{mode:x.rib==='yr'?'yr':'day',out:!!x.out,bare:!!x.bare});if(x.rib==='yr')TM.yr=0;
   stEl('showdots').innerHTML=L.map((_,k)=>`<i class="${k===i?'on':k<i?'past':''}"></i>`).join('');stEl('showB').disabled=i===0;stEl('showN').hidden=i===L.length-1;
-  const inv=x.price!=null?(SHW.rev?`<p class="sbig">${php(x.price)}</p><p class="ssub">Total investment, VAT excluded. Includes all equipment and materials.${S.validDays>0?` This price is valid for ${Math.round(S.validDays)} days and can change with the location.`:''}</p>${(r=>r.length?`<ul class="slist scb">${r.map(q=>`<li><b>${q[0]}</b><span>${q[1]}</span></li>`).join('')}<li><b>${CB_REST}</b><span>in the total</span></li></ul>`:'')(cbLines(x.price,v.c.bom))}`:`<button type="button" class="btn big" id="showP">Show the price</button>`)+(BIZ.name||BIZ_LINES.length?`<p class="scont">${[`<b>${esc(BIZ.name)}</b> ${esc(BIZ.tag)}`,[BIZ.mobile,BIZ.landline].filter(Boolean).map(esc).join(', '),[BIZ.email,BIZ.facebook&&'Facebook '+BIZ.facebook].filter(Boolean).map(esc).join(', ')].filter(x=>x.replace(/<[^>]*>/g,'').trim()).join('<br>')}</p>`:''):'';
+  const inv=x.price!=null?(SHW.rev?`<div class="sfit"><p class="sbig" style="--n:${php(x.price).length}">${php(x.price)}</p></div><p class="ssub">Total investment, VAT excluded. Includes all equipment and materials.${S.validDays>0?` This price is valid for ${Math.round(S.validDays)} days and can change with the location.`:''}</p>`:`<button type="button" class="btn big" id="showP">Show the price</button>`)+(BIZ.name||BIZ_LINES.length?`<p class="scont">${[`<b>${esc(BIZ.name)}</b> ${esc(BIZ.tag)}`,[BIZ.mobile,BIZ.landline].filter(Boolean).map(esc).join(', '),[BIZ.email,BIZ.facebook&&'Facebook '+BIZ.facebook].filter(Boolean).map(esc).join(', ')].filter(x=>x.replace(/<[^>]*>/g,'').trim()).join('<br>')}</p>`:''):'';
   stEl('showtx').innerHTML=`<h2>${esc(x.t)}</h2>${x.b?`<p class="sbig">${esc(x.b)}</p>`:''}${x.s?`<p class="ssub">${esc(x.s)}</p>`:''}${x.bars?`<div class="sbars"><div><i style="width:100%"></i><span>Now ${php(x.bars[0])}</span></div><div class="hi"><i style="width:${Math.max(1.2,x.bars[1]/x.bars[0]*100).toFixed(1)}%"></i><span>With solar ${php(x.bars[1])}</span></div></div>`:''}${x.n?`<p class="snote">${esc(x.n)}</p>`:''}${x.li?`<ul class="slist">${x.li.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>`:''}${inv}`;
   const sp=stEl('showP');if(sp)sp.onclick=()=>{SHW.rev=true;showGo(0);stEl('showB').focus()};
   stEl('showrib').hidden=!x.rib;STV=v;if(STG)STG.focus(x.z||'all');ribbon();
@@ -10138,7 +10181,7 @@ function pxLoad(){const v=lsGet('spv.plus',{})||{};for(const k of Object.keys(PX
   for(const j of PX.jobs){for(const k of ['kwp','acKw','batKwh','price','sub'])j[k]=N(j[k]);for(const k of ['mo','gen','used'])j.save[k]=N(j.save[k]);j.parts=j.parts.filter(p=>p&&['pan','inv','bat'].includes(p.k));for(const p of j.parts)p.qty=N(p.qty);j.bom=j.bom.filter(l=>l&&id.test(l.id));for(const l of j.bom){l.qty=N(l.qty);l.est=N(l.est);l.d=String(l.d||'')}
     for(const k of ['maint','cost'])if(!Array.isArray(j[k]))j[k]=[];for(const k of ['harv','ord','rec','comm','app'])if(!j[k]||typeof j[k]!=='object')j[k]={}}
   for(const k of Object.keys(PX.visits))if(!PX.visits[k]||!id.test(PX.visits[k].id))delete PX.visits[k];
-  PX.adds=PX.adds.filter(a=>a&&a.a&&typeof a.a==='object');for(const k of Object.keys(PX.fu))if(!PX.fu[k]||!Array.isArray(PX.fu[k].log))PX.fu[k]={log:[]};if(!S.px||typeof S.px!=='object')S.px={}}
+  PX.adds=PX.adds.filter(a=>a&&a.a&&typeof a.a==='object');for(const k of Object.keys(PX.fu))if(!PX.fu[k]||!Array.isArray(PX.fu[k].log))PX.fu[k]={log:[]};if(!S.px||typeof S.px!=='object')S.px={};if((S.curNo||S.px.sign)&&!S.px.dp)dpLoad()}
 pxLoad();
 const pxSave=()=>lsSet('spv.plus',PX);
 /* the list in Help > Extra tools: key, name, where it shows */
@@ -10276,7 +10319,13 @@ function evCard(c,V){
 }
 /* a change of the car is like a change of the bills: the automatic counts are worked out again */
 function evChanged(p){const e=S.px&&S.px.ev;if(!e)return;if(e.on&&!(Array.isArray(e.l)&&e.l.length))e.l=[{c:'ty',km:40,k:'32',w:'night'}];if(/ev\.(mb|cost)$/.test(p||''))return;evNight();autoRec()}
-XCH.px=p=>{if(/^px:ev\b/.test(p))evChanged(p)};
+XCH.px=(p,v)=>{if(/^px:ev\b/.test(p))evChanged(p);if(p==='px:dp.p')dpSet(dpP(v))};
+XROOT.dpt=()=>({});XCH.dpt=(p,v)=>{const x=String(v||'').replace(/\s+/g,' ').trim(),t=dpRead(x);S.px=S.px||{};if(!x){S.payTerms='';S.px.dp={...dpRaw(),show:false}}else if(t!=null){S.payTerms='';S.px.dp={...dpRaw(),p:t,show:true}}else S.payTerms=x};
+Object.assign(XA,{
+  dpN(t){const p=dpOf().p;dpSet(Math.min(100,Math.max(0,+t.dataset.d>0?Math.floor(p/5+1e-9)*5+5:Math.ceil(p/5-1e-9)*5-5)));xPut()},
+  dpC(t){dpSet(dpP(t.dataset.v));xPut()},
+  dpU(){const d=dpOf();PX.dp=d.p;if(d.t!=null)S.payTerms=dpText(d.p);xPut();toast(`New clients start at ${d.p}%`)},
+  dpA(){const d=dpOf();S.payTerms='';S.px=S.px||{};S.px.dp={...dpRaw(),p:d.p,show:true};xPut()}});
 XA.evSet=t=>{S.px=S.px||{};pathSet(S.px,t.dataset.p,t.dataset.p==='ev.inb'?!!t.dataset.v:t.dataset.v);evChanged(t.dataset.p);render()};
 XA.evSize=t=>{S.sizeKw=+t.dataset.v;autoRec();render()};
 XA.evAdd=()=>{const l=S.px.ev.l;if(l.length<4){l.push({c:'ty',km:40,k:l[l.length-1]&&l[l.length-1].k||'32',w:l[l.length-1]&&l[l.length-1].w||'night'});evChanged();render()}};
@@ -10963,16 +11012,16 @@ function instCalc(c,k){
 function instBody(c){
   const x=S.px.inst||{},k=x.k==='bank'?'bank':'own',t=PX.inst[k]||{},r=instCalc(c,k);
   return `${xSeg('px:inst.k',k,[['own','Your own terms'],['bank','Bank loan']])}
-   ${k==='own'?xRow(xf('inD','Down payment, %','inst:own.d',t.d,{t:'n',max:100}),xf('inM','Months to pay','inst:own.m',t.m,{t:'n',step:1}),xf('inR',t.k==='add'?'Interest a month, %':'Interest a year, %','inst:own.r',t.r,{t:'n',ph:'0 if none'}),xf('inK','Interest is on','inst:own.k',t.k||'dim',{t:'sel',opt:[['dim','What is still owed'],['add','Whole amount (add-on)']]}))
-     :xRow(xf('ibN','Bank or lender','inst:bank.n',t.n),xf('ibD','Down payment, %','inst:bank.d',t.d,{t:'n',max:100}),xf('ibM','Months to pay','inst:bank.m',t.m,{t:'n',step:1}),xf('ibR','Interest a year, %','inst:bank.r',t.r,{t:'n'}),xf('ibF','Fees, ₱','inst:bank.f',t.f,{t:'n'}))}
+   ${k==='own'?xRow(xf('inD','Down payment if paying monthly, %','inst:own.d',t.d,{t:'n',max:100}),xf('inM','Months to pay','inst:own.m',t.m,{t:'n',step:1}),xf('inR',t.k==='add'?'Interest a month, %':'Interest a year, %','inst:own.r',t.r,{t:'n',ph:'0 if none'}),xf('inK','Interest is on','inst:own.k',t.k||'dim',{t:'sel',opt:[['dim','What is still owed'],['add','Whole amount (add-on)']]}))
+     :xRow(xf('ibN','Bank or lender','inst:bank.n',t.n),xf('ibD','Down payment if paying monthly, %','inst:bank.d',t.d,{t:'n',max:100}),xf('ibM','Months to pay','inst:bank.m',t.m,{t:'n',step:1}),xf('ibR','Interest a year, %','inst:bank.r',t.r,{t:'n'}),xf('ibF','Fees, ₱','inst:bank.f',t.f,{t:'n'}))}
    ${r?`${xFacts([xFig('Down payment',php(r.down)),xFig('Monthly payment',php(r.mo),`for ${r.m} months`,'hi'),xFig('Solar saves a month',php(c.saveMo)),xFig(r.diff>=0?'Left over each month':'To add each month',`<span style="color:var(--${r.diff>=0?'ok':'warn'})">${php(Math.abs(r.diff))}</span>`)])}
      <p class="hintline">${r.diff>=0?'The savings cover the monthly payment from the first month.':`The savings cover ${f1(c.saveMo/r.mo*100,0)}% of the payment. After ${r.m} months the full ${php(c.saveMo)} stays with the client.`} Total paid ${php(r.tot)}, which is ${php(r.tot-r.P)} more than cash.</p>
      ${xf('inS','Show this on the client report','px:inst.show',x.show,{t:'b'})}`:'<p class="hintline">Type your terms once. They are kept for every quote. Nothing is filled in for you, since the terms are yours or the bank’s.</p>'}
-   ${xNote('How this is worked out','The amount is this quote’s client price less the down payment. Interest on what is still owed gives equal monthly payments, as banks do. Add-on interest charges the whole amount every month, so the same percent costs more. The savings are the same figure as the report. A bank decides the real rate, fees and approval.')}`;
+   ${xNote('How this is worked out','This is only for a client who pays monthly. The down payment under the selling price is for everyone else. The amount is this quote’s client price less the down payment typed here. Interest on what is still owed gives equal monthly payments, as banks do. Add-on interest charges the whole amount every month, so the same percent costs more. The savings are the same figure as the report. A bank decides the real rate, fees and approval.')}`;
 }
 
 /* ============================ 13. sign on screen, and the quote file the client opens ============================ */
-const sigFp=c=>[Math.round(sellPrice(c)),c.panels,c.pan&&kk('pan',c.pan),c.k,c.inv&&kk('inv',c.inv),c.hyb&&c.bq?c.bq.qty+'x'+(c.bat&&kk('bat',c.bat)):0].join('|');
+const sigFp=c=>[Math.round(sellPrice(c)),c.panels,c.pan&&kk('pan',c.pan),c.k,c.inv&&kk('inv',c.inv),c.hyb&&c.bq?c.bq.qty+'x'+(c.bat&&kk('bat',c.bat)):0,...(d=>d.on&&!d.old?['dp'+d.p]:[])(dpOf())].join('|');
 const sigDate=s=>new Date(s.at).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});
 const sigGood=s=>!!s&&typeof s.img==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]{20,200000}$/.test(s.img)&&!isNaN(Date.parse(s.at));
 function sigState(){const s=S.px&&S.px.sign;if(!sigGood(s))return {k:'none',s:'not signed'};const c=xView();return c&&sigFp(c)===s.fp?{k:'ok',s:'signed'}:{k:'old',s:'quote changed'}}
@@ -10980,10 +11029,10 @@ const SG={cv:null,down:false,ink:false,x:0,y:0};
 function sigBody(c){
   const s=S.px.sign,st=sigState(),ks=c.status==='bad';
   if(s&&st.k==='ok'&&!(UI.x&&UI.x.resign))return `${xMsg('ok',`Accepted by ${esc(s.name)} on ${sigDate(s)}.`)}<div class="xsig"><img src="${s.img}" alt="Signature of ${esc(s.name)}"></div>
-    <p class="hintline">The signature shows on the client report (web page and Word). If the price or a part changes, it comes off by itself.</p>
+    <p class="hintline">The signature shows on the client report (web page and Word). If the price, a part or the down payment changes, it comes off by itself.</p>
     <div class="row">${S.quotes.some(q=>q.no===S.curNo&&q.snap.px&&q.snap.px.sign&&q.snap.px.sign.at===s.at)?`<span class="pill ok">kept in quote ${esc(S.curNo)}</span>`:xBtn('sigSave','Save the signed quote',{g:0})}${xTwo('sigX','sigX','Remove the signature','Tap again to remove')}</div>`;
-  return `${st.k==='old'?xMsg('warn',`${esc(s.name)} signed ${php(s.price)} on ${sigDate(s)}, but the price or parts changed after that. The old signature is not on the report. Ask the client to sign again.`):''}
-   ${ks?xMsg('bad','Fix the FAIL checks before the client signs.'):`<div class="xaccept"><p>I accept this quotation${esc(bizBy(' from '))}:</p><b>${f1(c.kwp,2)} kWp ${c.hyb?'hybrid':'grid-tie'} solar system, ${php(sellPrice(c))} (VAT excluded)</b><span>${c.panels} × ${esc(cBrand(c.pan))} ${c.pan.w} W panels, ${c.k>1?c.k+' × ':''}${esc(cBrand(c.inv))} ${cKw(c.inv)} inverter${c.hyb&&c.bq.qty?`, ${c.bq.qty} × ${esc(cBrand(c.bat))} ${f1(c.bat.kwh,2)} kWh battery`:''}</span></div>
+  return `${st.k==='old'?xMsg('warn',`${esc(s.name)} signed ${php(s.price)} on ${sigDate(s)}, but the price, parts or payment terms changed after that. The old signature is not on the report. Ask the client to sign again.`):''}
+   ${ks?xMsg('bad','Fix the FAIL checks before the client signs.'):`<div class="xaccept"><p>I accept this quotation${esc(bizBy(' from '))}:</p><b>${f1(c.kwp,2)} kWp ${c.hyb?'hybrid':'grid-tie'} solar system, ${php(sellPrice(c))} (VAT excluded)</b><span>${c.panels} × ${esc(cBrand(c.pan))} ${c.pan.w} W panels, ${c.k>1?c.k+' × ':''}${esc(cBrand(c.inv))} ${cKw(c.inv)} inverter${c.hyb&&c.bq.qty?`, ${c.bq.qty} × ${esc(cBrand(c.bat))} ${f1(c.bat.kwh,2)} kWh battery`:''}</span>${(t=>t?`<span>Payment terms: ${esc(t)}</span>`:'')(payTermsOf())}</div>
    <div class="field"><label for="sigN">Name of the client</label><input id="sigN" type="text" autocomplete="off" value="${esc(SG.name??S.client??'')}"></div>
    <div class="xpad"><canvas id="sigC" width="900" height="300" aria-label="Sign here with a finger or mouse"></canvas><span>Sign here</span></div>
    <div class="row">${xBtn('sigOk','Accept and sign',{g:0})}${xBtn('sigClr','Clear')}</div>`}
