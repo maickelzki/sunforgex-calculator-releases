@@ -1,11 +1,11 @@
 {
-  "version": "9.3.0",
-  "notes": "New 9.3: a moving simulation of a client's EV charging on the 3D car, with its hours, power and cost, and up and down arrows for the number of panels, with a note when the system is oversized. With no EV and no panel count set by hand, prices, parts and client reports do not change.",
+  "version": "9.4.0",
+  "notes": "New 9.4: one moving 3D picture of the whole solar setup through a full day, with the panels, inverter, batteries, home, grid and EV working together, and a button that saves that same day as an MP4 video. Prices, parts and client reports do not change.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "e562f0d4de615e7ef1f20417e1b5fe4d8e0bacf5290beaa533beedcc5a55860b"
+      "sha256": "45d69691c2f392068971678be82aceb3ed1fe373d3660ff61b003ed95a34acfa"
     },
     {
       "name": "SunForgeX-Updater.ps1",
