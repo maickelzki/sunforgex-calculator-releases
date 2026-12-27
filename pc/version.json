@@ -1,11 +1,11 @@
 {
-  "version": "9.2.0",
-  "notes": "New 9.2: Battery hours and bill, in Savings and in the System builder, shows how long 1, 2, 3 and more batteries last from 5 PM to 9 AM, how much the panels charge them in a day, and the bill left. Prices, parts and client reports do not change.",
+  "version": "9.3.0",
+  "notes": "New 9.3: a moving simulation of a client's EV charging on the 3D car, with its hours, power and cost, and up and down arrows for the number of panels, with a note when the system is oversized. With no EV and no panel count set by hand, prices, parts and client reports do not change.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "ceb9d7c067bb5ea938f6c2c41ba4aa017fa63ce65093c9e3a814ca3b4eec93c5"
+      "sha256": "e562f0d4de615e7ef1f20417e1b5fe4d8e0bacf5290beaa533beedcc5a55860b"
     },
     {
       "name": "SunForgeX-Updater.ps1",
