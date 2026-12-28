@@ -790,9 +790,10 @@ main{padding-top:0;gap:14px;grid-template-columns:minmax(0,1fr)}
 #stagebox.evn .stgw::after{content:"";position:absolute;inset:0 0 auto;height:36%;background:linear-gradient(color-mix(in srgb,var(--sky1) 92%,transparent),color-mix(in srgb,var(--sky1) 66%,transparent) 55%,transparent);pointer-events:none}#stagebox.evm .lb{z-index:1}
 .evx .evk .seg[aria-pressed=true]{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .evs95{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:10px 0 0;font-size:13.5px}.evs95 label{flex:1 1 118px;margin:0;min-width:0}.evs95 select{flex:1 1 170px;max-width:320px;min-width:0}
-.evo{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}.evol{display:block;font-size:13.5px}.evt.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:7px}
-.evsts.f4{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}.evst>div.ev2{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:2px}.ev2 button{font:600 13px/1.1 var(--f-body);height:auto;min-height:32px;border-radius:8px;color:var(--muted)}.ev2 button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(20,25,56,.16)}
-@media (max-width:640px){.evs95 select{max-width:none}.evsts.f4{grid-template-columns:repeat(2,minmax(0,1fr))}.evst>div.ev2{min-height:40px;grid-template-columns:repeat(2,minmax(0,1fr))}.ev2 button{height:auto;min-height:36px}}
+.evo{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}.evol{display:block;font-size:13.5px}
+.evsts.f4{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+@media (max-width:640px){.evs95 select{max-width:none}.evsts.f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.evs96{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0 0}@media (max-width:340px){.evs96{grid-template-columns:minmax(0,1fr)}}.evs96 .field,.evs96 select{min-width:0;width:100%}
 #lb-inv{--k:#ffc46b}#lbl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}#lbl path{fill:none;stroke:var(--skyink);stroke-width:1.4;opacity:.62}#lbl circle{stroke:#fff;stroke-width:1.3;fill:#ffa13d}
 #lbl .l-batt circle{fill:#12b886}#lbl .l-grid circle{fill:#7684ff}#lbl .l-home circle{fill:#e8ac3c}#lbl .l-ev circle{fill:#2f9fe0}#lbl .l-inv circle{fill:#f58220}
 #lb-grid,#lb-solar,#lb-inv,#lb-batt,#lb-home,#lb-ev{font-variant-numeric:tabular-nums}.stage.flat #lbl{display:none}
@@ -5558,7 +5559,7 @@ savMove(lsGet('spv.state',null));
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='9.5.0';
+const APPV='9.6.0';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV.replace(/\.0$/,'');vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -5915,29 +5916,28 @@ const EVC=[
   ['ds5','Deepal','S05',177,56.1,0],['tbz','Toyota','bZ4X AWD',184,73.1,0],['ke5','Kia','EV5',190,0,0]];
 const EVX=191;   // "another car": EV Database's average over all electric cars
 const EVK={'10':{t:'10 A outlet (2.3 kW)',a:10,kw:2.3,loss:.15},'16':{t:'16 A (3.7 kW)',a:16,kw:3.68,loss:.1},'32':{t:'32 A (7.4 kW)',a:32,kw:7.36,loss:.1},'3p':{t:'3-phase (11 kW)',a:16,kw:11.04,loss:.1,p3:1}};
-/* ============================ 9.5: when the car starts, and what the sun charges first (Ronald 2026-12-28: "make an option where i could choose which time ev start charging. also the priority to charge first.
-   i could choose to charge ev first then battery then sell the rest of harvest to meralco.") ============================
-   S.px.ev.l[i].t = the hour the car starts (none = automatic, as before 9.5); S.px.ev.ord = 'bat' for battery first (none = EV first, as before 9.5).
-   With both left alone the older sums run, so quotes saved before 9.5 keep their figures. As soon as one of them counts, calc() and the 3D day both read this one day in 15-minute steps:
-     the sun runs the home; what is left goes to the car and then the battery (EV first), or to the battery until it has what the night takes and then to the car (battery first); the rest is sent to the grid.
-     EV first: what the car still needs comes from the battery, then the grid. Battery first: while the sun is up (6 AM to 5 PM) it comes from the grid, so the battery keeps filling; later from the battery.
-   A daytime car with no set hour follows the sun, as before: with battery first it waits for what the battery leaves. "Grid only" cars never touch the panels or the battery. */
-const EVD=[6,17];   // battery first keeps the battery out of the car's charge between these hours
+/* ============================ 9.5 and 9.6: when the car starts and stops (Ronald 2026-12-28) ============================
+   S.px.ev.l[i].t = the hour the car starts (none = automatic, as before 9.5), .u = the hour it stops. With no hour set the older sums run, so those quotes keep their figures. With one, calc() and the 3D day both read
+   one day in 15-minute steps. The car is a load on the home's main breaker: the sun runs the home and then the car, what they lack comes from the battery and then the grid; the sun that is left fills the battery and is then sold.
+   A daytime car with no start hour follows the sun. "Grid only" cars never touch the panels or the battery. (9.5 had a choice, S.px.ev.ord; it is not read any more.) */
+const EVD=[6,17];   // a start between these hours is daytime charging
 const evT=v=>{if(v==null||v===''||typeof v==='boolean'||!isFinite(+v))return null;const t=Math.round((((+v)%24)+24)%24*4)/4;return t>=24?0:t};
-const evOrd=e=>e&&e.ord==='bat'?'bat':'ev';
 const evKind=(t,w)=>t>=EVD[0]&&t<EVD[1]?'day':w==='grid'?'grid':'night';   // a start by day is daytime charging; a start after dark keeps "grid only"
 /* hours of [a,a+h) that fall inside [p,q), any day */
 const evOver=(a,h,p,q)=>{let s=0;for(const o of [-24,0,24])s+=Math.max(0,Math.min(a+h,q+o)-Math.max(a,p+o));return s};
-/* the part of a timed charge that is meant for the battery: 5 PM to 9 AM, the app's night; with battery first the grid takes it from 6 AM on */
-const evDark=(c,ord)=>c.hrs>0?Math.min(1,evOver(c.t,Math.min(24,c.hrs),17,ord==='bat'?30:33)/Math.min(24,c.hrs)):0;
-/* which cars need the 15-minute day: a set hour, or battery first with a daytime car and a battery to fill */
-const evTimed=(ev,cap)=>!!ev&&(ev.L.some(c=>c.kwh>0&&c.t!=null&&c.w!=='grid')||ev.ord==='bat'&&cap>0&&ev.L.some(c=>c.kwh>0&&c.w==='day'));
+/* the part of a timed charge that is meant for the battery: 5 PM to 9 AM, the app's night */
+const evDark=c=>c.hrs>0?Math.min(1,evOver(c.t,Math.min(24,c.hrs),17,33)/Math.min(24,c.hrs)):0;
+/* 9.6 (Ronald 2026-12-28: "when i could start charging the ev and when i could choose to end charging"): S.px.ev.l[i].u = the hour the car stops (none = when it is full, as before 9.6).
+   The time runs from the start (automatic: 6 AM by day, 10 PM at night) to that hour, past midnight if it has to. need = kWh the day's km take, kwh = what fits, miss = the rest: nothing in the quote counts it. */
+const evGap=(a,b)=>(((b-a)%24)+24)%24||24,evFrom0=c=>c.t!=null?c.t:c.w==='day'?EVD[0]:22;
+/* which cars need the 15-minute day: those with a set hour */
+const evTimed=ev=>!!ev&&ev.L.some(c=>c.kwh>0&&(c.t!=null&&c.w!=='grid'||c.u!=null&&c.w==='day'));
 const EVFM=new Map();
 /* x: {gen, homeD, homeN (kWh a day), ev, cap (kWh a day the battery can give), bo, bi (kW)} */
 function evFlow(x){
-  const ev=x.ev,k=JSON.stringify([x.gen,x.homeD,x.homeN,x.cap===Infinity?'inf':x.cap,x.bo||0,x.bi||0,ev.ord,ev.f,ev.L.map(c=>[c.kwh,c.kw,c.hrs,c.w,c.t==null?-1:c.t])]),hit=EVFM.get(k);if(hit)return hit;
+  const ev=x.ev,k=JSON.stringify([x.gen,x.homeD,x.homeN,x.cap===Infinity?'inf':x.cap,x.bo||0,x.bi||0,ev.f,ev.L.map(c=>[c.kwh,c.kw,c.hrs,c.w,c.t==null?-1:c.t,...(c.u!=null&&c.w==='day'&&c.t==null?[c.room]:[])])]),hit=EVFM.get(k);if(hit)return hit;
   const n=QN,dt=24/n,Z=()=>Array(n).fill(0),T=i=>(i+.5)*dt,sum=a=>a.reduce((p,q)=>p+q,0),norm=(a,tot)=>{const s=sum(a);return s>0?a.map(v=>v*tot/s):a.map(()=>0)},sm=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
-  const bat=ev.ord==='bat'&&x.cap>0,F=ev.f,day=i=>T(i)>=EVD[0]&&T(i)<EVD[1];
+  const F=ev.f;
   /* the same sun, day use and night use shapes as sim24 */
   const G=norm(Z().map((_,i)=>{const t=T(i);return t>6&&t<18?Math.pow(Math.sin(Math.PI*(t-6)/12),1.15):0}),x.gen),win=t=>sm(6.2,7.7,t)*(1-sm(16.7,17.9,t)),shp=Z().map((_,i)=>win(T(i))*(1+.12*Math.sin(T(i)*1.35)));
   const N=norm(Z().map((_,i)=>{const t=T(i);return (1-win(t))*(.55+1.5*sm(17,19,t)*(1-sm(21.5,23.6,t))+.45*sm(5,6,t)*(1-sm(7,8,t)))}),x.homeN);
@@ -5951,49 +5951,47 @@ function evFlow(x){
   const hs=H.map((v,i)=>Math.min(v,G[i])),SP=G.map((v,i)=>Math.max(0,v-hs[i])),hd=x.homeD-sum(hs);
   let chg=Z(),out=0,inn=0,xs,as,ax=Z();
   const room=()=>as.map(v=>Math.max(0,PA-v)),rest=()=>{const l=A-sum(as);if(l>1e-10){ax=evFill(room(),PA,l);const m=l-sum(ax);if(m>1e-10)ax=ax.map(v=>v+m/n)}},take=(cap,tot)=>{let l=tot;const a=cap.map((v,i)=>{const q=Math.min(v,l,x.bi?x.bi*dt:Infinity);l-=q;return q});if(l>1e-10)for(let i=0;i<n&&l>1e-12;i++){const q=Math.min(cap[i]-a[i],l);a[i]+=q;l-=q}return a};
+  /* 9.6: with a stop hour each such car has its own hours, one after the other; without one they share the sun as before */
+  const own=SU.some(o=>o.c.u!=null),give=l=>{if(!own){as=evFill(l,PA,Math.min(A,sum(l.map(v=>Math.min(v,PA)))));rest();return}
+    as=Z();ax=Z();let q=l;for(const o of SU){const p=Z().map((_,i)=>o.c.kw*(o.c.u!=null?evOver(EVD[0],o.c.room,i*dt,i*dt+dt):dt)),m=q.map((v,i)=>Math.min(v,p[i]));o.as=evFill(m,Infinity,Math.min(o.kwh,sum(m)));const r=o.kwh-sum(o.as);o.ax=r>1e-10?evFill(p.map((v,i)=>Math.max(0,v-o.as[i])),Infinity,r):Z();q=q.map((v,i)=>Math.max(0,v-o.as[i]));for(let i=0;i<n;i++){as[i]+=o.as[i];ax[i]+=o.ax[i]}}};
   let fill;   // spare sun the battery could take in
   const NB=N.map((v,i)=>v+EN[i]+H[i]-hs[i]);   // use that only the battery or the grid can carry
   let need;
-  if(bat){need=NB.map((v,i)=>v+(day(i)?0:X[i]));fill=sum(SP);
-    /* outside 6 AM to 5 PM the car may still catch some sun, so what it asks of the battery is settled in a few rounds */
-    for(let k=0,b=sum(need);k<40;k++){out=Math.min(fill*.9,x.cap,b);inn=out/.9;chg=take(SP,inn);const l=SP.map((v,i)=>v-chg[i]);xs=X.map((v,i)=>Math.min(v,l[i]));const b1=sum(NB)+sum(X.map((v,i)=>day(i)?0:v-xs[i]));if(Math.abs(b1-b)<1e-10)break;b=b1}
-    need=NB.map((v,i)=>v+(day(i)?0:X[i]-xs[i]));out=Math.min(out,sum(need));
-    const l=SP.map((v,i)=>Math.max(0,v-chg[i]-xs[i]));as=evFill(l,PA,Math.min(A,sum(l.map(v=>Math.min(v,PA)))));rest();
-  }else{xs=X.map((v,i)=>Math.min(v,SP[i]));const l=SP.map((v,i)=>v-xs[i]);as=evFill(l,PA,Math.min(A,sum(l.map(v=>Math.min(v,PA)))));rest();
+  {xs=X.map((v,i)=>Math.min(v,SP[i]));const l=SP.map((v,i)=>v-xs[i]);give(l);
     const l2=l.map((v,i)=>Math.max(0,v-as[i]));fill=sum(l2);need=NB.map((v,i)=>v+X[i]-xs[i]+ax[i]);out=Math.min(fill*.9,x.cap,sum(need));inn=out/.9;chg=take(l2,inn)}
   /* the battery gives from 5 PM on, around the clock, until it is empty */
   const dis=Z(),s0=Math.round(17/dt);let o=out;for(const lim of [x.bo?x.bo*dt:Infinity,Infinity])for(let k=0;k<n&&o>1e-12;k++){const i=(s0+k)%n,q=Math.min(need[i]-dis[i],o,lim-Math.min(lim,dis[i]));if(q>0){dis[i]+=q;o-=q}}
   /* who got what, car by car */
-  const EA=as.map((v,i)=>v+ax[i]),cb=X.map((v,i)=>{const w=bat&&day(i)?0:v-xs[i],a=bat?0:ax[i],q=w+EN[i]+a;return need[i]>1e-12?dis[i]*q/need[i]:0});
-  for(const c of cars){if(c.k==='sun')c.e=EA.map(v=>A>0?v*c.kwh/A:0);
+  const EA=as.map((v,i)=>v+ax[i]),cb=X.map((v,i)=>{const q=v-xs[i]+EN[i]+ax[i];return need[i]>1e-12?dis[i]*q/need[i]:0});
+  for(const c of cars){if(c.k==='sun')c.e=c.as?c.as.map((v,i)=>v+c.ax[i]):EA.map(v=>A>0?v*c.kwh/A:0);
     for(let i=0;i<n;i++){const e=c.e[i];if(!(e>0))continue;if(c.k==='grid'){c.grid[i]=e;continue}
-      const su=c.k==='set'?e*(X[i]>0?xs[i]/X[i]:0):c.k==='sun'?e*(EA[i]>0?as[i]/EA[i]:0):0,cov=c.k==='set'?!(bat&&day(i)):c.k==='sun'?!bat:true;c.sun[i]=su;c.bat[i]=cov&&need[i]>1e-12?(e-su)*Math.min(1,dis[i]/need[i]):0;c.grid[i]=Math.max(0,e-su-c.bat[i])}}
+      const su=c.k==='set'?e*(X[i]>0?xs[i]/X[i]:0):c.k==='sun'?c.as?c.as[i]:e*(EA[i]>0?as[i]/EA[i]:0):0;c.sun[i]=su;c.bat[i]=need[i]>1e-12?(e-su)*Math.min(1,dis[i]/need[i]):0;c.grid[i]=Math.max(0,e-su-c.bat[i])}}
   const C=Z().map((_,i)=>X[i]+EN[i]+EG[i]+EA[i]),load=C.map((v,i)=>v+H[i]+N[i]),dir=hs.map((v,i)=>v+xs[i]+as[i]),exp=G.map((v,i)=>Math.max(0,v-dir[i]-chg[i])),imp=load.map((v,i)=>Math.max(0,v-dir[i]-dis[i]));
-  const R={G,load,dir,chg,dis,exp,imp,ev:C,cars,bat,direct:sum(dir),out,inn,exported:sum(exp),imported:sum(imp),fill:fill*.9,need:sum(need),forced:bat?sum(X.map((v,i)=>day(i)?v-xs[i]:0))+sum(ax):0,part:SP.map((v,i)=>v>1e-9&&xs[i]+as[i]>1e-9)};
+  const R={G,load,dir,chg,dis,exp,imp,ev:C,cars,direct:sum(dir),out,inn,exported:sum(exp),imported:sum(imp),fill:fill*.9,need:sum(need)};
   if(EVFM.size>1500)EVFM.clear();EVFM.set(k,R);return R;
 }
 /* what one car takes from the sun, the battery and the grid on a usual day, kWh */
 const evCarOf=(c,i)=>{const f=c&&c.evF;if(!f)return null;const o=f.cars[i],s=a=>a.reduce((p,q)=>p+q,0);return o&&o.kwh>0?{sun:s(o.sun),bat:s(o.bat),grid:s(o.grid),kwh:o.kwh}:null};
 const evCar=id=>{const x=EVC.find(q=>q[0]===id);return x?{id,b:x[1],n:x[2],wh:x[3],bat:x[4],ac:x[5],est:!!x[6]}:null};
 const evOf=P=>{const e=P&&P.px&&P.px.ev;return e&&e.on&&Array.isArray(e.l)&&e.l.length?e:null};
-function evKey(){const e=evOf(S);return e?JSON.stringify([!!e.inb,e.l,...(evOrd(e)==='bat'?['bat']:[])]):0}   // goes in every "same inputs, same result" key; 0 as before when there is no EV
+function evKey(){const e=evOf(S);return e?JSON.stringify([!!e.inb,e.l]):0}   // goes in every "same inputs, same result" key; 0 as before when there is no EV
 /* one car: what it needs at the wall, and the charging current that is enough */
 function evOne(x){
-  const m=evCar(x.c),k=EVK[x.k]||EVK['32'],km=Math.min(1000,Math.max(0,+x.km||0)),wh=x.wh>0?Math.min(600,+x.wh):m?m.wh:EVX,w0=x.w==='day'||x.w==='grid'?x.w:'night',t=evT(x.t),w=t==null?w0:evKind(t,w0);
-  const kwh=km*wh/1000/(1-k.loss),one=k.kw/k.a,cap=m&&m.ac?Math.min(k.kw,k.p3?m.ac:7.36):k.kw,win=w==='day'?5:8;   // hours: about 9:30 AM to 2:30 PM, or 10 PM to 6 AM
-  const steps=k.a===32?[16,20,25,32]:k.p3?[8,10,13,16]:[k.a];let a=k.a;for(const s of steps)if(kwh/Math.min(cap,s*one)<=win+1e-9){a=s;break}
-  if(x.f)a=k.a;const kw=Math.min(cap,a*one);
-  return {name:m?m.b+' '+m.n:String(x.n||'').trim().slice(0,40)||'Electric car',est:!!(m&&m.est&&!(x.wh>0)),own:!m,km,wh,w,k,kwh,a,kw,cap,hrs:kwh>0?kwh/kw:0,win,bat:m&&m.bat||0,...(t!=null?{t}:{})};
+  const m=evCar(x.c),k=EVK[x.k]||EVK['32'],km=Math.min(1000,Math.max(0,+x.km||0)),wh=x.wh>0?Math.min(600,+x.wh):m?m.wh:EVX,w0=x.w==='day'||x.w==='grid'?x.w:'night',t=evT(x.t),w=t==null?w0:evKind(t,w0),u=evT(x.u),room=u==null?24:evGap(evFrom0({t,w}),u);
+  const need=km*wh/1000/(1-k.loss),one=k.kw/k.a,cap=m&&m.ac?Math.min(k.kw,k.p3?m.ac:7.36):k.kw,win=Math.min(w==='day'?5:8,room);   // hours: about 9:30 AM to 2:30 PM, or 10 PM to 6 AM
+  const steps=k.a===32?[16,20,25,32]:k.p3?[8,10,13,16]:[k.a];let a=k.a;for(const s of steps)if(need/Math.min(cap,s*one)<=win+1e-9){a=s;break}
+  if(x.f)a=k.a;const kw=Math.min(cap,a*one),kwh=u==null?need:Math.min(need,kw*room),miss=need-kwh>1e-6?need-kwh:0;
+  return {name:m?m.b+' '+m.n:String(x.n||'').trim().slice(0,40)||'Electric car',est:!!(m&&m.est&&!(x.wh>0)),own:!m,km,wh,w,k,kwh,need,miss,a,kw,cap,hrs:kwh>0?kwh/kw:0,win,bat:m&&m.bat||0,...(t!=null?{t}:{}),...(u!=null?{u,room}:{})};
 }
 function evP(P){
   if(!P||P.evIn)return P;const e=evOf(P);if(!e)return P;
-  const L=e.l.map(evOne),T=+P.tariff,D=+P.days,B=(P.bills||[]).map(Number).filter(v=>v>0);const ord=evOrd(e);let d=0,n=0,g=0;for(const c of L){if(c.w==='grid')g+=c.kwh;else if(c.t!=null){const q=evDark(c,ord)*c.kwh;n+=q;d+=c.kwh-q}else if(c.w==='day')d+=c.kwh;else n+=c.kwh}
+  const L=e.l.map(evOne),T=+P.tariff,D=+P.days,B=(P.bills||[]).map(Number).filter(v=>v>0);let d=0,n=0,g=0;for(const c of L){if(c.w==='grid')g+=c.kwh;else if(c.t!=null){const q=evDark(c)*c.kwh;n+=q;d+=c.kwh-q}else if(c.w==='day')d+=c.kwh;else n+=c.kwh}
   let ev=d+n+g;if(!(ev>0)||!(T>0)||!(D>0)||!B.length)return P;
   const avg=B.reduce((a,b)=>a+b,0)/B.length,now=avg/T/D;let home=now,over=false,want=ev;
   if(e.inb){if(ev>now){const f=now/ev;d*=f;n*=f;g*=f;ev=now;over=true}home=now-ev}
   const add=e.inb?0:ev*T*D,tot=home+ev,ds=dayPct(P)/100;
   return Object.assign({},P,{evIn:1,bills:(P.bills||[]).map(b=>+b>0?+b+add:b),dayShare:100*(home*ds+d)/tot,evBs:P.batRule==='night'?(home*(1-ds)+n)/tot:(.4*home+n)/tot,evGk:g,
-    evR:{L,ord,f:want>0?ev/want:1,inb:!!e.inb,over,want,kwh:ev,d,n,g,home,add,bill:avg,homeBill:avg+add-ev*T*D,cost:ev*T*D,ds}});
+    evR:{L,f:want>0?ev/want:1,inb:!!e.inb,over,want,kwh:ev,d,n,g,home,add,bill:avg,homeBill:avg+add-ev*T*D,cost:ev*T*D,ds}});
 }
 /* what the home alone uses in a day: the car waits in a brownout, so backup hours leave it out */
 const homeDay=c=>c.ev?c.ev.home:c.kwhDay;
@@ -6240,7 +6238,7 @@ function calc(P){P=evP(P);const gk=P.evGk||0;   // 8.8: gk = the car's kWh a day
    const ds=Math.min(100,Math.max(0,P.dayShare==null?40:P.dayShare))/100,dayL=R.kwhDay*ds,nightL=R.kwhDay-dayL,genD=R.kwp*R.factor,days=P.days;
    const direct=Math.min(genD,dayL),surplus=genD-direct,remain=Math.max(0,(dayL-direct)+nightL-gk);
    const cap=R.hyb&&bat&&R.bq.qty>0?R.bq.qty*R.bq.usable:0,BEFF=0.9;
-   const bk=batLim(bat)&&cap>0?{bo:batKwOut(bat,R.bq.qty),bi:batKwOut(bat,R.bq.qty)/.95}:{},day95=capD=>P.evIn&&evTimed(R.ev,capD)?evFlow({gen:genD,homeD:R.ev.home*R.ev.ds,homeN:R.ev.home*(1-R.ev.ds),ev:R.ev,cap:capD,...(capD===cap?bk:{})}):null,F5=day95(cap);if(F5)R.evF=F5;   // 9.5
+   const bk=batLim(bat)&&cap>0?{bo:batKwOut(bat,R.bq.qty),bi:batKwOut(bat,R.bq.qty)/.95}:{},day95=capD=>P.evIn&&evTimed(R.ev)?evFlow({gen:genD,homeD:R.ev.home*R.ev.ds,homeN:R.ev.home*(1-R.ev.ds),ev:R.ev,cap:capD,...(capD===cap?bk:{})}):null,F5=day95(cap);if(F5)R.evF=F5;   // 9.5
    const out=F5?F5.out:Math.min(surplus*BEFF,cap,remain),inn=F5?F5.inn:out>0?out/BEFF:0,exp=F5?F5.exported:surplus-inn,imp=F5?F5.imported:remain-out+gk;
    R.dayShare=ds*100;R.direct=(F5?F5.direct:direct)*days;R.battOut=out*days;R.battLoss=(inn-out)*days;R.exported=exp*days;R.imported=imp*days;R.battCap=cap;
    R.consumed=R.direct+R.battOut;
@@ -6258,7 +6256,7 @@ function calc(P){P=evP(P);const gk=P.evGk||0;   // 8.8: gk = the car's kWh a day
   if(hb||xl){
     const kw=(P.panQty>0||P.copied)?R.kwp:Math.min(R.kwp,R.targetKw);
     const hrs=P.exHrs>0?+P.exHrs:4,cp=P.exCap>0?Math.min(100,+P.exCap):80,rt=P.exRate>0?+P.exRate:10;
-    R.saveKw=kw;R.saveRaw=kw*cp/100*hrs*rt*P.days;const xb=R.bill-(gk+(R.evF?R.evF.forced:0))*P.tariff*P.days;let xs=Math.min(xb,R.saveRaw),br=1;
+    R.saveKw=kw;R.saveRaw=kw*cp/100*hrs*rt*P.days;const xb=R.bill-gk*P.tariff*P.days;let xs=Math.min(xb,R.saveRaw),br=1;
     /* Ronald 2026-12-17: the battery counts in the Excel rule too. Its number is reached once the battery holds all the spare solar the home can use
        after dark; a smaller battery gives back the share it cannot hold, never below the same build with no battery. */
     if(hb){const full=R.saveFullBat,r=full>0?Math.min(1,R.saveModel/full):1;br=r;
@@ -6304,7 +6302,7 @@ function calc(P){P=evP(P);const gk=P.evGk||0;   // 8.8: gk = the car's kWh a day
   if(R.k>1) chk.push(['mute',`${R.k} inverters are used. Each carries ${F&&F.ok?F.panels:'?'} panels; protection and cables are counted per inverter. Battery quantity is the total for the site.`]);
   if(F&&F.ok&&R.panels<R.N) chk.push(['warn',`Array is limited to ${R.panels} panels (target was ${R.N}). Add an inverter or choose another model.`]);
   if(F&&F.ok&&R.panels>R.N) chk.push(['mute',`Array rounds up to ${R.panels} panels (target ${R.N}) to fill complete strings.`]);
-  if(R.kwhMo>0&&R.imported>0.5) chk.push(['mute',`Still bought from the grid: about ${f1(R.imported,0)} kWh a month (${R.evF&&R.evF.forced>.05?'the car charging while the battery fills, and night use beyond the battery':R.hyb&&R.battCap>0?'evening and night use beyond the battery':'night use, because there is no battery'}).`]);
+  if(R.kwhMo>0&&R.imported>0.5) chk.push(['mute',`Still bought from the grid: about ${f1(R.imported,0)} kWh a month (${R.hyb&&R.battCap>0?'evening and night use beyond the battery':'night use, because there is no battery'}).`]);
   if(R.genMo>0&&R.exported>R.genMo*0.05&&!(P.exportRate>0)) chk.push(['mute',`About ${f1(R.exported,0)} kWh a month of solar is not used by the home and earns no credit. Enter an export credit if the utility pays for it.`]);
   /* cable voltage drop: copper, 0.0175 ohm.mm2/m, design target 3% on each run (confirm against the PEC) */
   if(inv&&pan&&F&&F.ok){
@@ -7556,7 +7554,7 @@ function batRowOf(c,n,curQ,needQ,u,use){
    A car that charges at night takes its power from 10 PM, at its charger's kW, as in the 3D day; the home's use is spread evenly. */
 function nightHrs(c,x,e){
   const N=16,av=x.night/N,ev=c.ev;if(!(av>0))return 0;if(!ev||!(ev.n>0)||e>=x.night-1e-9)return e/av;
-  const L=[];for(const z of ev.L)if(z.w!=='grid'&&z.kwh>0){if(z.t==null){if(z.w!=='day')L.push([z.kw,Math.min(11,z.hrs),5])}else for(const o of [-24,0,24]){const a=Math.max(z.t+o,17),b=Math.min(z.t+o+Math.min(24,z.hrs),ev.ord==='bat'?30:33);if(b>a)L.push([z.kw,b-a,a-17])}}
+  const L=[];for(const z of ev.L)if(z.w!=='grid'&&z.kwh>0){if(z.t==null){if(z.w!=='day')L.push([z.kw,Math.min(11,z.hrs),5])}else for(const o of [-24,0,24]){const a=Math.max(z.t+o,17),b=Math.min(z.t+o+Math.min(24,z.hrs),33);if(b>a)L.push([z.kw,b-a,a-17])}}
   const tot=L.reduce((p,z)=>p+z[0]*z[1],0),k=tot>0?ev.n/tot:0,home=(x.night-ev.n)/N,cut=[...new Set([0,5,N,...L.map(z=>z[2]),...L.map(z=>z[2]+z[1])])].sort((p,q)=>p-q);let left=e;
   for(let i=0;i<cut.length-1;i++){const t=cut[i],d=cut[i+1]-t;let p=home;for(const z of L)if(t>=z[2]-1e-9&&t<z[2]+z[1]-1e-9)p+=z[0]*k;if(p*d>=left)return t+(p>0?left/p:0);left-=p*d}
   return N;
@@ -7564,19 +7562,19 @@ function nightHrs(c,x,e){
 /* one count for one night: kWh it gives at the sockets, hours, whether the night is covered. lim = the panels cannot keep it charged.
    pct = how much of the empty batteries the spare solar of one average day fills (Ronald 2026-12-27 10:30Z: "can you put an estimate % of charging and that panels can't fill the battery"); low = the same in the weakest month of the city;
    days = average days from empty to full while the home keeps using its night power, 0 = never */
-/* the sun that is spoken for before the battery: the daytime use, or with a set hour or battery first what the 15-minute day found */
+/* the sun that is spoken for before the battery: the daytime use, or with a set hour what the 15-minute day found */
 const daySun=(c,night)=>c.evF?Math.max(0,c.genMo/(S.days||30)-(c.batFill||0)/NLOSS):c.kwhDay-night-(c.ev?c.ev.g:0);
 function nightOf(c,x,n){const full=n*x.u*NLOSS,fill=c.batFill||0,keep=fill>=x.night-1e-6,e=keep?full:Math.min(full,fill),all=e>=x.night-1e-6,B=n*x.u,sun=fill/NLOSS,pct=n?Math.min(1,sun/B):0,D=SUN[sunCity()];
   let low=null;if(D&&n){const m=D.n.indexOf(Math.min(...D.n)),day=daySun(c,x.night);low={m:MON[m],p:Math.min(1,Math.max(0,c.kwp*D.n[m]*S.pr/100-day)/B)}}
   return {n,full,e,all,lim:!keep&&full>fill+0.05,h:nightHrs(c,x,e),pct,sun,low,days:!n?0:sun>=B-1e-6?1:sun-x.need>1e-6?1+Math.ceil((B-sun)/(sun-x.need)-1e-6):0}}
 /* the same count with the evening peak the 3D day draws (an estimate of a busy evening), in hours from 5 PM */
-function busyHrs(c,e){if(c.ev&&c.ev.g>0)return null;const s=simOf(c),dt=24/QN,fz=i=>s.bat&&i*dt>=EVD[0]?s.cars.reduce((p,q)=>p+q.grid[i],0):0;let left=e;for(let k=0;k<16/dt;k++){const i=(Math.round(17/dt)+k)%QN,q=Math.max(0,s.load[i]-s.dir[i])*dt-(i*dt<9?fz(i):0);if(q>=left)return k*dt+(q>0?left/q*dt:0);left-=q}return null}
+function busyHrs(c,e){if(c.ev&&c.ev.g>0)return null;const s=simOf(c),dt=24/QN;let left=e;for(let k=0;k<16/dt;k++){const i=(Math.round(17/dt)+k)%QN,q=Math.max(0,s.load[i]-s.dir[i])*dt;if(q>=left)return k*dt+(q>0?left/q*dt:0);left-=q}return null}
 /* the bill of a count with the battery losses taken off too. The quote's bill lets a battery give all its usable kWh, so a count that runs out before 9 AM leaves a little more than that. */
 function billLoss(d,cap9){
   const P=d.P,D=P.days,T=P.tariff;if(!(d.battCap>0)||!(D>0)||!(T>0))return d.newBill;
   const lost=Math.max(0,d.battOut-cap9*D);if(lost<1e-6)return d.newBill;
   const er=Math.min(Math.max(0,+P.exportRate||0),T),cr=m=>Math.min(d.exported*er,m*er),m=d.saveModel-lost*T+cr(d.imported+lost)-cr(d.imported);let sv=m;
-  if(d.saveRule==='excel'){const gk=(d.ev?d.ev.g:0)+(d.evF?d.evF.forced:0),xb=d.bill-gk*T*D,raw=Math.min(xb,d.saveRaw),r=d.saveFullBat>0?Math.min(1,m/d.saveFullBat):1;sv=r<1-1e-9?Math.max(raw*r,Math.min(xb,d.saveNoBat)):raw}
+  if(d.saveRule==='excel'){const gk=d.ev?d.ev.g:0,xb=d.bill-gk*T*D,raw=Math.min(xb,d.saveRaw),r=d.saveFullBat>0?Math.min(1,m/d.saveFullBat):1;sv=r<1-1e-9?Math.max(raw*r,Math.min(xb,d.saveNoBat)):raw}
   return Math.max(d.newBill,Math.min(d.bill,d.bill-sv));
 }
 const nightClock=h=>{const m=(17*60+Math.min(955,Math.round(h*12)*5))%1440,H=Math.floor(m/60);return `${H%12||12}:${String(m%60).padStart(2,'0')} ${H<12?'AM':'PM'}`};   // to 5 minutes; a count that falls short never reads 9:00 AM
@@ -7633,7 +7631,7 @@ function batCompare(c,inSavings){
     ${nt?`<p class="bnote">${nt}</p>`:''}
     ${r&&r.cur&&has?'':`<div class="buse">${r&&r.cur?'<span class="pill ok">in use</span>':r?`<button class="btn sm" data-act="batN" data-n="${n}">${n?`Use ${bs(n)}`:'Use no battery'}</button><span class="note">In use now: ${X.curQ}</span>`:''}</div>`}
    </div></div>
-   <div class="nnote"><p class="note">Same build with more or fewer ${unit} units. ${has?`Each one holds ${f1(x.u,1)} kWh usable and gives about ${f1(one9,1)} kWh after 10% losses. The home uses ${f1(x.night/16,2)} kWh an hour at night on average${c.ev&&c.ev.n>0?`, with the car charging from ${(q=>q&&q.t!=null?evTime(q.t):'10 PM')(c.ev.L.find(q=>q.kwh>0&&q.w!=='grid'&&(q.t!=null?evDark(q,c.ev.ord)>0:q.w==='night')))}`:''}, so hours = battery kWh after losses ÷ night use an hour. The night use comes from the daytime use slider, or from the meter reading typed in the System builder. If the client uses more at night, move the slider and the hours follow. ${x.n&&X.fill>=x.night?`${bs(x.n)} last the whole night. More than that give longer time in a brownout, not a lower bill.`.replace(/^1 battery last /,'1 battery lasts '):''} Hours past 16 are time to spare after 9 AM, and hours are for full batteries. Charge a day = how much of empty batteries the spare solar fills on an average day, after the home’s own daytime use. On a normal morning they are not empty, so less than 100% can still mean full every evening. Rainy days charge less.${X.fill<x.night?` The panels put back about ${f1(X.fill,1)} kWh on an average day, less than the night needs, so add panels for more.`:''}`:'With this daytime share the home uses nothing at night.'}</p>
+   <div class="nnote"><p class="note">Same build with more or fewer ${unit} units. ${has?`Each one holds ${f1(x.u,1)} kWh usable and gives about ${f1(one9,1)} kWh after 10% losses. The home uses ${f1(x.night/16,2)} kWh an hour at night on average${c.ev&&c.ev.n>0?`, with the car charging from ${(q=>q&&q.t!=null?evTime(q.t):'10 PM')(c.ev.L.find(q=>q.kwh>0&&q.w!=='grid'&&(q.t!=null?evDark(q)>0:q.w==='night')))}`:''}, so hours = battery kWh after losses ÷ night use an hour. The night use comes from the daytime use slider, or from the meter reading typed in the System builder. If the client uses more at night, move the slider and the hours follow. ${x.n&&X.fill>=x.night?`${bs(x.n)} last the whole night. More than that give longer time in a brownout, not a lower bill.`.replace(/^1 battery last /,'1 battery lasts '):''} Hours past 16 are time to spare after 9 AM, and hours are for full batteries. Charge a day = how much of empty batteries the spare solar fills on an average day, after the home’s own daytime use. On a normal morning they are not empty, so less than 100% can still mean full every evening. Rainy days charge less.${X.fill<x.night?` The panels put back about ${f1(X.fill,1)} kWh on an average day, less than the night needs, so add panels for more.`:''}`:'With this daytime share the home uses nothing at night.'}</p>
    <p class="note">Price is the selling price${inSavings?'':' (base package price plus the cost of the change)'}. ${S.savRule==='model'?'Each battery carries more of the night until the night is covered; the rest is still bought from the grid.':'Bill after solar follows your Excel savings rule once the battery carries the night; a smaller battery gives back the share it cannot hold.'} Bill left and New bill are the quote’s figures. They let a battery give all its usable kWh, so when a count runs out before 9 AM the small “+ losses” figure shows what the 10% losses add. In a brownout = hours the batteries alone run the whole home, day and night, at its average use, before losses. ${S.batQty!=null?'You set the battery count by hand; "Back to auto" under Manual quantities returns to the recommended count.':''}</p></div></div>`;
 }
 /* 8.4 (Ronald 2026-12-24): how many of this battery carry the client from 5 PM to 9 AM. Night use = the bill's daily kWh x the share outside 9 AM to 5 PM (the slider, or his meter reading).
@@ -8516,7 +8514,7 @@ function renderAbout(){
 }
 
 /* ============================ HELP, YOUR DATA, SETTINGS ============================ */
-const APPVER='2026-12-28c';
+const APPVER='2026-12-28e';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -9976,10 +9974,10 @@ const savedBy=(S1,h)=>{let a=0,b=0;for(let i=0;i<QN;i++){const v=S1.dir[i]+S1.di
 /* ---- what the stage shows right now: the build on screen, never a number of its own ---- */
 function simOf5(c){
   const f=c.evF,n=QN,dt=24/n,kw=a=>a.map(v=>v/dt);let s=0,mn=0;const soc=[];for(let i=0;i<n;i++){s+=f.chg[i]*.9-f.dis[i];soc.push(s);mn=Math.min(mn,s)}
-  const cap=c.battCap||0,full=cap>0&&(f.exported>1e-6||f.bat&&f.part.some(Boolean)),mx=Math.max(...soc,0);
+  const cap=c.battCap||0,full=cap>0&&f.exported>1e-6,mx=Math.max(...soc,0);
   const cars=f.cars.map(o=>{const q={c:o.c,kwh:o.kwh,e:o.e,sun:o.sun,bat:o.bat,grid:o.grid,spread:false,h:Math.min(24,o.c.hrs)};q.a=o.c.t!=null?o.c.t:o.c.w==='day'?Math.max(6.5,12-q.h/2):22;q.b=q.a+q.h;
     if(o.k==='sun'){const on=o.e.map((v,i)=>v/dt>.05?i:-1).filter(i=>i>=0);if(on.length){q.a=on[0]*dt;q.b=(on[on.length-1]+1)*dt;q.h=q.b-q.a;q.spread=true}}return q});
-  return {ev:kw(f.ev),evSp:false,bat:f.bat,G:kw(f.G),load:kw(f.load),dir:kw(f.dir),chg:kw(f.chg),dis:kw(f.dis),exp:kw(f.exp),imp:kw(f.imp),soc:soc.map(v=>cap>0?Math.max(0,Math.min(1,full?1-(mx-v)/cap:(v-mn)/cap)):0),cap,cars,
+  return {ev:kw(f.ev),evSp:false,G:kw(f.G),load:kw(f.load),dir:kw(f.dir),chg:kw(f.chg),dis:kw(f.dis),exp:kw(f.exp),imp:kw(f.imp),soc:soc.map(v=>cap>0?Math.max(0,Math.min(1,full?1-(mx-v)/cap:(v-mn)/cap)):0),cap,cars,
     tot:{ev:c.ev.kwh,gen:f.direct+f.inn+f.exported,use:c.kwhDay,direct:f.direct,out:f.out,exp:f.exported,imp:f.imported},max:Math.max(.2,...kw(f.G),...kw(f.load))};
 }
 function simOf(c){if(c.evF)return simOf5(c);const d=S.days||30;return evTrack(sim24({gen:c.genMo/d,use:c.kwhDay||0,ds:(c.dayShare??dayPct(S))/100,out:(c.battOut||0)/d,cap:c.battCap||0,...(c.ev?{ev:c.ev}:{}),...(c.hyb&&c.bq&&batLim(c.bat)?{bo:batKwOut(c.bat,c.bq.qty),bi:batKwOut(c.bat,c.bq.qty)/.95}:{})}),c.ev)}
@@ -10468,9 +10466,16 @@ function evHrsOf(c,i){
   if(x.t==null&&o&&o.k==='sun'){const on=o.e.map((v,k)=>v*QN/24>.05?k:-1).filter(k=>k>=0);if(on.length)return `${evTime(on[0]*24/QN)} to ${evTime((on[on.length-1]+1)*24/QN)}`}
   const t=x.t!=null?x.t:x.w==='day'?null:22;return t!=null?`${evTime(t)} to ${evTime(t+Math.min(24,x.hrs))}`:evWhen.day;
 }
-/* does this quote use a set hour or battery first? The words of 9.4 stay as they were when it does not */
-const ev95=c=>!!(c&&c.ev&&(c.evF||c.ev.L.some(x=>x.kwh>0&&x.t!=null)));
-const evBatFirst=c=>!!(c&&c.evF&&c.evF.bat);
+/* does this quote use a set hour? The words of 9.4 stay as they were when it does not */
+const ev95=c=>!!(c&&c.ev&&(c.evF||c.ev.L.some(x=>x.kwh>0&&(x.t!=null||x.u!=null))));
+/* 9.6: how far the charge goes when the time is too short */
+const evKmGot=x=>Math.floor(x.km*x.kwh/x.need+1e-9),evKmT=x=>x.miss?`${f1(evKmGot(x),0)} of ${f1(x.km,0)} km`:`${f1(x.km,0)} km`,evKwT=x=>`${f1(x.kwh,x.miss<.1?2:1)} of the ${f1(x.need,x.miss<.1?2:1)} kWh`;
+/* the first half hour at which the same start is long enough at the charger's full power, or null */
+const evEndOk=x=>{const a=evFrom0(x),h=Math.ceil((a+x.need/x.cap)*2-1e-6)/2;return h-a<24?h:null};
+function evShort(x,inb){
+  const a=evFrom0(x),e=evEndOk(x),big=x.k.a<32&&!x.k.p3;
+  return `<b>Too short:</b> from ${evTime(a)} to ${evTime(x.u)} the car gets ${evKwT(x)} it needs, enough for ${evKmT(x)} a day. The missing ${f1(x.miss,x.miss<.1?2:1)} kWh is not in this quote: the car has to charge it somewhere else.${inb?' The bills above stay as typed.':''} ${e!=null?`To fill it here, stop at ${evTime(e)} or later${big?', or pick a faster charger':''}.`:big?'To fill it here, pick a faster charger.':'It takes more than a day at this charger.'}`;
+}
 /* "about 70% from the panels, 20% from the battery and 10% from the grid", in whole percents that add up to 100 */
 function evShare(o,hyb){
   const L=[['the panels',o.sun],['the battery',o.bat],['the grid',o.grid]].filter(q=>q[1]>o.kwh*.005).sort((a,b)=>b[1]-a[1]);if(!L.length)return 'from the grid';
@@ -10478,44 +10483,36 @@ function evShare(o,hyb){
 }
 /* where one car's power comes from on a usual day, also when the older sums run (every one of its hours is dark, or on the grid by choice) */
 function evFrom(c,i){const o=evCarOf(c,i);if(o)return o;const s=simOf(c),x=s.cars&&s.cars[i];if(!x||!(x.kwh>0))return null;const q=evSrc({sim:s},i,1);return {sun:q.sun*x.kwh,bat:q.bat*x.kwh,grid:q.grid*x.kwh,kwh:x.kwh}}
-/* the same system with the other order: only the bill is compared, nothing is changed */
-function evOther(c){
-  if(!evHyb(c)||!c.ev||!(c.ev.home>0)||!c.ev.L.some(x=>x.kwh>0&&x.w!=='grid'))return null;const e=c.P.px&&c.P.px.ev;if(!e||!e.l)return null;
-  return memoS('evOther',()=>{const now=evOrd(e),a=evWith(c,e.l,now),b=evWith(c,e.l,now==='bat'?'ev':'bat');return a&&b&&a.ev&&Math.abs(a.newBill-c.newBill)<.5?{now,bill:a.newBill,other:b.newBill,a,b}:null})}
-/* does the order do anything here? Only a car that is charging while the sun is up can be first or second */
+/* does a car charge while the sun is up? */
 const evSunCar=c=>c.ev.L.some(x=>x.kwh>0&&x.w!=='grid'&&(x.w==='day'||x.t!=null&&evOver(x.t,Math.min(24,x.hrs),6.5,17.5)>.01));
-function evOrdTxt(c){
-  const o=evOther(c);if(!o)return '';const L=c.ev.L.filter(x=>x.kwh>0),many=L.length>1,car=many?'cars':'car',bt=c.bq.qty>1?'batteries':'battery',now=o.now;
-  if(!L.some(x=>x.w!=='grid'))return `The ${car} charge${many?'':'s'} from the grid only, so the panels fill the ${bt} and the rest is sold. The order changes nothing.`;
-  if(!evSunCar(c))return `The ${car} start${many?'':'s'} after dark, when there is no sun left to share, so both orders give the same bill. By day the sun fills the ${bt}; at night the ${car} take${many?'':'s'} from ${c.bq.qty>1?'them':'it'}. To charge straight from the panels, pick a start in the daytime. To keep the ${bt} for the home at night, pick “Night, grid only”.`;
-  const T={sun:0,bat:0,grid:0};c.ev.L.forEach((x,i)=>{const q=x.w==='grid'?null:evFrom(c,i);if(q)for(const k in T)T[k]+=q[k]});
-  const P=[[T.sun,'the panels'],[T.bat,`the ${bt}`],[T.grid,'the grid']].filter(q=>q[0]>=.05).map(q=>`${f1(q[0],1)} kWh from ${q[1]}`),d=Math.round(o.other)-Math.round(o.bill),ex=c.exported/(S.days||30);
-  return `On a usual day the ${car} get${many?'':'s'} ${evList(P)}. ${ex>=.05?`${f1(ex,1)} kWh ${ex<1.05&&ex>=.95?'is':'are'} left to sell.`:'Nothing is left to sell.'} ${now==='bat'?'EV':'Battery'} first instead: ${Math.abs(d)<1?'the same bill':`the bill would be ${php(Math.abs(d))} a month ${d>0?'higher':'lower'}`}.`;
-}
-/* the two choices on the car's card */
-function evOrdBox(c,V,e){
-  if(!c||!c.ev||!(c.bill>0)||!(c.kwp>0))return '';
-  if(!evHyb(c))return `<div class="evo"><span class="evol">What the solar charges first</span><p class="evn">There is no battery in this setup: the sun runs the home, then the ${c.ev.L.length>1?'cars':'car'}, and the rest is sold to Meralco.</p></div>`;
-  const o=evOrd(e),t=evOrdTxt(c),b=(k,h,s)=>`<button type="button" class="seg" data-xa="evSet" data-p="ev.ord" data-v="${k}" aria-pressed="${o===(k||'ev')}"><b>${h}</b><small>${s}</small></button>`;
-  return `<div class="evo"><span class="evol" id="evOrdL">What the solar charges first</span><div class="evt two" role="group" aria-labelledby="evOrdL">${b('','EV first','then the battery, then sell the rest')}${b('bat','Battery first','then the EV, then sell the rest')}</div>${t?`<p class="evn" role="status">${t}</p>`:''}</div>`;
+/* 9.6: in plain words, where the power of the chosen hours comes from */
+function evWhere(c){
+  if(!c||!c.ev||!(c.bill>0)||!(c.kwp>0))return '';const L=c.ev.L.filter(x=>x.kwh>0);if(!L.length)return '';
+  const many=L.length>1,s1=many?'':'s',car=many?'cars':'car',hyb=evHyb(c),bt=hyb&&c.bq.qty>1?'batteries':'battery',T={sun:0,bat:0,grid:0};c.ev.L.forEach((x,i)=>{const q=evFrom(c,i);if(q)for(const k in T)T[k]+=q[k]});
+  const tot=T.sun+T.bat+T.grid,big=Object.keys(T).sort((p,q)=>T[q]-T[p])[0];for(const k in T)if(k!==big&&T[k]<.05)T[k]=0;T[big]=tot-Object.keys(T).reduce((p,k)=>p+(k===big?0:T[k]),0);   // a sliver too small to show goes with the largest part
+  const P=[[T.sun,'the panels'],[T.bat,`the ${bt}`],[T.grid,'the grid']].filter(q=>q[0]>=.05).map(q=>`${f1(q[0],1)} kWh from ${q[1]}`),ex=c.exported/(S.days||30);
+  const tip=L.every(x=>x.w==='grid')?'':!evSunCar(c)?hyb?` The sun fills the ${bt} by day. To charge straight from the panels, pick a start in the daytime.`:' The solar sold by day helps pay for it. To charge straight from the panels, pick a start in the daytime.':'';
+  return `<p class="evn evwh" role="status">On a usual day the ${car} get${s1} <b>${evList(P)}</b>. ${ex>=.05?`${f1(ex,1)} kWh of solar ${ex<1.05&&ex>=.95?'is':'are'} left to sell.`:'No solar is left to sell.'}${tip} The new bill is <b>${php(c.newBill)} a month</b>.</p>`;
 }
 /* the list of hours for one car */
 function evStartBox(x,o,i,hyb){
-  const cur=evT(x.t),half=k=>{const v=k/2,s=cur===v?' selected':'';return `<option value="${v}"${s}>${evTime(v)}</option>`},R=(a,b)=>[...Array(b-a)].map((_,k)=>half((a+k)%48)).join(''),odd=cur!=null&&cur*2%1?`<option value="${cur}" selected>${evTime(cur)}</option>`:'';
-  return `<div class="evs95"><label for="ev${i}t">Starts charging at</label><select id="ev${i}t" data-xf="px:ev.l.${i}.t" data-xt="s"><option value="">${o.w==='day'?'Auto, around noon':'Auto, 10 PM'}</option>${odd}<optgroup label="Daytime, from the panels">${R(12,34)}</optgroup><optgroup label="Night, ${o.w==='grid'?'from the grid':hyb?'from the battery':'solar credit helps'}">${R(34,60)}</optgroup></select></div>`;
+  const cur=evT(x.t),end=evT(x.u),half=(k,c)=>{const v=(k%48)/2,s=c===v?' selected':'';return `<option value="${v}"${s}>${evTime(v)}</option>`},R=(a,b)=>[...Array(b-a)].map((_,k)=>half(a+k,cur)).join(''),odd=c=>c!=null&&c*2%1?`<option value="${c}" selected>${evTime(c)}</option>`:'';
+  const a0=evFrom0(o),k0=Math.floor(a0*2+1e-9)+1,E=(a,b)=>[...Array(Math.max(0,b-a))].map((_,k)=>half(a+k,end)).join(''),k1=Math.ceil((a0+24)*2-1e-9),mid=Math.max(k0,Math.min(48,k1));   // every half hour after the start, for one day round
+  return `<div class="evs96"><div class="field"><label for="ev${i}t">Starts charging at</label><select id="ev${i}t" data-xf="px:ev.l.${i}.t" data-xt="s"><option value="">${o.w==='day'?'Auto, by day':'Auto, 10 PM'}</option>${odd(cur)}<optgroup label="Daytime, from the panels">${R(12,34)}</optgroup><optgroup label="Night, ${o.w==='grid'?'from the grid':hyb?'from the battery':'solar credit helps'}">${R(34,60)}</optgroup></select></div>
+    <div class="field"><label for="ev${i}u">Stops charging at</label><select id="ev${i}u" data-xf="px:ev.l.${i}.u" data-xt="s"><option value="">When full</option>${odd(end)}${mid>k0?`<optgroup label="Same day">${E(k0,mid)}</optgroup>`:''}${k1>mid?`<optgroup label="After midnight">${E(mid,k1)}</optgroup>`:''}</select></div></div>`;
 }
 /* a start by day is daytime charging, a start after dark is night charging: the hour and the three buttons never disagree */
 function evTidy(p){
-  const e=S.px&&S.px.ev;if(!e||!Array.isArray(e.l))return;if(e.ord!=='bat')delete e.ord;const m=/ev\.l\.(\d+)\.(t|w)$/.exec(p||''),q=m&&e.l[+m[1]];if(!q)return;
-  const t=evT(q.t);if(t==null){delete q.t;return}if(m[2]==='t'){q.t=t;q.w=evKind(t,q.w)}else if(evKind(t,q.w)!==q.w)delete q.t;else q.t=t;
+  const e=S.px&&S.px.ev;if(!e||!Array.isArray(e.l))return;delete e.ord;const m=/ev\.l\.(\d+)\.(t|w|u)$/.exec(p||''),q=m&&e.l[+m[1]];if(!q)return;
+  const t=evT(q.t);if(t==null)delete q.t;else if(m[2]!=='w'){q.t=t;q.w=evKind(t,q.w)}else if(evKind(t,q.w)!==q.w)delete q.t;else q.t=t;
+  const u=evT(q.u);if(u==null||u===evFrom0(evOne(q)))delete q.u;else q.u=u;   // a stop at the very hour it starts is no stop
 }
-/* the recommended setup and the client report, when a start time or battery first is in the quote */
-const evWhenLine=(c,x,i,sep)=>{const o=evFrom(c,i),auto=x.t==null&&evBatFirst(c)&&x.w==='day';return `${evHrsOf(c,i)}${auto?', once the battery has what the night needs':''}${sep}${o?evShare(o):'from the grid'}`};
+/* the recommended setup and the client report, when a start or stop time is in the quote */
+const evWhenLine=(c,x,i,sep)=>{const o=evFrom(c,i);return `${evHrsOf(c,i)}${x.u!=null&&!x.miss?` (stops by ${evTime(x.u)})`:''}${sep}${o?evShare(o):'from the grid'}`};
 function evRec95(c){
   const L=c.ev.L,many=L.filter(x=>x.kwh>0).length>1,hyb=evHyb(c),T=[];
   L.forEach((x,i)=>{if(x.kwh>0)T.push(`${many?`${x.name}: `:''}${evWhenLine(c,x,i,'. On a usual day: ')}.`)});
-  const A=[['When to charge',`${T.join(' ')} Set the start hour in the charger’s app or in the car.`]];
-  if(hyb&&evSunCar(c))A.push(['What the sun charges first',evBatFirst(c)?`The home, then the battery, then the ${many?'cars':'car'}; the rest is sold. A Deye does this with its energy pattern on “Batt First”, which puts the battery ahead of the home as well, so the home may buy a little more by day than this quote counts. A Solis always runs the loads first: there, use a charger that starts by itself when there is spare sun.`:`The home, then the ${many?'cars':'car'}, then the battery; the rest is sold. Keep the inverter on load first (Deye: “Load First”; a Solis always runs the loads first).`]);
+  const A=[['When to charge',`${T.join(' ')} Set the start hour${L.some(x=>x.kwh>0&&x.u!=null)?' and the stop hour':''} in the charger’s app or in the car.`]];
   return A;
 }
 const evWho=(L,w)=>new Set(L.map(x=>x.w)).size>1?evList(evUniq(L.filter(x=>x.w===w).map(x=>x.name)))+': ':'';   // names the car only when the cars charge at different times
@@ -10532,7 +10529,7 @@ function evRec(c){
   if(has('grid'))T.push(`${evWho(L,'grid')}${evWhen.grid}, from the grid. No panels or battery are added for it.${hyb?' Set the inverter’s time schedule so the battery stays out of it.':''}`);
   if(ev95(c))out.push(...evRec95(c));else out.push(['When to charge',T.join(' ')]);
   L.forEach(x=>{const late=x.hrs>x.win+.05,sz=x.k.a===32&&x.a<x.cap/(x.k.kw/x.k.a)-.5||x.k.p3&&x.a<16;
-    out.push([many?`Charger for the ${x.name}`:'Charger',`${sz?`Set it to ${x.a} A (${f1(x.kw,1)} kW), which is enough: `:`${f1(x.kw,1)} kW: `}${f1(x.km,0)} km takes ${f1(x.kwh,1)} kWh, about ${evH(x.hrs)}.${late?` That is longer than the ${x.w==='day'?'best sun hours':'night'}. ${x.k.a<32&&!x.k.p3?'Use a bigger charger.':'Split it between day and night.'}`:''}${x.k.p3&&S.recPhase!=='3P'?' This charger needs a three-phase supply, and this quote is single-phase.':''}`,late||x.k.p3&&S.recPhase!=='3P'?'warn':''])});
+    out.push([many?`Charger for the ${x.name}`:'Charger',`${sz?`Set it to ${x.a} A (${f1(x.kw,1)} kW), which is enough: `:`${f1(x.kw,1)} kW: `}${f1(x.km,0)} km takes ${f1(x.need,1)} kWh, ${x.miss?`but ${evH(x.hrs)} gives ${f1(x.kwh,x.miss<.1?2:1)}, enough for ${f1(evKmGot(x),0)} km. The rest has to be charged somewhere else`:`about ${evH(x.hrs)}`}.${late?` That is longer than the ${x.w==='day'?'best sun hours':'night'}. ${x.k.a<32&&!x.k.p3?'Use a bigger charger.':'Split it between day and night.'}`:''}${x.k.p3&&S.recPhase!=='3P'?' This charger needs a three-phase supply, and this quote is single-phase.':''}`,late||x.miss||x.k.p3&&S.recPhase!=='3P'?'warn':''])});
   const W=evUniq(L.map(x=>{const w=evWire(x);return `${w.b} A ${w.p}breaker, ${w.w} wire`}));
   out.push(['Its own circuit',`${evList(W)}, a 30 mA Type A RCD and its own ground wire, straight from the main panel.${L.some(x=>x.k.a===10)?' The outlet is for the car only.':''}`]);
   out.push(hyb?['Where to connect it','On the grid side of the inverter, not on the backup side. In a brownout the car waits and the battery is kept for the home. With the inverter’s CT at the meter, solar and the battery still feed it.']:['Where to connect it','To the main panel. In a brownout the car waits, like the rest of the home.']);
@@ -10552,8 +10549,8 @@ function evSmall(c,q){if(!q||!q.pan||!(q.targetKw<c.targetKw-1e-6))return null;c
     try{const P=Object.assign({},S,{sizeKw:q.targetKw,lines:structuredClone(S.lines||{})}),t=g?gridCalcRaw(P).c:calc(P);if(!t||!(t.kwp>0)||t.newBill>c.newBill+1||t.genMo<t.kwhMo)return null;
       S.sizeKw=q.targetKw;const d=g?gridCalc(S).c:cur();return {kw:q.targetKw,gen:d.genMo/(S.days||30),pan:d.panels,bat:evHyb(d)?d.bq.qty:0,price:sellPrice(d)}}
     catch(e){return null}finally{S.sizeKw=null;RESETN=k;for(const x of Object.keys(MEMO))delete MEMO[x];Object.assign(MEMO,M);Object.assign(SELL,L0);Object.assign(PKC,P0)}})}
-const evWTxt=x=>x.t!=null?`from ${evTime(x.t)}`:x.w==='day'?'in the daytime':'at night';
-const evSay=c=>evList(c.ev.L.filter(x=>x.kwh>0).map(x=>`${x.name}, ${f1(x.km,0)} km a day, charged ${evWTxt(x)}${x.w==='grid'?(x.t!=null?', grid only':' from the grid'):''}`))+(evBatFirst(c)?', battery first':'');
+const evWTxt=x=>(x.t!=null?`from ${evTime(x.t)}`:x.w==='day'?'in the daytime':'at night')+(x.u!=null?`, ${x.miss?'stopping at':'done by'} ${evTime(x.u)}`:'');
+const evSay=c=>evList(c.ev.L.filter(x=>x.kwh>0).map(x=>`${x.name}, ${x.miss?`charge for ${evKmT(x)}`:`${f1(x.km,0)} km`} a day, charged ${evWTxt(x)}${x.w==='grid'?(x.t!=null?', grid only':' from the grid'):''}`));
 const evLine=c=>c&&c.ev?`<p class="evl">${ic7('ev')}<span><b>${c.ev.inb?'EV in the bill':'EV included'}:</b> ${esc(evSay(c))}. ${c.ev.inb?`About ${php(c.ev.cost)} of the ${php(c.bill)} bill.`:`It adds ${php(c.ev.add)} to the ${php(c.ev.homeBill)} bill.`}</span></p>`:'';
 I7.ev='<path d="M3.5 15.5v-3.2l1.9-.6L7.2 7.6h7.4l2.3 4 3.6.9v3z"/><circle cx="7.4" cy="16.2" r="1.8"/><circle cx="16.6" cy="16.2" r="1.8"/><path d="M12.2 1.8l-1.6 2.6h2.8L11.8 7"/>';
 function evCard(c,V){
@@ -10572,7 +10569,7 @@ function evCard(c,V){
     <div class="field${m?'':' evw'}"><label for="ev${i}k">Home charger</label><select id="ev${i}k" data-xf="${p}k" data-xt="s">${['10','16','32','3p'].filter(k=>k!=='3p'||p3||x.k==='3p').map(k=>`<option value="${k}" ${String(x.k||'32')===k?'selected':''}>${EVK[k].t}</option>`).join('')}</select></div></div>
     <div class="evt" role="group" aria-label="When it charges">${W.map(([k,a,b])=>`<button type="button" class="seg" data-xa="evSet" data-p="ev.l.${i}.w" data-v="${k}" aria-pressed="${o.w===k}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>
     ${evStartBox(x,o,i,hyb)}
-    <p class="evn">${o.kwh>0?`${r&&r.L[i]&&c.kwp>0&&(o.t!=null||o.w!=='day'||c.evF)?`Charges <b>${evHrsOf(c,i)}</b>. `:''}<b>${f1(o.kwh,1)} kWh a day</b> at ${f1(o.wh,0)} Wh per km${o.est?' (estimate)':''}, with ${f1(o.k.loss*100,0)}% lost in charging`:'Type how far the car goes on a usual day.'}</p>${o.bat&&o.kwh*(1-o.k.loss)>o.bat?`<p class="evn"><span class="pill warn">check</span> That is more than one full battery (${f1(o.bat,0)} kWh) a day.</p>`:''}</div>`};
+    <p class="evn">${o.kwh>0?`${r&&r.L[i]&&c.kwp>0&&(o.t!=null||o.u!=null||o.w!=='day'||c.evF)?`Charges <b>${evHrsOf(c,i)}</b>${o.u!=null&&!o.miss?`, full by ${evTime(o.u)}`:''}. `:''}<b>${f1(o.need,1)} kWh a day</b> at ${f1(o.wh,0)} Wh per km${o.est?' (estimate)':''}, with ${f1(o.k.loss*100,0)}% lost in charging`:'Type how far the car goes on a usual day.'}</p>${o.miss?`<p class="banner warn evms" role="status">${evShort(o,!!e.inb)}</p>`:''}${o.bat&&o.kwh*(1-o.k.loss)>o.bat?`<p class="evn"><span class="pill warn">check</span> That is more than one full battery (${f1(o.bat,0)} kWh) a day.</p>`:''}</div>`};
   let b='';
   if(!r&&c&&c.bill>0&&L.some(x=>+x.km>0)===false)b='';
   else if(r&&c.bill>0&&c.kwp>0){const q=evBase(c),pk=evHyb(c),parts=z=>`${z.panels} panels, ${f1((z.inv.acW||0)*(z.k||1)/1000,1)} kW inverter${pk&&z.bq?`, ${z.bq.qty} × ${f1(z.bat?z.bat.kwh:0,0)} kWh`:''}`;
@@ -10583,10 +10580,11 @@ function evCard(c,V){
      ${(R=>fold7('evrec','Recommended setup',R.some(q=>q[2])?'<span class="pill warn">check</span>':`${ev95(c)?evHrsOf(c,r.L.findIndex(q=>q.kwh>0)):evWhen[r.L.find(q=>q.kwh>0).w]}, ${r.L.find(q=>q.kwh>0).a} A`,`<ol class="evr">${R.map(([t,x,k])=>`<li><b>${t}${k?' <span class="pill warn">check</span>':''}</b><span>${esc(x)}</span></li>`).join('')}</ol>
      <div class="row xgrid">${xf('evMb','Client’s main breaker, A','px:ev.mb',e.mb,{t:'n',max:1000,ph:'optional'})}${xf('evCo','Your price, charger and wiring (₱)','px:ev.cost',e.cost,{t:'n',ph:'quoted separately'})}</div>`,innerWidth>=1000))(evRec(c))}
      <p class="note"><b>How the EV is counted.</b> Energy a day = km × the car’s use per km, plus what is lost in charging: 10% on a wall charger, 15% on a portable one in an outlet (ADAC measured 5 to 7% at 11 kW and 13 to 15% at an outlet for four of five cars). The use per km is EV Database’s real-road average, or an estimate from the maker’s range test where the version sold here has none. Heavy aircon and expressway speed use more; the car’s own screen shows the client’s real figure, and you can type it under “Another car”. The car’s power is added to the bill at your rate and the usual size table then sets the system${r.inb?'. Here the charging is already in the bills, so nothing is added':''}. Daytime charging goes in the daytime share, so it needs panels but no extra battery. Night charging goes in the night share, so the battery grows. Grid only stays out of the panels and the battery.</p>
-     <p class="note"><b>Start time and order.</b> The home always runs first. With a start time set, the quote follows one usual day in 15-minute steps: the car takes the spare sun of those hours, and what is missing comes from the battery, then the grid. <b>EV first</b> gives the car the spare sun before the battery. <b>Battery first</b> fills the battery until it has what the night takes, so while the sun is up the car gets what is left and buys the rest from the grid; an automatic daytime car waits for its turn instead. What nobody needs is sold at your export credit. After dark there is no sun to share, so the order changes nothing. Hours between 5 PM and 9 AM count as night use, so they can add a battery. The hours the home uses power are an estimate, and so is a clear, average day.</p>
+     <p class="note"><b>Stop time.</b> The car stops when it is full, or at the hour you set, also past midnight. If that is too early for the day’s km, the quote counts only the kWh that fit and says what is missing.</p>
+     <p class="note"><b>Start time.</b> The home always runs first. With a start time set, the quote follows one usual day in 15-minute steps: the car takes the spare sun of those hours, and what is missing comes from the battery, then the grid. What is left fills the battery and is then sold at your export credit. The car is on the home’s main breaker, so the sun and the battery feed it like any other load. Hours between 5 PM and 9 AM count as night use, so they can add a battery. The hours the home uses power are an estimate, and so is a clear, average day.</p>
      <p class="note"><b>Wiring rules used.</b> Charging runs for hours, so its breaker is 125% of the charger’s current (PEC and NEC article 625). The breaker and wire are for the charger’s full current, so the setting can be raised later. Many wall chargers have 6 mA DC fault protection inside and need a Type A RCD outside; one without it needs Type B, so check its manual. If the main breaker or the service has to go up, the client applies to Meralco or the electric co-op. A licensed electrician does the work and the permit. Your price for the charger is shown apart in the client report and is not added to the system’s price.</p>`}
   return `<div class="evc on">${sw}${r&&r.kwh>0&&c.bill>0?`<button type="button" class="btn ghost sm evsee" data-xa="evSee">${ic7('ev')} Watch the whole day</button>`:''}${L.map(car).join('')}
-    ${evOrdBox(c,V,e)}
+    ${(t=>t?`<div class="evo"><span class="evol">Where the power comes from</span>${t}</div>`:'')(evWhere(c))}
     <div class="evin"><span id="evInL">Is the charging already in the bills above?</span><div class="xseg" role="group" aria-labelledby="evInL">${[['','No, add it'],['1','Yes']].map(([v,l])=>`<button type="button" data-xa="evSet" data-p="ev.inb" data-v="${v}" aria-pressed="${!!e.inb===!!v}">${l}</button>`).join('')}</div></div>
     ${L.length<4?`<div class="row evadd">${xBtn('evAdd','Add another EV')}</div>`:''}
     ${b||(c&&c.bill>0?'':'<p class="hintline">Type the electric bills above to see the system for the car.</p>')}</div>`;
@@ -10600,14 +10598,15 @@ Object.assign(XA,{
   dpC(t){dpSet(dpP(t.dataset.v));xPut()},
   dpU(){const d=dpOf();PX.dp=d.p;if(d.t!=null)S.payTerms=dpText(d.p);xPut();toast(`New clients start at ${d.p}%`)},
   dpA(){const d=dpOf();S.payTerms='';S.px=S.px||{};S.px.dp={...dpRaw(),p:d.p,show:true};xPut()}});
-XA.evSet=t=>{S.px=S.px||{};pathSet(S.px,t.dataset.p,t.dataset.p==='ev.inb'?!!t.dataset.v:t.dataset.p==='ev.ord'?t.dataset.v||undefined:t.dataset.v);evChanged(t.dataset.p);render()};
+XA.evSet=t=>{S.px=S.px||{};const w0=/^ev\.l\.(\d+)\.w$/.exec(t.dataset.p),q0=w0&&S.px.ev&&S.px.ev.l[+w0[1]];if(q0&&(evOne(q0).w==='day')!==(t.dataset.v==='day'))delete q0.u;   // from day to night or back: the old stop hour goes too
+  pathSet(S.px,t.dataset.p,t.dataset.p==='ev.inb'?!!t.dataset.v:t.dataset.v);evChanged(t.dataset.p);render()};
 XA.evSize=t=>{S.sizeKw=+t.dataset.v;autoRec();render()};
 XA.evAdd=()=>{const l=S.px.ev.l;if(l.length<4){l.push({c:'ty',km:40,k:l[l.length-1]&&l[l.length-1].k||'32',w:l[l.length-1]&&l[l.length-1].w||'night'});evChanged();render()}};
 XA.evDel=t=>{const l=S.px.ev.l;l.splice(+t.dataset.i,1);evChanged();render()};
 /* ============================ 9.3: the EV charging simulation (Ronald 2026-12-27: "i want an interactive simulation of ev charging. that 3d car will have an animation that it is being charged too when i open an option that the client have an ev") ============================
    A third view of the strip under the 3D house. It plays the charging of the quote's own car, and lets him try another time, charger or distance on the SAME panels, inverter and batteries.
    The figures come from calc() and sim24(), the engine of the quote. A try never touches S: only "Use in the quote" does. */
-const EVS={car:0,o:null,t:null,k:'',src:null,v:null,base:null,intro:0};   // t: the try, a copy of S.px.ev.l with changes; k: the quote it was made on
+const EVS={car:0,t:null,k:'',src:null,v:null,base:null,intro:0};   // t: the try, a copy of S.px.ev.l with changes; k: the quote it was made on
 const evTo=()=>{const v=+UI.evTo;return v>=50&&v<=100?v:80};   // "charge up to", a view setting: no price or size reads it
 /* when each car charges in this simulated day, and what goes in: sim.cars = [{a,b (hours, b may pass 24), e:[kWh a step], kwh, spread}]. a and b come from the same blocks sim24 drew */
 function evTrack(sim,ev){
@@ -10619,13 +10618,13 @@ function evTrack(sim,ev){
 }
 /* one car at one hour: charging, charged (for 5 hours after), or waiting for its time. Its level only where the maker's battery size is known */
 function evAt(x,h,out){
-  const c=x.c,on=x.kwh>0,H=[h,h+24].find(q=>q>=x.a-1e-9&&q<x.b-1e-9),nt=x.kwh*(1-c.k.loss),use=c.bat>0?nt/c.bat:null;let to=evTo()/100;
-  if(use!=null)to=Math.min(1,Math.max(to,Math.ceil((use+.05)*10-1e-9)/10));const kn=use!=null&&use<=.95,l0=kn?to-use:null;
-  if(!on||out)return {st:on?'wait':'none',on:0,mv:0,kw:0,lvl:null,l0:null,from:l0,to:kn?to:null};
+  const c=x.c,on=x.kwh>0,H=[h,h+24].find(q=>q>=x.a-1e-9&&q<x.b-1e-9),nt=x.kwh*(1-c.k.loss),use=c.bat>0?nt/c.bat:null,gap=use!=null&&c.miss?use*c.miss/c.kwh:0;let to=evTo()/100;
+  if(use!=null)to=Math.min(1,Math.max(to,Math.ceil((use+gap+.05)*10-1e-9)/10));const kn=use!=null&&use+gap<=.95,goal=kn?to:null;to-=gap;const l0=kn?to-use:null;   // stopped too early: it ends below the level it left with
+  if(!on||out)return {st:on?'wait':'none',on:0,mv:0,kw:0,lvl:null,l0:null,from:l0,to:kn?to:null,goal};
   if(H!=null){let f;if(x.spread){const dt=24/QN,i=Math.floor(h/dt);f=(x.e.slice(0,i).reduce((p,q)=>p+q,0)+x.e[Math.min(QN-1,i)]*(h/dt-i))/x.kwh}else f=(H-x.a)/x.h;f=Math.min(1,Math.max(0,f));
-    return {st:'on',on:1,mv:1,kw:x.e[Math.floor((h%24)*QN/24)%QN]*QN/24||c.kw,lvl:kn?l0+use*f:null,l0,from:l0,to:kn?to:null,f}}
+    return {st:'on',on:1,mv:1,kw:x.e[Math.floor((h%24)*QN/24)%QN]*QN/24||c.kw,lvl:kn?l0+use*f:null,l0,from:l0,to:kn?to:null,goal,f}}
   const past=[h,h+24].map(q=>q-x.b).find(q=>q>=-1e-9&&q<5);
-  return past!=null?{st:'done',on:.62,mv:0,kw:0,lvl:kn?to:null,l0,from:l0,to:kn?to:null}:{st:'before',on:0,mv:0,kw:0,lvl:null,l0:null,from:l0,to:kn?to:null};
+  return past!=null?{st:'done',on:.62,mv:0,kw:0,lvl:kn?to:null,l0,from:l0,to:kn?to:null,goal}:{st:'before',on:0,mv:0,kw:0,lvl:null,l0:null,from:l0,to:kn?to:null,goal};
 }
 const evDur=h=>{const m=h<1?Math.max(5,Math.round(h*12)*5):Math.round(h*4)*15,a=Math.floor(m/60),b=m%60;return [a?`${a} hour${a>1?'s':''}`:'',b?`${b} min`:''].filter(Boolean).join(' ')};
 const evClock=h=>clock(h).replace(':00','');
@@ -10637,9 +10636,9 @@ function evLab(v,F,out,kw1){
 }
 const evPick=v=>{const n=v&&v.sim&&v.sim.cars?v.sim.cars.length:0;if(EVS.car>=n)EVS.car=0;return EVS.car};
 /* the same system with the cars charged another way (l), or with no car (l = null). Parts and counts are held; only the use changes */
-function evWith(c,l,ord){
+function evWith(c,l){
   const r=c.ev,P=Object.assign({},c.P),id=(k,x)=>x?kk(k,x):null;for(const k of ['evIn','evBs','evGk','evR'])delete P[k];
-  Object.assign(P,{bills:[r.home*P.tariff*P.days],dayShare:r.ds*100,px:l?{ev:{on:true,inb:false,l,...((ord||evOrd(c.P.px&&c.P.px.ev))==='bat'?{ord:'bat'}:{})}}:{},recParts:false,pan:id('pan',c.pan),inv:id('inv',c.inv),bat:c.bat?id('bat',c.bat):P.bat,batAuto:false,batKwh:null,batQty:c.bq?c.bq.qty:0,noBat:!c.bat,sizeKw:c.targetKw,invQty:c.k,noBom:true,lines:{}});
+  Object.assign(P,{bills:[r.home*P.tariff*P.days],dayShare:r.ds*100,px:l?{ev:{on:true,inb:false,l}}:{},recParts:false,pan:id('pan',c.pan),inv:id('inv',c.inv),bat:c.bat?id('bat',c.bat):P.bat,batAuto:false,batKwh:null,batQty:c.bq?c.bq.qty:0,noBat:!c.bat,sizeKw:c.targetKw,invQty:c.k,noBom:true,lines:{}});
   const k=RESETN;try{return calc(P)}catch(e){return null}finally{RESETN=k}
 }
 /* the simulation may run only when the held system gives back the quote's own figures */
@@ -10649,7 +10648,7 @@ function evBaseOf(v){
 }
 /* what the stage and the strip draw: the quote, or the try */
 function evV(){
-  const v=STV;if(TM.mode!=='ev'||!EVS.t||!v||!v.c||!v.c.ev)return v;if(EVS.src===v&&EVS.v)return EVS.v;const B=evBaseOf(v),c=B.ok?evWith(v.c,EVS.t,EVS.o):null;
+  const v=STV;if(TM.mode!=='ev'||!EVS.t||!v||!v.c||!v.c.ev)return v;if(EVS.src===v&&EVS.v)return EVS.v;const B=evBaseOf(v),c=B.ok?evWith(v.c,EVS.t):null;
   if(!c||!c.ev){EVS.t=null;return v}EVS.src=v;return EVS.v=Object.assign({},v,{c,sim:simOf(c)});
 }
 /* where the car's power comes from over its charge: shares of panels, battery and grid at each step */
@@ -10665,11 +10664,17 @@ function evMsg(v,M0,h){
   const i=evPick(v),x=v.sim.cars[i],q=M0.f.cars[i],n=v.sim.cars.length>1?`Car ${i+1}: `:'',up=t=>n?n+t[0].toLowerCase()+t.slice(1):t;if(!x||!(x.kwh>0))return up('Type how far this car goes on a usual day.');
   if(M0.out)return M0.hyb&&!M0.bare?'Brownout. The car waits, and the battery is kept for the home.':'Brownout. The car waits until the power returns.';
   if(q.st==='on'){const k=Math.floor((h%24)*QN/24)%QN,s=v.sim,g=s.cars.reduce((a,z)=>a+(z.c.w==='grid'?z.e[k]*QN/24:0),0),L=Math.max(1e-9,s.load[k]-g),w=TM.bare||x.c.w==='grid'?[0,0,1]:x.sun?(z=>[x.sun[k]/z,x.bat[k]/z,x.grid[k]/z])(Math.max(1e-9,x.e[k])):[s.dir[k]/L,s.dis[k]/L,Math.max(0,s.imp[k]-g)/L],nm=['the panels','the battery','the grid'].filter((_,j)=>w[j]>.08);
-    return up(`Charging from ${evList(nm)}.${s.bat&&s.chg[k]>.04&&!TM.bare?' The battery fills first.':''}${TM.bare?` Every kWh costs ₱${f1(S.tariff,2)}.`:''}`)}
-  return up(q.st==='done'?`Done at ${evClock(x.b)}. Ready for the next ${f1(x.c.km,0)} km.`:`Parked. It charges at ${evClock(x.a)}.`);
+    return up(`Charging from ${evList(nm)}.${TM.bare?` Every kWh costs ₱${f1(S.tariff,2)}.`:''}`)}
+  return up(q.st==='done'?x.c.miss?`Stopped at ${evClock(x.b)}. It got enough for ${evKmT(x.c)}.`:`Done at ${evClock(x.b)}. Ready for the next ${f1(x.c.km,0)} km.`:`Parked. It charges at ${evClock(x.a)}.`);
+}
+/* 9.6: the next stop hour one press away. undefined = when full, false = no room left */
+function evEndGo(o,x,d){
+  const a=evFrom0(o),end=x.kwh>0?x.b-a+(x.b<a?24:0):.5,at=a+(o.u==null?end:d<0?Math.min(o.room,end):o.room);
+  if(d<0){const h=(Math.ceil(at*2-1e-6)-1)/2;return h-a>=.5-1e-9?evT(h):false}
+  const h=(Math.floor(at*2+1e-6)+1)/2;return o.u==null||h-a>=24||h-a>=o.need/o.cap-1e-9&&(o.t!=null||o.w!=='day'||h>=18)?undefined:evT(h);
 }
 /* ---- the panel under the strip ---- */
-const evEff=(x,q)=>{const o=evOne(q?Object.assign({},x,{f:0}):x);return [o.w,o.km,o.kwh.toFixed(6),o.kw.toFixed(3),q?o.k.a+(o.k.p3?'p':''):'',o.t!=null?o.t:''].join('|')};   // what a car's settings come to; q: only what a quote keeps
+const evEff=(x,q)=>{const o=evOne(q?Object.assign({},x,{f:0}):x);return [o.w,o.km,o.kwh.toFixed(6),o.kw.toFixed(3),q?o.k.a+(o.k.p3?'p':''):'',o.t!=null?o.t:'',o.u!=null?o.u:''].join('|')};   // what a car's settings come to; q: only what a quote keeps
 const evSame=(a,b)=>evEff(a)===evEff(b),evKeeps=(a,b)=>evSame(a,b)||evEff(a,1)===evEff(b,1);
 function evPanel(){
   const el=stEl('evx');if(!el)return;const V0=STV,on=TM.mode==='ev'&&V0&&V0.c&&V0.c.ev&&V0.sim.cars;el.hidden=!on;stEl('ribkey').hidden=!!on;const sb=stEl('stagebox');if(sb)sb.classList.toggle('evm',!!on&&!TM.show);if(!on)return;
@@ -10678,13 +10683,13 @@ function evPanel(){
   const st=(k,l,t,lo,hi)=>`<div class="evst" role="group" aria-label="${l}"><small>${l}</small><div><button type="button" data-xa="evTry" data-k="${k}" data-v="-1" aria-label="${l}, less"${lo?' disabled':''}>−</button><b aria-live="polite">${t}</b><button type="button" data-xa="evTry" data-k="${k}" data-v="1" aria-label="${l}, more"${hi?' disabled':''}>+</button></div></div>`;
   const fact=(l,b,s,cls)=>`<div${cls?` class="${cls}"`:''}><dt>${l}</dt><dd><b>${b}</b>${s?`<small>${s}</small>`:''}</dd></div>`,has=x.kwh>0;
   const nm=n>1?`<div class="evcs${n>2?' m':''}" role="group" aria-label="Car">${v.sim.cars.map((_,j)=>`<button type="button" data-xa="evCar" data-v="${j}" aria-pressed="${j===i}">Car ${j+1}</button>`).join('')}</div>`:'';
-  const t0=x.a,ordQ=evOrd(V0.c.P.px&&V0.c.P.px.ev),ord=EVS.t&&EVS.o||ordQ,name=esc(x.c.name),W=[['day','Daytime','from the panels'],['night','Night',hyb?'from the battery':'solar credit helps'],['grid','Night, grid only','battery stays out']];
-  const facts=has?`<dl class="evf">${fact('Charging',`${evClock(x.a)} to ${evClock(x.b)}`,x.spread?v.sim.bat?'after the battery, as the sun allows':'as fast as the sun allows':`${x.c.a} A, ${f1(x.c.kw,1)} kW, ${evDur(x.h)}`)}${TM.show?'':fact('Into the car',q.to!=null?`${f1(q.from*100,0)}% to ${f1(q.to*100,0)}%`:`${f1(x.kwh*(1-x.c.k.loss),1)} kWh`,q.to!=null?`${f1(x.kwh*(1-x.c.k.loss),1)} kWh, for ${f1(x.c.km,0)} km`:`for ${f1(x.c.km,0)} km`)}${TM.show?'':fact('Power from',evSrcTxt(evSrc(v,i)),`${f1(x.kwh,1)} kWh with charging loss`,'evs')}${add==null?'':fact(n>1?'All cars add to the bill':'Adds to the bill',`${php(add)} a month`,TM.bare?'with no solar':`${php(c.ev.cost)} with no solar`,'hi')}</dl>`:'<p class="hintline">Type how far this car goes on a usual day, in Bills.</p>';
+  const t0=x.a,name=esc(x.c.name),W=[['day','Daytime','from the panels'],['night','Night',hyb?'from the battery':'solar credit helps'],['grid','Night, grid only','battery stays out']];
+  const facts=has?`<dl class="evf">${fact('Charging',`${evClock(x.a)} to ${evClock(x.b)}`,x.spread?'as fast as the sun allows':`${x.c.a} A, ${f1(x.c.kw,1)} kW, ${evDur(x.h)}`)}${TM.show?'':fact('Into the car',q.to!=null?`${f1(q.from*100,0)}% to ${f1(q.to*100,0)}%`:`${f1(x.kwh*(1-x.c.k.loss),1)} kWh`,q.to!=null?`${f1(x.kwh*(1-x.c.k.loss),1)} kWh, for ${evKmT(x.c)}`:`for ${evKmT(x.c)}`)}${TM.show?'':fact('Power from',evSrcTxt(evSrc(v,i)),`${f1(x.kwh,1)} kWh with charging loss`,'evs')}${add==null?'':fact(n>1?'All cars add to the bill':'Adds to the bill',`${php(add)} a month`,TM.bare?'with no solar':`${php(c.ev.cost)} with no solar`,'hi')}</dl>`:'<p class="hintline">Type how far this car goes on a usual day, in Bills.</p>';
   const spd=o.k===EVK['3p']?'3p':o.k.a===32&&o.a===16?'16':String(o.k.a),go=B.ok&&!TM.show,when=go?`<div class="evt" role="group" aria-label="When it charges">${W.filter(w=>w[0]!=='grid'||hyb||o.w==='grid').map(([k,a,b])=>seg('w',k,a,b,o.w===k)).join('')}</div>`:'',ctl=go?`<div class="evk" role="group" aria-label="Charging speed">${['10','16','32','3p'].filter(k=>k!=='3p'||S.recPhase==='3P'||o.k===EVK['3p']).map(k=>{const p=k===spd,z=evOne(Object.assign({},(EVS.t||B.l||[])[i],{k,f:1}));return seg('k',k,k==='3p'?'3-phase':k+' A',p&&o.a<o.k.a&&o.a!==16?`set to ${o.a} A`:f1(z.kw,1)+' kW',p)}).join('')}</div>
-    <div class="evsts${hyb&&x.c.w!=='grid'?' f4':''}">${st('km','Driven a day',`${f1(o.km,0)} km`,o.km<=5,o.km>=400)}${st('t','Starts',evClock(t0))}${q.to!=null?st('to','Charge up to',`${f1(q.to*100,0)}%`,evTo()<=50||q.to*100>evTo()+.5,evTo()>=100):''}${hyb&&x.c.w!=='grid'?`<div class="evst" role="group" aria-label="What the solar charges first"><small>Solar goes first to</small><div class="ev2">${[['ev',n>1?'Cars':'Car'],['bat','Battery']].map(([k,t])=>`<button type="button" data-xa="evTry" data-k="o" data-v="${k}" aria-pressed="${ord===k}">${t}</button>`).join('')}</div></div>`:''}</div>`:'';
-  const chg=T&&(ord!==ordQ||EVS.t.some((z,j)=>!evKeeps(z,B.l[j]))),L1=evOne(L0),was=(L1.w==='day'?'daytime charging':L1.w==='grid'?'night charging from the grid':'night charging')+(L1.t!=null?` from ${evTime(L1.t)}`:'')+(ordQ==='bat'?', battery first':'');
+    <div class="evsts f4">${st('km','Driven a day',`${f1(o.km,0)} km`,o.km<=5,o.km>=400)}${st('t','Starts',evClock(t0))}${st('u','Stops',o.u==null?'when full':evClock(o.u),evEndGo(o,x,-1)===false,o.u==null)}${q.goal!=null?st('to','Charge up to',`${f1(q.goal*100,0)}%`,evTo()<=50||q.goal*100>evTo()+.5,evTo()>=100):''}</div>`:'';
+  const chg=T&&EVS.t.some((z,j)=>!evKeeps(z,B.l[j])),L1=evOne(L0),was=(L1.w==='day'?'daytime charging':L1.w==='grid'?'night charging from the grid':'night charging')+(L1.t!=null?` from ${evTime(L1.t)}`:'')+(L1.u!=null?` to ${evTime(L1.u)}`:'');
   const bar=T&&!TM.show?`<div class="evbar" role="status"><p><b>Only a try.</b> ${chg?`The quote still has ${was}, ${f1(L1.km,0)} km a day, ${L1.k.t.replace(/ \(.*/,'')}${n>1?` for car ${i+1}`:''}.`:`The quote sets the charger to ${L1.a} A, which is enough.`}</p><div>${chg?'<button type="button" class="btn sm" data-xa="evUse">Use in the quote</button>':''}<button type="button" class="btn ghost sm" data-xa="evBack">Put back</button></div></div>`:'';
-  const note=TM.show?'':`<p class="note"><b>How it works.</b> This plays one typical day of the quote’s own panels, inverter${hyb?' and batteries':''}, with the car on its charger. What you try here changes nothing in the quote until you press “Use in the quote”; that sizes and prices the system again for the new way of charging. <b>Adds to the bill</b> is the bill of this same system with the ${n>1?'cars':'car'} less its bill without ${n>1?'them':'it'}, so it also counts power the home buys later because the car used the ${hyb?'battery':'solar credit'}. <b>The level</b> goes up by what the day’s driving used, from the car’s battery size and use per km (EV Database, or an estimate where the version sold here has none). Makers advise a daily limit, 80% for many batteries and 100% for LFP ones: the car’s manual says which. A car whose battery size is not known shows no level. <b>Start time:</b> by day it decides how much the car gets straight from the panels. After dark the bill stays the same, because the battery gives the same kWh. <b>Solar goes first to</b> says who gets the spare sun first, the car or the battery; it matters only while the car charges by day.</p>`;
+  const note=TM.show?'':`<p class="note"><b>How it works.</b> This plays one typical day of the quote’s own panels, inverter${hyb?' and batteries':''}, with the car on its charger. What you try here changes nothing in the quote until you press “Use in the quote”; that sizes and prices the system again for the new way of charging. <b>Adds to the bill</b> is the bill of this same system with the ${n>1?'cars':'car'} less its bill without ${n>1?'them':'it'}, so it also counts power the home buys later because the car used the ${hyb?'battery':'solar credit'}. <b>The level</b> goes up by what the day’s driving used, from the car’s battery size and use per km (EV Database, or an estimate where the version sold here has none). Makers advise a daily limit, 80% for many batteries and 100% for LFP ones: the car’s manual says which. A car whose battery size is not known shows no level. <b>Start time:</b> by day it decides how much the car gets straight from the panels. After dark the bill stays the same, because the battery gives the same kWh. <b>Stops:</b> the car stops when it is full, or at the hour you set; what does not fit is not counted.</p>`;
   const html=`<div class="evtop">${nm}<b class="evnm">${name}</b>${note}${TM.show?'':`<button type="button" class="btn ghost sm" data-xa="evCard">Car details</button>`}</div>${when}${facts}${ctl}${bar}`;
   if(EVS.html===html)return;EVS.html=html;const t=document.createElement('div');t.innerHTML=html;hintify(t);morph(el,t);
 }
@@ -10706,9 +10711,6 @@ function carWords(v,m,h,big,hyb){
   const n=v.sim.cars.filter(x=>x.kwh>0).length,car=n>1?'cars':'car',i=Math.floor((h%24)/24*QN+1e-9)%QN,g=v.sim.cars.reduce((a,x)=>a+(x.c.w==='grid'?x.e[i]*QN/24:0),0),only=g>.04&&g>=(m.ev||0)-.04,sun=m.G>.04&&m.dir>.04,ch=big(m.chg),imp=big(Math.max(0,m.imp-g)),src=[sun?'panels':'',big(m.dis)?'battery':'',imp?'grid':''].filter(Boolean),s=src.length?src:['grid'],one=s.length===1,S0=(t=>t[0].toUpperCase()+t.slice(1))(evList(s.map(x=>'the '+x)));
   if(only)return `${S0} ${one&&s[0]!=='panels'?'runs':'run'} the home. The ${car} charge${n>1?'':'s'} from the grid.`;
   const pl=!(one&&s[0]!=='panels'),r=pl?'run':'runs',c=pl?'charge':'charges';
-  if(v.sim.bat&&m.G>.04&&i*24/QN>=EVD[0]&&i*24/QN<EVD[1]){const q=k=>v.sim.cars.reduce((a,x)=>a+(x.c.w==='grid'||!x[k]?0:x[k][i]*QN/24),0),a=q('sun')>.04,b=q('grid')>.04,s1=n>1?'':'s',nm=n>1?'cars':'car';   // 9.5
-    if(ch)return `The panels run the home and fill the battery first. The ${nm} ${a?`get${s1} what is left${b?' and the grid adds the rest':''}`:`charge${s1} from the grid meanwhile`}.`;
-    if(a)return `The battery has what the night needs, so the ${nm} get${s1} the spare sun${b?' and the grid adds the rest':big(m.exp)?'. What is left is sold to the grid':''}.`}
   if(ch)return `${S0} ${r} the home and ${c} the battery and the ${car}.`;
   if(sun&&big(m.exp))return `${hyb&&m.soc>.97?'The battery is full. ':''}The panels run the home, charge the ${car} and send the rest to the grid.`;
   return `${S0} ${r} the home and ${c} the ${car}.`;
@@ -10808,16 +10810,17 @@ function evSync(){
 XA.evTry=t=>{
   const v=STV,B=v&&evBaseOf(v);if(!B||!B.ok||t.disabled)return;const k=t.dataset.k,d=t.dataset.v,w=evV(),i=evPick(w),x=w.sim.cars[i];
   if(k==='to'){UI.evTo=Math.max(50,Math.min(100,evTo()+10*d));uiSave();EVS.html='';evPanel();paintNow();return}
-  const l=structuredClone(EVS.t||B.l),q=l[i],ordQ=evOrd(v.c.P.px&&v.c.P.px.ev);let ord=EVS.t&&EVS.o||ordQ;
-  if(k==='o')ord=d==='bat'?'bat':'ev';else if(k==='w'){q.w=d;delete q.t}else if(k==='k'){q.k=d;q.f=1;if(evOne(q).kw>0&&evEff(Object.assign({},q,{t:null}))===evEff(B.l[i]))q.k=B.l[i].k,delete q.f}else if(k==='km'){const n0=+q.km||0,s=n0>100||n0===100&&+d>0?20:5;q.km=Math.max(5,Math.min(400,Math.round(((+q.km||0)+s*d)/5)*5))}
+  const l=structuredClone(EVS.t||B.l),q=l[i];
+  if(k==='w'){if((evOne(q).w==='day')!==(d==='day'))delete q.u;q.w=d;delete q.t}else if(k==='u'){const h=evEndGo(evOne(q),x,+d);if(h===false)return;if(h===undefined)delete q.u;else q.u=h}else if(k==='k'){q.k=d;q.f=1;if(evOne(q).kw>0&&evEff(Object.assign({},q,{t:null}))===evEff(B.l[i]))q.k=B.l[i].k,delete q.f}else if(k==='km'){const n0=+q.km||0,s=n0>100||n0===100&&+d>0?20:5;q.km=Math.max(5,Math.min(400,Math.round(((+q.km||0)+s*d)/5)*5))}
   else if(k==='t'){q.t=evT((d>0?Math.floor(x.a*2+1e-9)+1:Math.ceil(x.a*2-1e-9)-1)/2);q.w=evKind(q.t,q.w)}
+  if(k==='t'&&evT(q.u)===q.t)delete q.u;
   if(q.t===22&&k==='t'&&evT(B.l[i].t)==null)delete q.t;   // 10 PM is the automatic night start
-  EVS.t=ord===ordQ&&l.every((z,j)=>evSame(z,B.l[j]))?null:l;EVS.o=EVS.t?ord:null;EVS.k=stateKey()+S.tab+v.k;EVS.v=null;ribbon();evPlay(false);
+  EVS.t=l.every((z,j)=>evSame(z,B.l[j]))?null:l;EVS.k=stateKey()+S.tab+v.k;EVS.v=null;ribbon();evPlay(false);
 };
-XA.evBack=()=>{EVS.t=null;EVS.o=null;EVS.v=null;ribbon();evPlay(false)};
+XA.evBack=()=>{EVS.t=null;EVS.v=null;ribbon();evPlay(false)};
 XA.evUse=()=>{
-  const l=EVS.t;if(!l||!S.px||!S.px.ev)return;const p0=STV.price;S.px.ev.l=S.px.ev.l.map((z,i)=>{const o=Object.assign({},z);for(const k of ['w','k','km'])if(l[i]&&l[i][k]!=null)o[k]=l[i][k];if(l[i]){if(evT(l[i].t)!=null)o.t=evT(l[i].t);else delete o.t}return o});if(EVS.o==='bat')S.px.ev.ord='bat';else if(EVS.o)delete S.px.ev.ord;
-  EVS.t=null;EVS.o=null;EVS.v=null;evChanged();render();const v=STV;if(v&&v.c)toast(`In the quote now: ${f1(v.c.targetKw,1)} kW${v.price>0?`, ${php(v.price)}${Math.abs(v.price-p0)<1?', the same price':` (was ${php(p0)})`}`:''}.`);evPlay(false);
+  const l=EVS.t;if(!l||!S.px||!S.px.ev)return;const p0=STV.price;S.px.ev.l=S.px.ev.l.map((z,i)=>{const o=Object.assign({},z);for(const k of ['w','k','km'])if(l[i]&&l[i][k]!=null)o[k]=l[i][k];if(l[i]){if(evT(l[i].t)!=null)o.t=evT(l[i].t);else delete o.t;if(evT(l[i].u)!=null)o.u=evT(l[i].u);else delete o.u}return o});
+  EVS.t=null;EVS.v=null;evChanged();render();const v=STV;if(v&&v.c)toast(`In the quote now: ${f1(v.c.targetKw,1)} kW${v.price>0?`, ${php(v.price)}${Math.abs(v.price-p0)<1?', the same price':` (was ${php(p0)})`}`:''}.`);evPlay(false);
 };
 XA.evCar=t=>{EVS.car=+t.dataset.v;EVS.html='';ribbon();evPlay(false)};
 XA.evSee=()=>dayOpen({scroll:true});
@@ -10893,9 +10896,8 @@ function evReport(D,c){
   const W=[];if(has('day'))W.push(`${evWho(L,'day')}${evWhen.day}, straight from the panels`);if(has('night'))W.push(hyb?`${evWho(L,'night')}${evWhen.night} from the battery, or at noon when the car is home`:`${evWho(L,'night')}${evWhen.night}, offset by the solar sent to the grid in the daytime`);if(has('grid'))W.push(`${evWho(L,'grid')}${evWhen.grid}, from the grid`);
   const E5=ev95(c);if(E5){W.length=0;r.L.forEach((x,k)=>{if(x.kwh>0)W.push(`${many?`${x.name}: `:''}${evWhenLine(c,x,k,', ')}`)})}
   const cost=+(S.px.ev.cost||0),sec={h:many?'Your electric cars and their chargers':'Your electric car',rows:[
-    ...L.map((x,k)=>[many?`Car ${k+1}`:'Car',`${x.name}, about ${f1(x.km,0)} km a day (${f1(x.kwh,1)} kWh)${many?`: ${x.a} A (${f1(x.kw,1)} kW) for about ${evH(x.hrs)}`:''}`]),
+    ...L.map((x,k)=>[many?`Car ${k+1}`:'Car',`${x.name}, about ${f1(x.km,0)} km a day (${x.miss?`charging here gives ${evKwT(x)}, enough for ${f1(evKmGot(x),0)} km`:`${f1(x.kwh,1)} kWh`})${many?`: ${x.a} A (${f1(x.kw,1)} kW) for about ${evH(x.hrs)}`:''}`]),
     [E5?'When it charges':'Best time to charge',W.join('; ')],
-    ...(E5&&hyb&&evSunCar(c)?[['What the solar charges first',`your home, then ${evBatFirst(c)?`the battery, then the ${many?'cars':'car'}`:`the ${many?'cars':'car'}, then the battery`}; the rest goes to the grid`]]:[]),
     ...(many?[]:[['Charger setting',`${L[0].a} A (${f1(L[0].kw,1)} kW), about ${evH(L[0].hrs)} a day`]]),
     ['Safe wiring',`its own ${slOf(S.px)==='n'?'':evList(evUniq(L.map(x=>evWire(x).b+' A')))+' '}breaker, ground-fault protection (RCD) and ground wire`],
     ['In a brownout',hyb?'the car waits, so the battery is kept for your home':'the car waits until the power returns'],
@@ -10905,7 +10907,7 @@ function evReport(D,c){
 }
 function evSlide(v){
   const c=v.c;if(!c||!c.ev)return null;const L=c.ev.L.filter(x=>x.kwh>0);if(!L.length)return null;const hyb=v.k==='hyb'&&evHyb(c),w=L[0].w,day=L.every(x=>x.w==='day'),mix=new Set(L.map(x=>x.w)).size>1;
-  return {t:L.length>1?'Charging your electric cars':`Charging your ${L[0].name}`,b:`${f1(c.ev.kwh,1)} kWh a day`,s:`for about ${evList(L.map(x=>f1(x.km,0)+' km'))}. ${ev95(c)?`${evList(c.ev.L.map((x,k)=>x.kwh>0?`${L.length>1?x.name+' from ':'It charges from '}${evHrsOf(c,k)}`:'').filter(Boolean))}.${hyb&&evSunCar(c)?` The sun runs the home, then ${evBatFirst(c)?'fills the battery, then charges the '+(L.length>1?'cars':'car'):'charges the '+(L.length>1?'cars':'car')+', then fills the battery'}, and the rest goes to the grid.`:w==='grid'?'':hyb?' The battery gives the power after dark.':''}`:mix?`${evList(evUniq(['day','night','grid'].filter(q=>L.some(x=>x.w===q)).map(q=>evList(evUniq(L.filter(x=>x.w===q).map(x=>x.name)))+(q==='day'?' around noon from the panels':q==='grid'||!hyb?' at night from the grid':' at night from the battery'))))}.`:day?'It charges around noon, straight from the panels.':w==='grid'?'It charges at night from the grid, and the battery is kept for the home.':hyb?'It charges at night from the battery.':'It charges at night, and the solar sent to the grid in the daytime helps pay for it.'}`,rib:'ev',play:1};
+  return {t:L.length>1?'Charging your electric cars':`Charging your ${L[0].name}`,b:`${f1(c.ev.kwh,1)} kWh a day`,s:`for about ${evList(L.map(evKmT))}. ${ev95(c)?`${evList(c.ev.L.map((x,k)=>x.kwh>0?`${L.length>1?x.name+' from ':'It charges from '}${evHrsOf(c,k)}`:'').filter(Boolean))}.${w==='grid'?'':hyb?evSunCar(c)?' The power comes from the panels first, then the battery.':' The battery gives the power after dark.':''}`:mix?`${evList(evUniq(['day','night','grid'].filter(q=>L.some(x=>x.w===q)).map(q=>evList(evUniq(L.filter(x=>x.w===q).map(x=>x.name)))+(q==='day'?' around noon from the panels':q==='grid'||!hyb?' at night from the grid':' at night from the battery'))))}.`:day?'It charges around noon, straight from the panels.':w==='grid'?'It charges at night from the grid, and the battery is kept for the home.':hyb?'It charges at night from the battery.':'It charges at night, and the solar sent to the grid in the daytime helps pay for it.'}`,rib:'ev',play:1};
 }
 /* ============================ 8.8: the client video, an MP4 of this quote's own system (Ronald 2026-12-25) ============================
    Every picture is drawn and packed on this device: nothing is uploaded and no internet is needed. The figures are the ones on screen: viewNow(), sim24() and momentOf(). */
@@ -10927,7 +10929,7 @@ const vPl=(n,a,b)=>`${n} ${n===1?a:b||a+'s'}`;
 function vidParts(v){   // brand and size only, as on every client report
   const c=v.c,w=c.pan&&(c.pan.w||c.pan.watts),L=[[`${vPl(c.panels,'solar panel')}`,`${c.pan&&c.pan.brand?c.pan.brand+', ':''}${w} W each`,VC.orange],[`${vPl(c.k||1,c.hyb?'hybrid inverter':'inverter')}`,`${c.off?'off-grid':`${c.inv.brand?c.inv.brand+', ':''}${f1(c.inv.acW/1000,c.inv.acW%1000?1:0)} kW${(c.k||1)>1?' each':''}`}`,VC.home]];
   if(evHyb(c))L.push([vPl(c.bq.qty,'battery','batteries'),`${c.bat.brand?c.bat.brand+', ':''}${f1(c.bat.kwh,2)} kWh${c.bq.qty>1?' each':''}`,VC.green]);
-  if(c.ev)L.push(c.ev.L.length>1?[vPl(c.ev.L.length,'electric car'),`${f1(c.ev.kwh,1)} kWh a day`,VC.car]:['1 electric car',c.ev.L[0].name,VC.car,`${f1(c.ev.L[0].km,0)} km a day`]);return L}
+  if(c.ev)L.push(c.ev.L.length>1?[vPl(c.ev.L.length,'electric car'),`${f1(c.ev.kwh,1)} kWh a day`,VC.car]:['1 electric car',c.ev.L[0].name,VC.car,`${evKmT(c.ev.L[0])} a day`]);return L}
 function vidPlan(v,o){
   const HM=v.kind==='home'?'Home':'Building',hm=t=>v.kind==='home'?t:t.replace(/\bhome\b/g,'building'),moment=(...a)=>{const m=momentOf(...a);m.msg=hm(m.msg);m.h=a[1];return m};
   const W=o.tall?720:1280,H=o.tall?1280:720,tall=o.tall,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{alpha:false}),c=v.c,hyb=evHyb(c),pad=tall?36:48,E=k=>k*k*(3-2*k),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));

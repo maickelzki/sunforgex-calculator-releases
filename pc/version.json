@@ -1,11 +1,11 @@
 {
-  "version": "9.5.0",
-  "notes": "New 9.5: for a client with an EV, choose the time each car starts charging and what the solar charges first, the EV or the battery, with the rest sold to Meralco. The bill, battery, 24-hour animation, video and client report follow your choice. Quotes without these choices stay the same.",
+  "version": "9.6.0",
+  "notes": "New 9.6: set the time each EV starts and stops charging. The EV now counts as part of the home: solar first, then the battery, then Meralco. The EV first or Battery first choice is gone, so a quote saved with Battery first can show a lower bill. Other quotes stay the same.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "bfad7a8235fc886fac3b0de1eb826ff23b0b94bcb9fabf3886ae5dc446207be4"
+      "sha256": "72e2193be23177eb327d037584f3c98e000863be2af3567c12b8f108bee4b59c"
     },
     {
       "name": "SunForgeX-Updater.ps1",
