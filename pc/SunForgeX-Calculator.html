@@ -5559,7 +5559,7 @@ savMove(lsGet('spv.state',null));
 if(!S.pkBase||typeof S.pkBase!=='object')S.pkBase={};
 if(!Array.isArray(S.clients))S.clients=[];if(!Array.isArray(S.savedPkgs))S.savedPkgs=[];
 /* ---------- v5.0: version, updates and the live electricity rate ---------- */
-const APPV='9.6.0';
+const APPV='9.7.0';
 {const vb=typeof document!=='undefined'&&document.getElementById('verbtn');if(vb){vb.textContent='v'+APPV.replace(/\.0$/,'');vb.setAttribute('aria-label','Version '+APPV+'. Check for updates')}}   // the header shows the real version
 const PLAT=window.SFXNative?'android':window.__OFFLINE?'offline':'web';
 const PLATNAME={android:'Android app',offline:'PC / offline copy',web:'web app'}[PLAT];
@@ -5930,6 +5930,9 @@ const evDark=c=>c.hrs>0?Math.min(1,evOver(c.t,Math.min(24,c.hrs),17,33)/Math.min
 /* 9.6 (Ronald 2026-12-28: "when i could start charging the ev and when i could choose to end charging"): S.px.ev.l[i].u = the hour the car stops (none = when it is full, as before 9.6).
    The time runs from the start (automatic: 6 AM by day, 10 PM at night) to that hour, past midnight if it has to. need = kWh the day's km take, kwh = what fits, miss = the rest: nothing in the quote counts it. */
 const evGap=(a,b)=>(((b-a)%24)+24)%24||24,evFrom0=c=>c.t!=null?c.t:c.w==='day'?EVD[0]:22;
+/* 9.7: with a stop hour the car charges the whole time, at the power that gives the same kWh over those hours. A car cannot charge below 6 A (IEC 61851-1: 1.4 kW on one phase, 4.1 kW on three), so with more
+   hours than that it is full before the stop (slow). A car whose own charger takes one phase only stays at one phase on a three-phase charger. */
+const evMin=(k,m)=>6*(k.p3&&!(m&&m.ac>0&&m.ac<=7.4)?k.kw/k.a:.23);
 /* which cars need the 15-minute day: those with a set hour */
 const evTimed=ev=>!!ev&&ev.L.some(c=>c.kwh>0&&(c.t!=null&&c.w!=='grid'||c.u!=null&&c.w==='day'));
 const EVFM=new Map();
@@ -5980,8 +5983,10 @@ function evOne(x){
   const m=evCar(x.c),k=EVK[x.k]||EVK['32'],km=Math.min(1000,Math.max(0,+x.km||0)),wh=x.wh>0?Math.min(600,+x.wh):m?m.wh:EVX,w0=x.w==='day'||x.w==='grid'?x.w:'night',t=evT(x.t),w=t==null?w0:evKind(t,w0),u=evT(x.u),room=u==null?24:evGap(evFrom0({t,w}),u);
   const need=km*wh/1000/(1-k.loss),one=k.kw/k.a,cap=m&&m.ac?Math.min(k.kw,k.p3?m.ac:7.36):k.kw,win=Math.min(w==='day'?5:8,room);   // hours: about 9:30 AM to 2:30 PM, or 10 PM to 6 AM
   const steps=k.a===32?[16,20,25,32]:k.p3?[8,10,13,16]:[k.a];let a=k.a;for(const s of steps)if(need/Math.min(cap,s*one)<=win+1e-9){a=s;break}
-  if(x.f)a=k.a;const kw=Math.min(cap,a*one),kwh=u==null?need:Math.min(need,kw*room),miss=need-kwh>1e-6?need-kwh:0;
-  return {name:m?m.b+' '+m.n:String(x.n||'').trim().slice(0,40)||'Electric car',est:!!(m&&m.est&&!(x.wh>0)),own:!m,km,wh,w,k,kwh,need,miss,a,kw,cap,hrs:kwh>0?kwh/kw:0,win,bat:m&&m.bat||0,...(t!=null?{t}:{}),...(u!=null?{u,room}:{})};
+  if(x.f)a=k.a;let kw=Math.min(cap,a*one);const mn=Math.min(cap,evMin(k,m));
+  if(u!=null&&need>0){kw=Math.min(cap,Math.max(mn,need/room));a=Math.min(k.a,Math.max(6,Math.ceil(kw/one-1e-6)))}   // the current to set: whole amps, rounded up
+  const kwh=u==null?need:Math.min(need,kw*room),miss=need-kwh>1e-6?need-kwh:0,slow=u!=null&&need>0&&!miss&&need/kw<room-1e-6;
+  return {name:m?m.b+' '+m.n:String(x.n||'').trim().slice(0,40)||'Electric car',est:!!(m&&m.est&&!(x.wh>0)),own:!m,km,wh,w,k,kwh,need,miss,a,kw,cap,mn,hrs:kwh>0?kwh/kw:0,win,bat:m&&m.bat||0,...(t!=null?{t}:{}),...(u!=null?{u,room,...(slow?{slow}:{})}:{})};
 }
 function evP(P){
   if(!P||P.evIn)return P;const e=evOf(P);if(!e)return P;
@@ -8514,7 +8519,7 @@ function renderAbout(){
 }
 
 /* ============================ HELP, YOUR DATA, SETTINGS ============================ */
-const APPVER='2026-12-28e';
+const APPVER='2026-12-28f';
 const telOf=n=>'tel:+63'+String(n).replace(/\D/g,'').replace(/^0/,'');
 const BK={pending:null,err:''};          // backup chosen for restore, waiting for the second tap
 const ARM={};                            // two-tap confirmations: key -> time of first tap
@@ -10115,7 +10120,7 @@ function ribbon(){
 }
 function ribHead(){const r=stEl('ribr');if(!r)return;const yr=TM.mode==='yr',x=yr?TM.yr:TM.h,val=String(yr?Math.round(x):Math.round(x*4)/4);if(document.activeElement!==r||r.value!==val)r.value=val;stEl('ribhd').style.left=(x/(yr?25:24)*100).toFixed(2)+'%';ribDraw(x);r.setAttribute('aria-valuetext',yr?(Math.round(x)?`Year ${Math.round(x)}`:'Today'):clock(x));stEl('ribhd').dataset.at=!yr&&(x<5.7||x>18.3)?'moon':'sun';
   const b=stEl('ribplay');const p=!!TM.play;if(b.dataset.on!==String(p)){b.dataset.on=p;b.setAttribute('aria-label',p?'Pause':'Play')}}
-function playStop(){dayRest();RIB.draw=false;if(TM.play){cancelAnimationFrame(TM.play);TM.play=0;ribHead()}else ribDraw(0)}
+function playStop(){evHold();dayRest();RIB.draw=false;if(TM.play){cancelAnimationFrame(TM.play);TM.play=0;ribHead()}else ribDraw(0)}
 function playTo(from,to,ms,done){const dr=RIB.draw&&TM.mode==='yr'&&from===0;playStop();RIB.draw=dr;if(RM()||typeof requestAnimationFrame==='undefined'){setPos(to);done&&done();return}const t0=performance.now(),st=t=>{const k=Math.min(1,(t-t0)/ms);setPos(from+(to-from)*k);if(k<1)TM.play=requestAnimationFrame(st);else{TM.play=0;RIB.draw=false;ribHead();done&&done()}};TM.play=requestAnimationFrame(st);ribHead()}
 function setPos(x){if(TM.mode==='yr')TM.yr=Math.max(0,Math.min(25,x));else TM.h=((x%24)+24)%24;paintNow()}
 function playTap(){if(TM.play){playStop();return}if(TM.mode==='yr')playTo(TM.yr>=24.5?0:TM.yr,25,TM.yr>=24.5?5200:5200*(25-TM.yr)/25+300);else if(TM.mode==='ev')evPlay(true);else dayPlay()}
@@ -10472,6 +10477,8 @@ const ev95=c=>!!(c&&c.ev&&(c.evF||c.ev.L.some(x=>x.kwh>0&&(x.t!=null||x.u!=null)
 const evKmGot=x=>Math.floor(x.km*x.kwh/x.need+1e-9),evKmT=x=>x.miss?`${f1(evKmGot(x),0)} of ${f1(x.km,0)} km`:`${f1(x.km,0)} km`,evKwT=x=>`${f1(x.kwh,x.miss<.1?2:1)} of the ${f1(x.need,x.miss<.1?2:1)} kWh`;
 /* the first half hour at which the same start is long enough at the charger's full power, or null */
 const evEndOk=x=>{const a=evFrom0(x),h=Math.ceil((a+x.need/x.cap)*2-1e-6)/2;return h-a<24?h:null};
+/* 9.7: full before the stop, because the car cannot charge any slower */
+const evSlowT=x=>`Full before the ${evTime(x.u)} stop, because ${f1(x.kw,1)} kW is the slowest this car charges.`;
 function evShort(x,inb){
   const a=evFrom0(x),e=evEndOk(x),big=x.k.a<32&&!x.k.p3;
   return `<b>Too short:</b> from ${evTime(a)} to ${evTime(x.u)} the car gets ${evKwT(x)} it needs, enough for ${evKmT(x)} a day. The missing ${f1(x.miss,x.miss<.1?2:1)} kWh is not in this quote: the car has to charge it somewhere else.${inb?' The bills above stay as typed.':''} ${e!=null?`To fill it here, stop at ${evTime(e)} or later${big?', or pick a faster charger':''}.`:big?'To fill it here, pick a faster charger.':'It takes more than a day at this charger.'}`;
@@ -10508,7 +10515,7 @@ function evTidy(p){
   const u=evT(q.u);if(u==null||u===evFrom0(evOne(q)))delete q.u;else q.u=u;   // a stop at the very hour it starts is no stop
 }
 /* the recommended setup and the client report, when a start or stop time is in the quote */
-const evWhenLine=(c,x,i,sep)=>{const o=evFrom(c,i);return `${evHrsOf(c,i)}${x.u!=null&&!x.miss?` (stops by ${evTime(x.u)})`:''}${sep}${o?evShare(o):'from the grid'}`};
+const evWhenLine=(c,x,i,sep)=>{const o=evFrom(c,i);return `${evHrsOf(c,i)}${x.slow?`, full before the ${evTime(x.u)} stop`:''}${sep}${o?evShare(o):'from the grid'}`};
 function evRec95(c){
   const L=c.ev.L,many=L.filter(x=>x.kwh>0).length>1,hyb=evHyb(c),T=[];
   L.forEach((x,i)=>{if(x.kwh>0)T.push(`${many?`${x.name}: `:''}${evWhenLine(c,x,i,'. On a usual day: ')}.`)});
@@ -10528,8 +10535,8 @@ function evRec(c){
   if(has('night'))T.push(hyb?`${evWho(L,'night')}${evWhen.night}, from the battery, which is sized for it. On days the car is home, charge at noon: the panels then feed it straight and the battery rests.`:`${evWho(L,'night')}${evWhen.night}, from the grid. The panels are sized for it, and the extra they make by day earns the export credit under net metering.`);
   if(has('grid'))T.push(`${evWho(L,'grid')}${evWhen.grid}, from the grid. No panels or battery are added for it.${hyb?' Set the inverter’s time schedule so the battery stays out of it.':''}`);
   if(ev95(c))out.push(...evRec95(c));else out.push(['When to charge',T.join(' ')]);
-  L.forEach(x=>{const late=x.hrs>x.win+.05,sz=x.k.a===32&&x.a<x.cap/(x.k.kw/x.k.a)-.5||x.k.p3&&x.a<16;
-    out.push([many?`Charger for the ${x.name}`:'Charger',`${sz?`Set it to ${x.a} A (${f1(x.kw,1)} kW), which is enough: `:`${f1(x.kw,1)} kW: `}${f1(x.km,0)} km takes ${f1(x.need,1)} kWh, ${x.miss?`but ${evH(x.hrs)} gives ${f1(x.kwh,x.miss<.1?2:1)}, enough for ${f1(evKmGot(x),0)} km. The rest has to be charged somewhere else`:`about ${evH(x.hrs)}`}.${late?` That is longer than the ${x.w==='day'?'best sun hours':'night'}. ${x.k.a<32&&!x.k.p3?'Use a bigger charger.':'Split it between day and night.'}`:''}${x.k.p3&&S.recPhase!=='3P'?' This charger needs a three-phase supply, and this quote is single-phase.':''}`,late||x.miss||x.k.p3&&S.recPhase!=='3P'?'warn':''])});
+  L.forEach(x=>{const late=x.u==null&&x.hrs>x.win+.05,sz=x.k.a===32&&x.a<x.cap/(x.k.kw/x.k.a)-.5||x.k.p3&&x.a<16;
+    out.push([many?`Charger for the ${x.name}`:'Charger',`${x.u!=null&&!x.miss?`Set it to ${x.a} A. `:sz?`Set it to ${x.a} A (${f1(x.kw,1)} kW), which is enough: `:`${f1(x.kw,1)} kW: `}${f1(x.km,0)} km takes ${f1(x.need,1)} kWh, ${x.u!=null&&!x.miss?`about ${f1(x.kw,1)} kW from ${evHrsOf(c,r.L.indexOf(x))}${x.slow?`. It is full before the ${evTime(x.u)} stop, because cars do not charge below 6 A`:''}`:x.miss?`but ${evH(x.hrs)} gives ${f1(x.kwh,x.miss<.1?2:1)}, enough for ${f1(evKmGot(x),0)} km. The rest has to be charged somewhere else`:`about ${evH(x.hrs)}`}.${late?` That is longer than the ${x.w==='day'?'best sun hours':'night'}. ${x.k.a<32&&!x.k.p3?'Use a bigger charger.':'Split it between day and night.'}`:''}${x.k.p3&&S.recPhase!=='3P'?' This charger needs a three-phase supply, and this quote is single-phase.':''}`,late||x.miss||x.k.p3&&S.recPhase!=='3P'?'warn':''])});
   const W=evUniq(L.map(x=>{const w=evWire(x);return `${w.b} A ${w.p}breaker, ${w.w} wire`}));
   out.push(['Its own circuit',`${evList(W)}, a 30 mA Type A RCD and its own ground wire, straight from the main panel.${L.some(x=>x.k.a===10)?' The outlet is for the car only.':''}`]);
   out.push(hyb?['Where to connect it','On the grid side of the inverter, not on the backup side. In a brownout the car waits and the battery is kept for the home. With the inverter’s CT at the meter, solar and the battery still feed it.']:['Where to connect it','To the main panel. In a brownout the car waits, like the rest of the home.']);
@@ -10569,7 +10576,7 @@ function evCard(c,V){
     <div class="field${m?'':' evw'}"><label for="ev${i}k">Home charger</label><select id="ev${i}k" data-xf="${p}k" data-xt="s">${['10','16','32','3p'].filter(k=>k!=='3p'||p3||x.k==='3p').map(k=>`<option value="${k}" ${String(x.k||'32')===k?'selected':''}>${EVK[k].t}</option>`).join('')}</select></div></div>
     <div class="evt" role="group" aria-label="When it charges">${W.map(([k,a,b])=>`<button type="button" class="seg" data-xa="evSet" data-p="ev.l.${i}.w" data-v="${k}" aria-pressed="${o.w===k}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>
     ${evStartBox(x,o,i,hyb)}
-    <p class="evn">${o.kwh>0?`${r&&r.L[i]&&c.kwp>0&&(o.t!=null||o.u!=null||o.w!=='day'||c.evF)?`Charges <b>${evHrsOf(c,i)}</b>${o.u!=null&&!o.miss?`, full by ${evTime(o.u)}`:''}. `:''}<b>${f1(o.need,1)} kWh a day</b> at ${f1(o.wh,0)} Wh per km${o.est?' (estimate)':''}, with ${f1(o.k.loss*100,0)}% lost in charging`:'Type how far the car goes on a usual day.'}</p>${o.miss?`<p class="banner warn evms" role="status">${evShort(o,!!e.inb)}</p>`:''}${o.bat&&o.kwh*(1-o.k.loss)>o.bat?`<p class="evn"><span class="pill warn">check</span> That is more than one full battery (${f1(o.bat,0)} kWh) a day.</p>`:''}</div>`};
+    <p class="evn">${o.kwh>0?`${r&&r.L[i]&&c.kwp>0&&(o.t!=null||o.u!=null||o.w!=='day'||c.evF)?`Charges <b>${evHrsOf(c,i)}</b>${o.u!=null?` at about ${f1(o.kw,1)} kW`:''}. ${o.slow?evSlowT(o)+' ':''}`:''}<b>${f1(o.need,1)} kWh a day</b> at ${f1(o.wh,0)} Wh per km${o.est?' (estimate)':''}, with ${f1(o.k.loss*100,0)}% lost in charging`:'Type how far the car goes on a usual day.'}</p>${o.miss?`<p class="banner warn evms" role="status">${evShort(o,!!e.inb)}</p>`:''}${o.bat&&o.kwh*(1-o.k.loss)>o.bat?`<p class="evn"><span class="pill warn">check</span> That is more than one full battery (${f1(o.bat,0)} kWh) a day.</p>`:''}</div>`};
   let b='';
   if(!r&&c&&c.bill>0&&L.some(x=>+x.km>0)===false)b='';
   else if(r&&c.bill>0&&c.kwp>0){const q=evBase(c),pk=evHyb(c),parts=z=>`${z.panels} panels, ${f1((z.inv.acW||0)*(z.k||1)/1000,1)} kW inverter${pk&&z.bq?`, ${z.bq.qty} × ${f1(z.bat?z.bat.kwh:0,0)} kWh`:''}`;
@@ -10580,7 +10587,7 @@ function evCard(c,V){
      ${(R=>fold7('evrec','Recommended setup',R.some(q=>q[2])?'<span class="pill warn">check</span>':`${ev95(c)?evHrsOf(c,r.L.findIndex(q=>q.kwh>0)):evWhen[r.L.find(q=>q.kwh>0).w]}, ${r.L.find(q=>q.kwh>0).a} A`,`<ol class="evr">${R.map(([t,x,k])=>`<li><b>${t}${k?' <span class="pill warn">check</span>':''}</b><span>${esc(x)}</span></li>`).join('')}</ol>
      <div class="row xgrid">${xf('evMb','Client’s main breaker, A','px:ev.mb',e.mb,{t:'n',max:1000,ph:'optional'})}${xf('evCo','Your price, charger and wiring (₱)','px:ev.cost',e.cost,{t:'n',ph:'quoted separately'})}</div>`,innerWidth>=1000))(evRec(c))}
      <p class="note"><b>How the EV is counted.</b> Energy a day = km × the car’s use per km, plus what is lost in charging: 10% on a wall charger, 15% on a portable one in an outlet (ADAC measured 5 to 7% at 11 kW and 13 to 15% at an outlet for four of five cars). The use per km is EV Database’s real-road average, or an estimate from the maker’s range test where the version sold here has none. Heavy aircon and expressway speed use more; the car’s own screen shows the client’s real figure, and you can type it under “Another car”. The car’s power is added to the bill at your rate and the usual size table then sets the system${r.inb?'. Here the charging is already in the bills, so nothing is added':''}. Daytime charging goes in the daytime share, so it needs panels but no extra battery. Night charging goes in the night share, so the battery grows. Grid only stays out of the panels and the battery.</p>
-     <p class="note"><b>Stop time.</b> The car stops when it is full, or at the hour you set, also past midnight. If that is too early for the day’s km, the quote counts only the kWh that fit and says what is missing.</p>
+     <p class="note"><b>Stop time.</b> With a stop time set, the car charges from its start to that hour, also past midnight, at the lower power that gives the same kWh. No car charges below 6 A (1.4 kW on one phase, 4.1 kW on three: IEC 61851), so with a long time it is full earlier. With “When full” it charges at the current in the setup. If that is too early for the day’s km, the quote counts only the kWh that fit and says what is missing.</p>
      <p class="note"><b>Start time.</b> The home always runs first. With a start time set, the quote follows one usual day in 15-minute steps: the car takes the spare sun of those hours, and what is missing comes from the battery, then the grid. What is left fills the battery and is then sold at your export credit. The car is on the home’s main breaker, so the sun and the battery feed it like any other load. Hours between 5 PM and 9 AM count as night use, so they can add a battery. The hours the home uses power are an estimate, and so is a clear, average day.</p>
      <p class="note"><b>Wiring rules used.</b> Charging runs for hours, so its breaker is 125% of the charger’s current (PEC and NEC article 625). The breaker and wire are for the charger’s full current, so the setting can be raised later. Many wall chargers have 6 mA DC fault protection inside and need a Type A RCD outside; one without it needs Type B, so check its manual. If the main breaker or the service has to go up, the client applies to Meralco or the electric co-op. A licensed electrician does the work and the permit. Your price for the charger is shown apart in the client report and is not added to the system’s price.</p>`}
   return `<div class="evc on">${sw}${r&&r.kwh>0&&c.bill>0?`<button type="button" class="btn ghost sm evsee" data-xa="evSee">${ic7('ev')} Watch the whole day</button>`:''}${L.map(car).join('')}
@@ -10590,7 +10597,7 @@ function evCard(c,V){
     ${b||(c&&c.bill>0?'':'<p class="hintline">Type the electric bills above to see the system for the car.</p>')}</div>`;
 }
 /* a change of the car is like a change of the bills: the automatic counts are worked out again */
-function evChanged(p){const e=S.px&&S.px.ev;if(!e)return;if(e.on&&!(Array.isArray(e.l)&&e.l.length))e.l=[{c:'ty',km:40,k:'32',w:'night'}];if(/ev\.(mb|cost)$/.test(p||''))return;if(p==='px:ev.on'&&e.on)EVS.intro=1;evTidy(p);evNight();autoRec()}
+function evChanged(p){const e=S.px&&S.px.ev;if(!e)return;if(e.on&&!(Array.isArray(e.l)&&e.l.length))e.l=[{c:'ty',km:40,k:'32',w:'night'}];if(/ev\.(mb|cost)$/.test(p||''))return;EVS.ch=1;if(p==='px:ev.on'&&e.on)EVS.intro=1;evTidy(p);evNight();autoRec()}
 XCH.px=(p,v)=>{if(/^px:ev\b/.test(p))evChanged(p);if(p==='px:dp.p')dpSet(dpP(v))};
 XROOT.dpt=()=>({});XCH.dpt=(p,v)=>{const x=String(v||'').replace(/\s+/g,' ').trim(),t=dpRead(x);S.px=S.px||{};if(!x){S.payTerms='';S.px.dp={...dpRaw(),show:false}}else if(t!=null){S.payTerms='';S.px.dp={...dpRaw(),p:t,show:true}}else S.payTerms=x};
 Object.assign(XA,{
@@ -10665,16 +10672,16 @@ function evMsg(v,M0,h){
   if(M0.out)return M0.hyb&&!M0.bare?'Brownout. The car waits, and the battery is kept for the home.':'Brownout. The car waits until the power returns.';
   if(q.st==='on'){const k=Math.floor((h%24)*QN/24)%QN,s=v.sim,g=s.cars.reduce((a,z)=>a+(z.c.w==='grid'?z.e[k]*QN/24:0),0),L=Math.max(1e-9,s.load[k]-g),w=TM.bare||x.c.w==='grid'?[0,0,1]:x.sun?(z=>[x.sun[k]/z,x.bat[k]/z,x.grid[k]/z])(Math.max(1e-9,x.e[k])):[s.dir[k]/L,s.dis[k]/L,Math.max(0,s.imp[k]-g)/L],nm=['the panels','the battery','the grid'].filter((_,j)=>w[j]>.08);
     return up(`Charging from ${evList(nm)}.${TM.bare?` Every kWh costs ₱${f1(S.tariff,2)}.`:''}`)}
-  return up(q.st==='done'?x.c.miss?`Stopped at ${evClock(x.b)}. It got enough for ${evKmT(x.c)}.`:`Done at ${evClock(x.b)}. Ready for the next ${f1(x.c.km,0)} km.`:`Parked. It charges at ${evClock(x.a)}.`);
+  return up(q.st==='done'?x.c.slow?`Full at ${evClock(x.b)}, before the ${evTime(x.c.u)} stop. Ready for the next ${f1(x.c.km,0)} km.`:x.c.miss?`Stopped at ${evClock(x.b)}. It got enough for ${evKmT(x.c)}.`:`Done at ${evClock(x.b)}. Ready for the next ${f1(x.c.km,0)} km.`:`Parked. It charges at ${evClock(x.a)}.`);
 }
-/* 9.6: the next stop hour one press away. undefined = when full, false = no room left */
+/* 9.6: the next stop hour one press away. undefined = when full, false = no room left. 9.7: a later stop means slower charging, so it goes on until the car is at its slowest; past that the hour changes nothing */
 function evEndGo(o,x,d){
-  const a=evFrom0(o),end=x.kwh>0?x.b-a+(x.b<a?24:0):.5,at=a+(o.u==null?end:d<0?Math.min(o.room,end):o.room);
+  const a=evFrom0(o),end=x.kwh>0?x.b-a+(x.b<a?24:0):.5,at=a+(o.u==null?end:o.room);
   if(d<0){const h=(Math.ceil(at*2-1e-6)-1)/2;return h-a>=.5-1e-9?evT(h):false}
-  const h=(Math.floor(at*2+1e-6)+1)/2;return o.u==null||h-a>=24||h-a>=o.need/o.cap-1e-9&&(o.t!=null||o.w!=='day'||h>=18)?undefined:evT(h);
+  const h=(Math.floor(at*2+1e-6)+1)/2;return h-a>=24||o.u!=null&&o.need/o.mn<=o.room+1e-9&&(o.t!=null||o.w!=='day'||h>18)?undefined:evT(h);
 }
 /* ---- the panel under the strip ---- */
-const evEff=(x,q)=>{const o=evOne(q?Object.assign({},x,{f:0}):x);return [o.w,o.km,o.kwh.toFixed(6),o.kw.toFixed(3),q?o.k.a+(o.k.p3?'p':''):'',o.t!=null?o.t:'',o.u!=null?o.u:''].join('|')};   // what a car's settings come to; q: only what a quote keeps
+const evEff=(x,q)=>{const o=evOne(q?Object.assign({},x,{f:0}):x);return [o.w,o.km,o.kwh.toFixed(6),o.kw.toFixed(3),q?o.k.a+(o.k.p3?'p':''):'',o.t!=null?o.t:'',o.u!=null?o.u+'/'+o.k.a+(o.k.p3?'p':''):''].join('|')};   // what a car's settings come to; q: only what a quote keeps
 const evSame=(a,b)=>evEff(a)===evEff(b),evKeeps=(a,b)=>evSame(a,b)||evEff(a,1)===evEff(b,1);
 function evPanel(){
   const el=stEl('evx');if(!el)return;const V0=STV,on=TM.mode==='ev'&&V0&&V0.c&&V0.c.ev&&V0.sim.cars;el.hidden=!on;stEl('ribkey').hidden=!!on;const sb=stEl('stagebox');if(sb)sb.classList.toggle('evm',!!on&&!TM.show);if(!on)return;
@@ -10685,11 +10692,11 @@ function evPanel(){
   const nm=n>1?`<div class="evcs${n>2?' m':''}" role="group" aria-label="Car">${v.sim.cars.map((_,j)=>`<button type="button" data-xa="evCar" data-v="${j}" aria-pressed="${j===i}">Car ${j+1}</button>`).join('')}</div>`:'';
   const t0=x.a,name=esc(x.c.name),W=[['day','Daytime','from the panels'],['night','Night',hyb?'from the battery':'solar credit helps'],['grid','Night, grid only','battery stays out']];
   const facts=has?`<dl class="evf">${fact('Charging',`${evClock(x.a)} to ${evClock(x.b)}`,x.spread?'as fast as the sun allows':`${x.c.a} A, ${f1(x.c.kw,1)} kW, ${evDur(x.h)}`)}${TM.show?'':fact('Into the car',q.to!=null?`${f1(q.from*100,0)}% to ${f1(q.to*100,0)}%`:`${f1(x.kwh*(1-x.c.k.loss),1)} kWh`,q.to!=null?`${f1(x.kwh*(1-x.c.k.loss),1)} kWh, for ${evKmT(x.c)}`:`for ${evKmT(x.c)}`)}${TM.show?'':fact('Power from',evSrcTxt(evSrc(v,i)),`${f1(x.kwh,1)} kWh with charging loss`,'evs')}${add==null?'':fact(n>1?'All cars add to the bill':'Adds to the bill',`${php(add)} a month`,TM.bare?'with no solar':`${php(c.ev.cost)} with no solar`,'hi')}</dl>`:'<p class="hintline">Type how far this car goes on a usual day, in Bills.</p>';
-  const spd=o.k===EVK['3p']?'3p':o.k.a===32&&o.a===16?'16':String(o.k.a),go=B.ok&&!TM.show,when=go?`<div class="evt" role="group" aria-label="When it charges">${W.filter(w=>w[0]!=='grid'||hyb||o.w==='grid').map(([k,a,b])=>seg('w',k,a,b,o.w===k)).join('')}</div>`:'',ctl=go?`<div class="evk" role="group" aria-label="Charging speed">${['10','16','32','3p'].filter(k=>k!=='3p'||S.recPhase==='3P'||o.k===EVK['3p']).map(k=>{const p=k===spd,z=evOne(Object.assign({},(EVS.t||B.l||[])[i],{k,f:1}));return seg('k',k,k==='3p'?'3-phase':k+' A',p&&o.a<o.k.a&&o.a!==16?`set to ${o.a} A`:f1(z.kw,1)+' kW',p)}).join('')}</div>
-    <div class="evsts f4">${st('km','Driven a day',`${f1(o.km,0)} km`,o.km<=5,o.km>=400)}${st('t','Starts',evClock(t0))}${st('u','Stops',o.u==null?'when full':evClock(o.u),evEndGo(o,x,-1)===false,o.u==null)}${q.goal!=null?st('to','Charge up to',`${f1(q.goal*100,0)}%`,evTo()<=50||q.goal*100>evTo()+.5,evTo()>=100):''}</div>`:'';
+  const spd=o.k===EVK['3p']?'3p':o.k.a===32&&o.a===16&&o.u==null?'16':String(o.k.a),go=B.ok&&!TM.show,when=go?`<div class="evt" role="group" aria-label="When it charges">${W.filter(w=>w[0]!=='grid'||hyb||o.w==='grid').map(([k,a,b])=>seg('w',k,a,b,o.w===k)).join('')}</div>`:'',ctl=go?`<div class="evk" role="group" aria-label="Charging speed">${['10','16','32','3p'].filter(k=>k!=='3p'||S.recPhase==='3P'||o.k===EVK['3p']).map(k=>{const p=k===spd,z=evOne(Object.assign({},(EVS.t||B.l||[])[i],{k,f:1,u:null}));return seg('k',k,k==='3p'?'3-phase':k+' A',p&&o.a<o.k.a&&(o.a!==16||o.u!=null)?`set to ${o.a} A`:f1(z.kw,1)+' kW',p)}).join('')}</div>
+    <div class="evsts f4">${st('km','Driven a day',`${f1(o.km,0)} km`,o.km<=5,o.km>=400)}${st('t','Starts',evClock(t0))}${st('u','Stops',o.u==null?'when full':evClock(o.u),evEndGo(o,x,-1)===false,o.u==null&&evEndGo(o,x,1)===undefined)}${q.goal!=null?st('to','Charge up to',`${f1(q.goal*100,0)}%`,evTo()<=50||q.goal*100>evTo()+.5,evTo()>=100):''}</div>`:'';
   const chg=T&&EVS.t.some((z,j)=>!evKeeps(z,B.l[j])),L1=evOne(L0),was=(L1.w==='day'?'daytime charging':L1.w==='grid'?'night charging from the grid':'night charging')+(L1.t!=null?` from ${evTime(L1.t)}`:'')+(L1.u!=null?` to ${evTime(L1.u)}`:'');
   const bar=T&&!TM.show?`<div class="evbar" role="status"><p><b>Only a try.</b> ${chg?`The quote still has ${was}, ${f1(L1.km,0)} km a day, ${L1.k.t.replace(/ \(.*/,'')}${n>1?` for car ${i+1}`:''}.`:`The quote sets the charger to ${L1.a} A, which is enough.`}</p><div>${chg?'<button type="button" class="btn sm" data-xa="evUse">Use in the quote</button>':''}<button type="button" class="btn ghost sm" data-xa="evBack">Put back</button></div></div>`:'';
-  const note=TM.show?'':`<p class="note"><b>How it works.</b> This plays one typical day of the quote’s own panels, inverter${hyb?' and batteries':''}, with the car on its charger. What you try here changes nothing in the quote until you press “Use in the quote”; that sizes and prices the system again for the new way of charging. <b>Adds to the bill</b> is the bill of this same system with the ${n>1?'cars':'car'} less its bill without ${n>1?'them':'it'}, so it also counts power the home buys later because the car used the ${hyb?'battery':'solar credit'}. <b>The level</b> goes up by what the day’s driving used, from the car’s battery size and use per km (EV Database, or an estimate where the version sold here has none). Makers advise a daily limit, 80% for many batteries and 100% for LFP ones: the car’s manual says which. A car whose battery size is not known shows no level. <b>Start time:</b> by day it decides how much the car gets straight from the panels. After dark the bill stays the same, because the battery gives the same kWh. <b>Stops:</b> the car stops when it is full, or at the hour you set; what does not fit is not counted.</p>`;
+  const note=TM.show?'':`<p class="note"><b>How it works.</b> This plays one typical day of the quote’s own panels, inverter${hyb?' and batteries':''}, with the car on its charger. What you try here changes nothing in the quote until you press “Use in the quote”; that sizes and prices the system again for the new way of charging. <b>Adds to the bill</b> is the bill of this same system with the ${n>1?'cars':'car'} less its bill without ${n>1?'them':'it'}, so it also counts power the home buys later because the car used the ${hyb?'battery':'solar credit'}. <b>The level</b> goes up by what the day’s driving used, from the car’s battery size and use per km (EV Database, or an estimate where the version sold here has none). Makers advise a daily limit, 80% for many batteries and 100% for LFP ones: the car’s manual says which. A car whose battery size is not known shows no level. <b>Start time:</b> by day it decides how much the car gets straight from the panels. After dark the bill stays the same, because the battery gives the same kWh. <b>Stops:</b> with an hour set, the car charges slowly enough to last until then, but never below 6 A; what does not fit is not counted. With “when full” it charges at the current you pick.</p>`;
   const html=`<div class="evtop">${nm}<b class="evnm">${name}</b>${note}${TM.show?'':`<button type="button" class="btn ghost sm" data-xa="evCard">Car details</button>`}</div>${when}${facts}${ctl}${bar}`;
   if(EVS.html===html)return;EVS.html=html;const t=document.createElement('div');t.innerHTML=html;hintify(t);morph(el,t);
 }
@@ -10800,11 +10807,39 @@ function evPlay(full){
 function evOpen(o){
   o=o||{};if(!STV||!STV.c||!STV.c.ev)return;playStop();TM.mode='ev';TM.out=false;TM.bare=false;if(STG)STG.focus(o.near?'ev':'all');ribbon();stTools();if(o.scroll&&innerWidth<1000)scrollTo({top:0,behavior:RM()?'auto':'smooth'});evPlay(false);
 }
+/* ============================ 9.7: the animation follows every change of the schedule (Ronald 2026-12-28) ============================
+   Until 9.6 a change redrew the strip and the figures, but the clock, the marker and the 3D stayed at the hour they stood at and nothing replayed: only the simulation's own buttons started a play.
+   Now: the clock goes to a little before the start of the car that changed, at once and with everything drawn from the new quote, and after a short rest the day plays from there. On the EV tab it ends at the hour
+   the charging ends. With animations off on the device it only moves, to the moment the car starts. */
+const evSig=v=>v&&v.c&&v.c.ev?v.c.ev.L.map(x=>[x.name,x.k.a,x.k.p3?1:0,x.w,x.t==null?'':x.t,x.u==null?'':x.u,x.kwh.toFixed(4),x.need.toFixed(4),x.kw.toFixed(4)].join('|')):[];
+function evHold(){clearTimeout(EVS.go);EVS.go=0;if(EVS.io){EVS.io.disconnect();EVS.io=null}}
+/* to the start of car i. TM.h only: the caller draws. keep7: a try leaves Brownout and Without solar as they are, so the two can be compared */
+function evToStart(v,i,keep7){
+  const x=v&&v.sim&&v.sim.cars&&v.sim.cars[i];if(!x||!(x.kwh>0))return false;const keep=TM.mode;evHold();playStop();EVS.car=i;TM.shown=true;if(!keep7){TM.out=false;TM.bare=false}if(keep==='yr'){TM.mode='day';RIB.draw=false}
+  TM.h=(((RM()?x.a+.02:TM.mode!=='ev'&&((x.a-DAY0)%24+24)%24<.5?DAY0:x.a-.5)%24)+24)%24;return true;
+}
+function evGo(){
+  evHold();const v=evV();if(TM.show||!v||!v.sim||!v.sim.cars||!STAGETABS.includes(S.tab)||TM.mode==='yr')return;if(RM()){paintNow();return}
+  const x=v.sim.cars[evPick(v)];if(!x||!(x.kwh>0))return;const o=((x.a-DAY0)%24+24)%24;
+  if(TM.mode==='ev'||o>=.5&&o+x.h>24+1e-6){setPos(x.a-.5);playTo(x.a-.5,Math.ceil(x.b*4-1e-6)/4,Math.min(9000,4200+x.h*350))}   // the one-day play ends at 6 AM: a charge that runs past it is played from its start to its end
+  else dayPlay(o<.5?DAY0:null,true);
+}
+/* a moment of rest, so that quick changes one after the other give one play. On a phone the house can be above the screen: then it waits until it is seen */
+function evSoon(){
+  evHold();if(RM())return;EVS.go=setTimeout(()=>{EVS.go=0;const e=stEl('stgw'),r=e&&e.getBoundingClientRect();
+    if(r&&r.height>0&&(r.bottom<r.height*.45||r.top>innerHeight-r.height*.45)&&typeof IntersectionObserver!=='undefined'){EVS.io=new IntersectionObserver(q=>{if(q.some(z=>z.isIntersecting))evGo()},{threshold:.5});EVS.io.observe(e)}else evGo()},420);
+}
+/* the simulation's own buttons */
+function evReplay(){const v=evV();if(!evToStart(v,evPick(v),1)){paintNow();return}paintNow();evSoon()}
+/* the km box: the picture follows while he types, not only when he leaves the box */
+{let t=0;document.addEventListener('input',e=>{const f=e.target;if(!f||!/^ev\d+(km|wh)$/.test(f.id||''))return;clearTimeout(t);if(f.value==='')return;t=setTimeout(()=>{if(document.activeElement===f&&f.isConnected&&f.value!=='')f.dispatchEvent(new Event('change',{bubbles:true}))},600)});document.addEventListener('change',e=>{if(e.target&&/^ev\d+(km|wh)$/.test(e.target.id||''))clearTimeout(t)},true)}
 /* called after every redraw of the page */
 function evSync(){
   const v=STV,has=!!(v&&v.c&&v.c.ev&&v.sim&&v.sim.cars),b=stEl('ribev');if(b)b.hidden=!has;
   if(EVS.t){const k=stateKey()+S.tab+(v?v.k:'');if(!has||k!==EVS.k){EVS.t=null;EVS.v=null}}
   if(!has&&TM.mode==='ev'){TM.mode='day';EVS.t=null;if(STG&&STG.focused()==='ev')STG.focus('all')}
+  {const n=has?evSig(v):[],o=EVS.sig||[],ch=EVS.ch;EVS.sig=n;EVS.ch=0;
+    if(ch&&has&&!EVS.intro&&!TM.show&&n.join()!==o.join()){const L=v.sim.cars;let i=n.findIndex((q,k)=>q!==o[k]);if(i<0||!L[i]||!(L[i].kwh>0))i=L.findIndex(q=>q.kwh>0);if(i>=0){EVS.t=null;EVS.v=null;if(evToStart(v,i))evSoon()}}}
   if(has&&EVS.intro){const s=EVS.intro;EVS.intro=0;TM.shown=true;setTimeout(()=>dayOpen({scroll:s===1,auto:1}),0)}
 }
 XA.evTry=t=>{
@@ -10815,12 +10850,12 @@ XA.evTry=t=>{
   else if(k==='t'){q.t=evT((d>0?Math.floor(x.a*2+1e-9)+1:Math.ceil(x.a*2-1e-9)-1)/2);q.w=evKind(q.t,q.w)}
   if(k==='t'&&evT(q.u)===q.t)delete q.u;
   if(q.t===22&&k==='t'&&evT(B.l[i].t)==null)delete q.t;   // 10 PM is the automatic night start
-  EVS.t=l.every((z,j)=>evSame(z,B.l[j]))?null:l;EVS.k=stateKey()+S.tab+v.k;EVS.v=null;ribbon();evPlay(false);
+  EVS.t=l.every((z,j)=>evSame(z,B.l[j]))?null:l;EVS.k=stateKey()+S.tab+v.k;EVS.v=null;evHold();ribbon();evReplay();
 };
-XA.evBack=()=>{EVS.t=null;EVS.v=null;ribbon();evPlay(false)};
+XA.evBack=()=>{EVS.t=null;EVS.v=null;ribbon();evReplay()};
 XA.evUse=()=>{
   const l=EVS.t;if(!l||!S.px||!S.px.ev)return;const p0=STV.price;S.px.ev.l=S.px.ev.l.map((z,i)=>{const o=Object.assign({},z);for(const k of ['w','k','km'])if(l[i]&&l[i][k]!=null)o[k]=l[i][k];if(l[i]){if(evT(l[i].t)!=null)o.t=evT(l[i].t);else delete o.t;if(evT(l[i].u)!=null)o.u=evT(l[i].u);else delete o.u}return o});
-  EVS.t=null;EVS.v=null;evChanged();render();const v=STV;if(v&&v.c)toast(`In the quote now: ${f1(v.c.targetKw,1)} kW${v.price>0?`, ${php(v.price)}${Math.abs(v.price-p0)<1?', the same price':` (was ${php(p0)})`}`:''}.`);evPlay(false);
+  EVS.t=null;EVS.v=null;evChanged();render();const v=STV;if(v&&v.c)toast(`In the quote now: ${f1(v.c.targetKw,1)} kW${v.price>0?`, ${php(v.price)}${Math.abs(v.price-p0)<1?', the same price':` (was ${php(p0)})`}`:''}.`);evReplay();
 };
 XA.evCar=t=>{EVS.car=+t.dataset.v;EVS.html='';ribbon();evPlay(false)};
 XA.evSee=()=>dayOpen({scroll:true});
@@ -10896,9 +10931,9 @@ function evReport(D,c){
   const W=[];if(has('day'))W.push(`${evWho(L,'day')}${evWhen.day}, straight from the panels`);if(has('night'))W.push(hyb?`${evWho(L,'night')}${evWhen.night} from the battery, or at noon when the car is home`:`${evWho(L,'night')}${evWhen.night}, offset by the solar sent to the grid in the daytime`);if(has('grid'))W.push(`${evWho(L,'grid')}${evWhen.grid}, from the grid`);
   const E5=ev95(c);if(E5){W.length=0;r.L.forEach((x,k)=>{if(x.kwh>0)W.push(`${many?`${x.name}: `:''}${evWhenLine(c,x,k,', ')}`)})}
   const cost=+(S.px.ev.cost||0),sec={h:many?'Your electric cars and their chargers':'Your electric car',rows:[
-    ...L.map((x,k)=>[many?`Car ${k+1}`:'Car',`${x.name}, about ${f1(x.km,0)} km a day (${x.miss?`charging here gives ${evKwT(x)}, enough for ${f1(evKmGot(x),0)} km`:`${f1(x.kwh,1)} kWh`})${many?`: ${x.a} A (${f1(x.kw,1)} kW) for about ${evH(x.hrs)}`:''}`]),
+    ...L.map((x,k)=>[many?`Car ${k+1}`:'Car',`${x.name}, about ${f1(x.km,0)} km a day (${x.miss?`charging here gives ${evKwT(x)}, enough for ${f1(evKmGot(x),0)} km`:`${f1(x.kwh,1)} kWh`})${many?`: ${x.a} A (${x.u!=null&&!x.miss?'about ':''}${f1(x.kw,1)} kW) for about ${evH(x.hrs)}`:''}`]),
     [E5?'When it charges':'Best time to charge',W.join('; ')],
-    ...(many?[]:[['Charger setting',`${L[0].a} A (${f1(L[0].kw,1)} kW), about ${evH(L[0].hrs)} a day`]]),
+    ...(many?[]:[['Charger setting',L[0].u!=null&&!L[0].miss?`${L[0].a} A, about ${f1(L[0].kw,1)} kW for ${evH(L[0].hrs)} a day`:`${L[0].a} A (${f1(L[0].kw,1)} kW), about ${evH(L[0].hrs)} a day`]]),
     ['Safe wiring',`its own ${slOf(S.px)==='n'?'':evList(evUniq(L.map(x=>evWire(x).b+' A')))+' '}breaker, ground-fault protection (RCD) and ground wire`],
     ['In a brownout',hyb?'the car waits, so the battery is kept for your home':'the car waits until the power returns'],
     ['EV charger and its wiring',cost>0?`${php(cost)}, separate from the total investment`:'not included, quoted separately']]};

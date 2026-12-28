@@ -1,11 +1,11 @@
 {
-  "version": "9.6.0",
-  "notes": "New 9.6: set the time each EV starts and stops charging. The EV now counts as part of the home: solar first, then the battery, then Meralco. The EV first or Battery first choice is gone, so a quote saved with Battery first can show a lower bill. Other quotes stay the same.",
+  "version": "9.7.0",
+  "notes": "New 9.7: when you change an EV's charging time, km, car or charger, the 3D day moves to the new time and plays again by itself. With a stop time set, the car now charges from the start until that time, at a lower power. A few hybrid quotes with a stop time can change price. Quotes without a stop time stay the same.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "72e2193be23177eb327d037584f3c98e000863be2af3567c12b8f108bee4b59c"
+      "sha256": "05639579638eba74e96b4e17937eb86ebde09612464ffd4a965b037a76d679e7"
     },
     {
       "name": "SunForgeX-Updater.ps1",
