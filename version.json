@@ -1,5 +1,5 @@
 {
-  "version": "9.4.0",
-  "notes": "New 9.4: one moving 3D picture of the whole solar setup through a full day, with the panels, inverter, batteries, home, grid and EV working together, and a button that saves that same day as an MP4 video. Prices, parts and client reports do not change. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "9.6.0",
+  "notes": "New 9.6: for a client with an EV, set the time each car starts and stops charging. The bill, battery, 24-hour animation, video and client report follow it. The EV counts as part of the home: solar first, then the battery, then Meralco. Quotes without set times stay the same. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
