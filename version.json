@@ -1,5 +1,5 @@
 {
-  "version": "9.6.0",
-  "notes": "New 9.6: for a client with an EV, set the time each car starts and stops charging. The bill, battery, 24-hour animation, video and client report follow it. The EV counts as part of the home: solar first, then the battery, then Meralco. Quotes without set times stay the same. Still on app 2.2? Export your quotes and uninstall it first.",
+  "version": "9.8.0",
+  "notes": "New 9.8: a PDF button beside Client report saves a finished PDF of the client report, the package reports and the battery add-on in one press. No need to open and print the web page. Prices and system sizes stay the same. Also from 9.7: the 3D day follows every change of an EV's charging time. Still on app 2.2? Export your quotes and uninstall it first.",
   "url": "https://github.com/maickelzki/sunforgex-calculator-releases/raw/main/apk/SunForgeX-Calculator.apk"
 }
