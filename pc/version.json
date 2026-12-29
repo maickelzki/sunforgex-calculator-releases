@@ -1,11 +1,11 @@
 {
-  "version": "9.7.0",
-  "notes": "New 9.7: when you change an EV's charging time, km, car or charger, the 3D day moves to the new time and plays again by itself. With a stop time set, the car now charges from the start until that time, at a lower power. A few hybrid quotes with a stop time can change price. Quotes without a stop time stay the same.",
+  "version": "9.8.0",
+  "notes": "New 9.8: a PDF button beside Client report saves a finished PDF of the client report, the package reports and the battery add-on in one press. No need to open and print the web page. Prices and system sizes stay the same.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "05639579638eba74e96b4e17937eb86ebde09612464ffd4a965b037a76d679e7"
+      "sha256": "12c562580706445c2f0a8534f52535201663a42344a8610c151d84dd75bbe877"
     },
     {
       "name": "SunForgeX-Updater.ps1",
