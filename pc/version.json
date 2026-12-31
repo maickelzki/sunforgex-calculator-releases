@@ -1,11 +1,11 @@
 {
-  "version": "9.8.0",
-  "notes": "New 9.8: a PDF button beside Client report saves a finished PDF of the client report, the package reports and the battery add-on in one press. No need to open and print the web page. Prices and system sizes stay the same.",
+  "version": "9.9.0",
+  "notes": "New 9.9: prices inside the file are now locked, so it asks once for your unlock code. Get the code first: open the SFX Calculator web app, then Help, then Unlock code. Quotes work the same and your saved work stays.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "12c562580706445c2f0a8534f52535201663a42344a8610c151d84dd75bbe877"
+      "sha256": "7d12cb12eb1395d4d321f802466d262aedaac713bbed4f4d88aa0115b8cfeef3"
     },
     {
       "name": "SunForgeX-Updater.ps1",
