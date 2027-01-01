@@ -1,4 +1,4 @@
-# SFX Calculator for Android
+# SFX Solar Calculator for Android
 
 Download the latest app: **[Android app (APK)](apk/SunForgeX-Calculator.apk?raw=1)** (version listed in `version.json`).
 Up to version 8.1 the app shows its earlier name.
@@ -6,7 +6,8 @@ Up to version 8.1 the app shows its earlier name.
 ## Install
 1. Open the APK on the phone. If Android asks, allow "Install unknown apps".
 2. Tap **Install**. The calculator works fully offline.
-3. If Play Protect warns about an unknown developer, tap **More details › Install anyway**.
+3. The first time, choose your language and country, then read the notice and the terms. For the Philippines the app then asks for an unlock code: those prices are locked, and only people with the code can open them.
+4. If Play Protect warns about an unknown developer, tap **More details › Install anyway**.
 
 **Still on version 2.2?** Versions 3.0 and later use a new signing key, so they can't install over 2.2. Export the quotes you want to keep (Client report, Word or Excel), uninstall the old app, then install the new APK. From 3.0 on, updates install straight over the app and keep your settings.
 
