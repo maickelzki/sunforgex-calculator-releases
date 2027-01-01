@@ -1,16 +1,16 @@
 {
-  "version": "9.9.0",
-  "notes": "New 9.9: prices inside the file are now locked, so it asks once for your unlock code. Get the code first: open the SFX Calculator web app, then Help, then Unlock code. Quotes work the same and your saved work stays.",
+  "version": "9.9.6",
+  "notes": "New 9.9.6: put your own logo on the client reports. Choose the country, one of 13 languages and the electric provider, and the rate follows. The bills step shows the recommended solar size. The same parts now have one price at any daytime use. Automatic quotes now use a battery breaker that fits its cable. Very big hybrid jobs are sized again. Eight Huawei inverters now follow Huawei\u2019s own limits. Some prices change, so check any quote you saved. The app is now called SFX Solar Calculator and opens once with the Important Notice and the terms. Reports show an estimate number and a disclaimer, and leave out the client\u2019s electric car. Coming from 9.8 or older, the app asks once for your unlock code: open the SFX Solar Calculator web app, then Help, then Unlock code.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "7d12cb12eb1395d4d321f802466d262aedaac713bbed4f4d88aa0115b8cfeef3"
+      "sha256": "0440190dbde1f4bef96728229ebd2c13b0ae42a7e846ee880400f02f5e0fe431"
     },
     {
       "name": "SunForgeX-Updater.ps1",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Updater.ps1",
-      "sha256": "f5f757ffc1952eceb8230288139f76d8e0781ce8487be8e9ea0d7deffd0c6a35"
+      "sha256": "2f11675323a91f3cbe0d3c6a35ccb4a428402728afcd40a8496cace09b16f90d"
     }
   ]
 }

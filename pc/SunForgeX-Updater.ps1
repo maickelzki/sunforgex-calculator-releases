@@ -1,4 +1,4 @@
-# SFX Calculator - PC updater.
+# SFX Solar Calculator - PC updater.
 # Run by the "Open ... Calculator.bat" file before the calculator opens.
 # 1. Reads the installed version from version.txt.
 # 2. Checks the releases page on GitHub (5 second limit; silent when offline).
@@ -56,22 +56,22 @@ try {
     $resp = Invoke-WebRequest -Uri $Manifest -UseBasicParsing -TimeoutSec 5 -Headers @{ 'Cache-Control' = 'no-cache' }
     $m = $resp.Content | ConvertFrom-Json
   } catch {
-    if ($Manual) { Tell "Could not reach the update server. Check the internet connection and try again." 'SFX Calculator update' 'Warning' }
+    if ($Manual) { Tell "Could not reach the update server. Check the internet connection and try again." 'SFX Solar Calculator update' 'Warning' }
     exit 0
   }
 
   $latest = [string]$m.version
   if (-not $latest -or -not (NewerThan $latest $current)) {
-    if ($Manual) { Tell "You have the latest version ($current)." 'SFX Calculator update' }
+    if ($Manual) { Tell "You have the latest version ($current)." 'SFX Solar Calculator update' }
     exit 0
   }
 
   $notes = [string]$m.notes
   if ($notes.Length -gt 700) { $notes = $notes.Substring(0, 700) + '...' }
-  $q = "SFX Calculator $latest is available. You have $current.`n`n"
+  $q = "SFX Solar Calculator $latest is available. You have $current.`n`n"
   if ($notes) { $q += "$notes`n`n" }
   $q += "Update now? It takes a few seconds. Your saved settings and quotes stay."
-  if (-not (Ask $q 'SFX Calculator update available')) { exit 0 }
+  if (-not (Ask $q 'SFX Solar Calculator update available')) { exit 0 }
 
   # Download everything first and check fingerprints before touching the installed files.
   $tmp = Join-Path ([IO.Path]::GetTempPath()) ('sfx-update-' + [guid]::NewGuid().ToString('N'))
@@ -111,8 +111,8 @@ try {
   } finally {
     Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
   }
-  Tell "SFX Calculator is now version $latest." 'SFX Calculator updated'
+  Tell "SFX Solar Calculator is now version $latest." 'SFX Solar Calculator updated'
 } catch {
-  Tell ("The update did not finish: " + $_.Exception.Message + "`n`nThe calculator will open with your current version.") 'SFX Calculator update' 'Warning'
+  Tell ("The update did not finish: " + $_.Exception.Message + "`n`nThe calculator will open with your current version.") 'SFX Solar Calculator update' 'Warning'
 }
 exit 0
