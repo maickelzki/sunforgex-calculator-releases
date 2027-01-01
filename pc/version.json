@@ -1,11 +1,11 @@
 {
-  "version": "9.9.6",
-  "notes": "New 9.9.6: put your own logo on the client reports. Choose the country, one of 13 languages and the electric provider, and the rate follows. The bills step shows the recommended solar size. The same parts now have one price at any daytime use. Automatic quotes now use a battery breaker that fits its cable. Very big hybrid jobs are sized again. Eight Huawei inverters now follow Huawei\u2019s own limits. Some prices change, so check any quote you saved. The app is now called SFX Solar Calculator and opens once with the Important Notice and the terms. Reports show an estimate number and a disclaimer, and leave out the client\u2019s electric car. Coming from 9.8 or older, the app asks once for your unlock code: open the SFX Solar Calculator web app, then Help, then Unlock code.",
+  "version": "9.9.7",
+  "notes": "New 9.9.7: bills after solar, savings and payback now take off the 10% lost in the battery, so some bills go up a little. Net metering is your choice in each quote: it is off until you switch it on and type its credit and your processing charge. You tick what each client report shows, and a new quote starts with nothing ticked. System sizes, parts and selling prices stay the same. Coming from 9.8 or older, the app asks once for your unlock code: open the SFX Solar Calculator web app, then Help, then Unlock code.",
   "files": [
     {
       "name": "SunForgeX-Calculator.html",
       "url": "https://raw.githubusercontent.com/maickelzki/sunforgex-calculator-releases/main/pc/SunForgeX-Calculator.html",
-      "sha256": "0440190dbde1f4bef96728229ebd2c13b0ae42a7e846ee880400f02f5e0fe431"
+      "sha256": "7786aaab78df9b72cf7a219c7c950ab7d5eec96b758a5d90d0e39962dd9e7d50"
     },
     {
       "name": "SunForgeX-Updater.ps1",
